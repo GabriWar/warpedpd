@@ -117,6 +117,8 @@ public class GeyserTrap extends Trap {
 				ArrayList<Integer> candidates = new ArrayList<>();
 				for (int i : PathFinder.NEIGHBOURS8){
 					//add as a candidate if both cells on the trajectory are safe
+					//a geyser at the map's edge looked past it (2 reports, 11419: index length+1)
+					if (pos + i + i < 0 || pos + i + i >= Dungeon.level.length()) continue;
 					if (!Dungeon.level.avoid[pos + i] && !Dungeon.level.avoid[pos + i + i]){
 						candidates.add(pos + i);
 					}

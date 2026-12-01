@@ -127,6 +127,9 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11372, icon( Icons.WARNING ), "More crash fixes",
+				"Fixed crashes with Tengu's traps, the vault elemental, geysers, ghouls and teleports.",
+				"Tengu's trap field could crash the game when you or he stood outside his cell. The vault elemental crashed when it fought away from its vault. A geyser at the edge of the map, a ghoul with no sprite falling, a teleport fading in a character not yet drawn, a change to the map while it was being redrawn, and a rare moment between turns could all crash the game too." ),
 		new Entry( 11371, icon( Icons.WARNING ), "Crash fixes",
 				"Fixed a freeze in the infested arena and crashes with teleports, arrows and brutes.",
 				"Stepping into the infested arena could freeze the game when you could see the whole of it. Teleporting with the unstable spellbook could crash, as could an arrow lying on the floor with no bow behind it, the hero's portrait in rare cases, and a brute or an attacker that had no sprite." ),

@@ -973,10 +973,13 @@ public class Dungeon {
 
 	public static boolean interfloorTeleportAllowed(){
 		//the amulet still has to be carried out of the dungeon on foot; past its first floor
-		//(the world, the barrows) it no longer holds the hero to the ground
+		//(the world, the barrows) it no longer holds the hero to the ground, nor once it is out:
+		//kept in the pack after the climb it locked every gate and scroll on the dungeon's floors
+		//for the rest of the run (Hans's report)
 		if (Dungeon.level.locked
 				|| Dungeon.level instanceof MiningLevel || Dungeon.level instanceof VaultLevel
-				|| (Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null
+				|| (Statistics.amuletClimb()
+					&& Dungeon.hero != null && Dungeon.hero.belongings.getItem(Amulet.class) != null
 					&& branch == 0 && depth >= 1 && depth <= 26)){
 			return false;
 		}

@@ -675,6 +675,14 @@ public class PrisonBossLevel extends Level {
 		
 		int tenguPos = tenguPoint.x-(tenguCell.left+1) + (tenguPoint.y-(tenguCell.top+1))*7;
 		int heroPos = heroPoint.x-(tenguCell.left+1) + (heroPoint.y-(tenguCell.top+1))*7;
+
+		//either of them outside the 7x7 cell read a cell off the patch (1 report, 11091:
+		//index -5): no traps without tengu in it, no distance rule without the hero in it
+		if (!inTenguCell(tenguPoint)){
+			PathFinder.setMapSize(width(), height());
+			return;
+		}
+		boolean heroIn = inTenguCell(heroPoint);
 		
 		boolean[] trapsPatch;
 
@@ -697,7 +705,7 @@ public class PrisonBossLevel extends Level {
 			PathFinder.buildDistanceMap(tenguPos, BArray.not(trapsPatch, null));
 			//note that the effective range of fill is 40%-90%
 			//so distance to tengu starts at 3-6 tiles and scales up to 7-8 as fill increases
-		} while (((PathFinder.distance[heroPos] < Math.ceil(7*fill))
+		} while (heroIn && ((PathFinder.distance[heroPos] < Math.ceil(7*fill))
 				|| (PathFinder.distance[heroPos] > Math.ceil(4 + 4*fill))));
 		System.out.println(tries);
 
@@ -728,6 +736,11 @@ public class PrisonBossLevel extends Level {
 		customTiles.add(t);
 	}
 	
+	private boolean inTenguCell( Point p ){
+		int x = p.x - (tenguCell.left+1), y = p.y - (tenguCell.top+1);
+		return x >= 0 && x < 7 && y >= 0 && y < 7;
+	}
+
 	@Override
 	public int randomRespawnCell( Char ch ) {
 		ArrayList<Integer> candidates = new ArrayList<>();

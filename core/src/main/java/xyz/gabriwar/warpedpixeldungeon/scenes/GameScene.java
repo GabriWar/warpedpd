@@ -2275,7 +2275,7 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.updateMap();
 			scene.raisedTerrain.updateMap();
 			scene.walls.updateMap();
-			for (Tilemap cust : scene.customTilemaps){
+			for (Tilemap cust : scene.customTilemaps.toArray( new Tilemap[0] )){
 				cust.updateMap();
 			}
 			updateFog();
@@ -2292,7 +2292,8 @@ public class GameScene extends PixelScene {
 			scene.terrainFeatures.updateMapCell( cell );
 			scene.raisedTerrain.updateMapCell( cell );
 			scene.walls.updateMapCell( cell );
-			for (Tilemap cust : scene.customTilemaps){
+			//a copy: the render thread adds and drops custom tilemaps meanwhile (6 reports, 11419: CME)
+			for (Tilemap cust : scene.customTilemaps.toArray( new Tilemap[0] )){
 				cust.updateMapCell( cell );
 			}
 			//the world's rock wears its ore on the face it shows: a mined vein loses its glint, the rock

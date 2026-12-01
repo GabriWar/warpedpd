@@ -323,7 +323,9 @@ public class ScrollOfTeleportation extends Scroll {
 
 		if (ch.invisible == 0) {
 			ch.sprite.alpha( 0 );
-			ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
+			//a sprite not in the scene yet has no parent (1 report, 11419)
+			if (ch.sprite.parent != null) ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
+			else ch.sprite.alpha( 1 );
 		}
 
 		if (Dungeon.level.heroFOV[pos] || ch == Dungeon.hero ) {
@@ -347,7 +349,9 @@ public class ScrollOfTeleportation extends Scroll {
 
 		if (ch.invisible == 0) {
 			ch.sprite.alpha( 0 );
-			ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
+			//a sprite not in the scene yet has no parent (1 report, 11419)
+			if (ch.sprite.parent != null) ch.sprite.parent.add( new AlphaTweener( ch.sprite, 1, 0.4f ) );
+			else ch.sprite.alpha( 1 );
 		}
 
 		if (Dungeon.level.heroFOV[ch.pos]) {

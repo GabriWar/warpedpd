@@ -76,7 +76,8 @@ public class Artifact extends KindofMisc {
 		} else {
 
 			//standard artifacts cannot be used inside the vault, mainly to prevent exploits with temp vault inventory
-			if (Dungeon.level instanceof VaultLevel && !unique){
+			//the climate crystal is unique (no drop) but no hero's own, so the vault holds it too
+			if (Dungeon.level instanceof VaultLevel && (!unique || this instanceof ClimateCrystal)){
 				GLog.w( Messages.get(Artifact.class, "cannot_wear_vault") );
 				return false;
 			}

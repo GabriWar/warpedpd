@@ -407,8 +407,11 @@ public abstract class Actor implements Bundlable {
 
 					//a hero who kept his turn ready() waits on his player: whatever the clock
 					//does meanwhile, the game is not stuck (FreezeWatchdog)
-					if (current instanceof xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero
-							&& ((xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero) current).ready) {
+					//read once: another thread can null current between the check and the read
+					//(1 report, 11371: NPE on Hero.ready)
+					Actor waiting = current;
+					if (waiting instanceof xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero
+							&& ((xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero) waiting).ready) {
 						xyz.gabriwar.warpedpixeldungeon.debug.FreezeWatchdog.playerWait();
 					}
 

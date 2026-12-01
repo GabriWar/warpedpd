@@ -75,7 +75,7 @@ public class PortalGateAscentTest {
 	private long seed;
 	private int depth, branch;
 	private Level level;
-	private boolean amuletObtained;
+	private boolean amuletObtained, ascended;
 	private InterlevelScene.Mode mode;
 	private int returnDepth, returnBranch, returnPos;
 	private Application app;
@@ -89,6 +89,7 @@ public class PortalGateAscentTest {
 	public void setUp(){
 		seed = Dungeon.seed; depth = Dungeon.depth; branch = Dungeon.branch; level = Dungeon.level;
 		amuletObtained = Statistics.amuletObtained;
+		ascended = Statistics.ascended;
 		mode = InterlevelScene.mode;
 		returnDepth = InterlevelScene.returnDepth;
 		returnBranch = InterlevelScene.returnBranch;
@@ -118,6 +119,7 @@ public class PortalGateAscentTest {
 		NetManager.setPendingRelocationAnchor( -1 );
 		Portals.reset();
 		Statistics.amuletObtained = amuletObtained;
+		Statistics.ascended = ascended;
 		Dungeon.seed = seed; Dungeon.depth = depth; Dungeon.branch = branch; Dungeon.level = level;
 		InterlevelScene.mode = mode;
 		InterlevelScene.returnDepth = returnDepth;
@@ -183,6 +185,21 @@ public class PortalGateAscentTest {
 		assertEquals( "and takes no hunger for it", hunger, hero.buff( Hunger.class ).hunger(), 0.001f );
 		assertTrue( "with the warning the other trips give",
 				log.contains( GLog.WARNING + Messages.get( ScrollOfTeleportation.class, "no_tele" ) ) );
+	}
+
+	@Test
+	public void aGateCarriesTheHeroOnceTheAmuletIsOut(){
+		//carried out of the dungeon and kept in the pack: the climb is over, and every gate and
+		//scroll on the dungeon's floors stayed locked for the rest of the run (Hans's report)
+		Hero hero = atTheGate();
+		Statistics.amuletObtained = true;
+		Statistics.ascended = true;
+		hero.belongings.backpack.items.add( new Amulet() );
+		assertTrue( Dungeon.interfloorTeleportAllowed() );
+
+		WndPortal.hostTravel( hero, SHOP11 );
+		assertEquals( InterlevelScene.Mode.RETURN, InterlevelScene.mode );
+		assertEquals( 11, InterlevelScene.returnDepth );
 	}
 
 	@Test

@@ -694,10 +694,17 @@ public class VaultBossElemental extends Mob {
 
 	}
 
+	//the vault room it stands in, or null off a room-built floor (2 reports, 11419: it fought on a
+	//MineLevel and the cast to RegularLevel threw)
+	private Room arenaRoom(){
+		return Dungeon.level instanceof RegularLevel ? ((RegularLevel)Dungeon.level).room(pos) : null;
+	}
+
 	public void setupFireWall(){
+		Room r = arenaRoom();
+		if (r == null) return;
 		FireWall wall = Buff.append(this, FireWall.class);
 		wall.cells = new int[10];
-		Room r = ((RegularLevel)Dungeon.level).room(pos);
 		Point c = r.center();
 		int i = 0;
 
@@ -1313,7 +1320,8 @@ public class VaultBossElemental extends Mob {
 
 	//TODO these aren't working great atm, perhaps it's better to use more but always go straight?
 	public void setupLightningChase(){
-		Room r = ((RegularLevel)Dungeon.level).room(pos);
+		Room r = arenaRoom();
+		if (r == null) return;
 		Point c = r.center();
 
 		boolean alt = Random.Int(2) == 0;
