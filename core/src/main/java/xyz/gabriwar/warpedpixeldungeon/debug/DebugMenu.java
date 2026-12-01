@@ -215,6 +215,8 @@ public final class DebugMenu {
 		tabs.add( hero() );
 		tabs.add( perf() );
 		tabs.add( journal() );
+		//last: the window reopens on the tab it was left on, by index
+		tabs.add( PetDebug.tab() );
 		return tabs;
 	}
 

@@ -59,6 +59,9 @@ public class DebugMenuTest {
 
 	@BeforeClass public static void loadAssets(){
 		AllItemsTest.titleScreen();
+		//NetManager reads it when first loaded (DeviceCompat.isDebug): unset, that load fails and
+		//leaves NetManager broken for every later test in this JVM
+		if (com.watabou.noosa.Game.version == null) com.watabou.noosa.Game.version = "test";
 	}
 
 	private Hero previousHero;
@@ -175,6 +178,7 @@ public class DebugMenuTest {
 			"Hero|ACTION|Skills of any class...",
 			"Hero|TOGGLE|All skills, all classes",
 
+
 			"Performance|HEADER|Profiler",
 			"Performance|TEXT|The profiler samples the render and actor threads every 4 ms while it runs: play normally, then stop it and read where the time went. "
 					+ "Frames, GL draw calls, heap, hot paths and slowest actors are in the same report.",
@@ -205,6 +209,32 @@ public class DebugMenuTest {
 			"Journal and account|ACTION|Thanks T2",
 			"Journal and account|ACTION|Thanks T3",
 			"Journal and account|ACTION|T3 + scene reset",
+
+			"Pets|HEADER|Your pet",
+			"Pets|READOUT|Your pet",
+			"Pets|ACTION|Open the pet tab",
+			"Pets|HEADER|Hatch (replaces your pet)",
+			"Pets|ACTION|Red dragon",
+			"Pets|ACTION|Blue dragon",
+			"Pets|ACTION|Green dragon",
+			"Pets|ACTION|Violet dragon",
+			"Pets|ACTION|Shadow dragon",
+			"Pets|ACTION|Velocirooster",
+			"Pets|ACTION|Spider",
+			"Pets|ACTION|Scorpion",
+			"Pets|ACTION|Fairy",
+			"Pets|ACTION|Sugarplum fairy",
+			"Pets|ACTION|Bee",
+			"Pets|ACTION|Bunny",
+			"Pets|HEADER|Control",
+			"Pets|ACTION|Call",
+			"Pets|TOGGLE|Stay",
+			"Pets|ACTION|Full heal",
+			"Pets|ACTION|Special ready",
+			"Pets|ACTION|+1 level",
+			"Pets|ACTION|Level 20",
+			"Pets|ACTION|Kill",
+			"Pets|ACTION|Dismiss",
 	};
 
 	private static List<String> listed( List<DebugMenu.Tab> tabs ){
@@ -226,7 +256,7 @@ public class DebugMenuTest {
 		List<DebugMenu.Tab> tabs = DebugMenu.tabs();
 		String[] titles = new String[tabs.size()];
 		for (int i = 0; i < titles.length; i++) titles[i] = tabs.get( i ).title;
-		assertArrayEquals( new String[]{ "Climate", "Items", "Mobs", "Travel", "Hero", "Performance", "Journal and account" }, titles );
+		assertArrayEquals( new String[]{ "Climate", "Items", "Mobs", "Travel", "Hero", "Performance", "Journal and account", "Pets" }, titles );
 	}
 
 	@Test

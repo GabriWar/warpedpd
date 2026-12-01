@@ -24,6 +24,7 @@
 
 package xyz.gabriwar.warpedpixeldungeon.ui.changelist;
 
+import xyz.gabriwar.warpedpixeldungeon.sprites.RedDragonSprite;
 import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.PortalGate;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.skills.Aplomb;
@@ -127,6 +128,12 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11374, () -> new RedDragonSprite(), "The pet tab",
+				"The hero window has a tab for your pet: its stats, and orders to call, stay and feed.",
+				"While your pet is on your floor, the hero window shows a tab for it, as in Sprouted: its level, health, buffs, attack skill, kills, experience and how soon its special attack is ready. Call brings it back to your side, leaving its fight; Stay keeps it where it stands until you Release it; Feed gives it food from your pack while it stands beside you. Food it likes heals it fully and readies its special attack, and it refuses anything else. The Stats tab also counts the pets you have lost." ),
+		new Entry( 11374, item( ItemSpriteSheet.AMULET ), "Teleporting after the Amulet",
+				"Portals and teleports work again on the dungeon's floors once the Amulet is out.",
+				"Keeping the Amulet of Yendor in your pack after carrying it out of the dungeon still blocked the shops' portal gates, Lloyd's Beacon, the Scroll of Passage and every other trip between floors, for the rest of the run. They are now only blocked during the climb itself. The Climate Crystal can no longer be worn inside the imp's vault, like other artifacts." ),
 		new Entry( 11372, icon( Icons.WARNING ), "More crash fixes",
 				"Fixed crashes with Tengu's traps, the vault elemental, geysers, ghouls and teleports.",
 				"Tengu's trap field could crash the game when you or he stood outside his cell. The vault elemental crashed when it fought away from its vault. A geyser at the edge of the map, a ghoul with no sprite falling, a teleport fading in a character not yet drawn, a change to the map while it was being redrawn, and a rare moment between turns could all crash the game too." ),
