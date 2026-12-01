@@ -128,6 +128,9 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11377, item( ItemSpriteSheet.ARTIFACT_TOOLKIT ), "Toolkit freeze fixed",
+				"The alchemist's toolkit no longer freezes the game after a big experience gain.",
+				"Gaining a lot of experience at once with the alchemist's toolkit equipped could freeze the game for many seconds, or for good. The toolkit now takes in all the energy at once." ),
 		new Entry( 11374, () -> new RedDragonSprite(), "The pet tab",
 				"The hero window has a tab for your pet: its stats, and orders to call, stay and feed.",
 				"While your pet is on your floor, the hero window shows a tab for it, as in Sprouted: its level, health, buffs, attack skill, kills, experience and how soon its special attack is ready. Call brings it back to your side, leaving its fight; Stay keeps it where it stands until you Release it; Feed gives it food from your pack while it stands beside you. Food it likes heals it fully and readies its special attack, and it refuses anything else. The Stats tab also counts the pets you have lost." ),

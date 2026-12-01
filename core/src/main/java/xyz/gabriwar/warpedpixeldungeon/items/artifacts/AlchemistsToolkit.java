@@ -161,11 +161,20 @@ public class AlchemistsToolkit extends Artifact {
 	public void charge(Hero target, float amount) {
 		if (target.buff(MagicImmune.class) != null) return;
 		partialCharge += 0.25f*amount;
-		while (partialCharge >= 1){
-			partialCharge--;
-			charge++;
-			updateQuickslot();
-		}
+		settleCharge();
+	}
+
+	//whole energy moves from partialCharge to charge in one step: one at a time, a huge gain
+	//(a big kill's experience) spun the actor thread for 20s and more (2 reports, 11261), and an
+	//endless one never stopped
+	void settleCharge(){
+		if (Float.isNaN( partialCharge ) || Float.isInfinite( partialCharge )) partialCharge = 0;
+		if (partialCharge < 1) return;
+		int whole = (int)partialCharge;
+		charge = (int)Math.min( (long)charge + whole, Integer.MAX_VALUE );
+		partialCharge -= whole;
+		if (partialCharge >= 1) partialCharge = 0;
+		updateQuickslot();
 	}
 
 	public int availableEnergy(){
@@ -248,12 +257,7 @@ public class AlchemistsToolkit extends Artifact {
 			partialCharge += chargeGain;
 
 			//charge is in increments of 1 energy.
-			while (partialCharge >= 1) {
-				charge++;
-				partialCharge -= 1;
-
-				updateQuickslot();
-			}
+			settleCharge();
 		}
 
 	}
