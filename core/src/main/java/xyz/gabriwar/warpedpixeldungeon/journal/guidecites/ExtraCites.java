@@ -665,7 +665,9 @@ public final class ExtraCites {
 				.mob( Fairy.class, "fairy" )
 				.mob( Spider.class, "spider" )
 				.mob( Scorpion.class, "scorpion" )
-				.item( Whistle.class, "Whistle" );
+				.item( Whistle.class, "Whistle" )
+				//the pet tab's buttons: no picture of their own
+				.plain( "Call", "Stay", "Release", "Feed" );
 
 		book.page( "topic_plants" )
 				.plant( Firebloom.class, "Firebloom" )

@@ -182,9 +182,6 @@ public class VaultBossElemental extends Mob {
 		((VaultBossElementalSprite)sprite).updateForm();
 		AttackIndicator.target(this);
 		Emitter e = sprite.emitter();
-		//centered a bit, but not totally
-		e.fillTarget = false;
-		e.pos(sprite, 4, 4, 24, 24);
 		if (form == ElementalForm.FIRE){
 			e.burst(FlameParticle.FACTORY, 50);
 			SpatialSound.play(Assets.Sounds.BURNING, pos, 2f);
@@ -196,7 +193,7 @@ public class VaultBossElemental extends Mob {
 			}
 		} else if (form == ElementalForm.FROST){
 			e.burst(MagicMissile.MagicParticle.FACTORY, 50);
-			SpatialSound.play(Assets.Sounds.SHATTER, pos, 2f);
+			SpatialSound.play(Assets.Sounds.GAS, pos, 2f);
 
 			for (Buff b : buffs()){
 				if (b instanceof Burning){
@@ -697,10 +694,17 @@ public class VaultBossElemental extends Mob {
 
 	}
 
+	//the vault room it stands in, or null off a room-built floor (2 reports, 11419: it fought on a
+	//MineLevel and the cast to RegularLevel threw)
+	private Room arenaRoom(){
+		return Dungeon.level instanceof RegularLevel ? ((RegularLevel)Dungeon.level).room(pos) : null;
+	}
+
 	public void setupFireWall(){
+		Room r = arenaRoom();
+		if (r == null) return;
 		FireWall wall = Buff.append(this, FireWall.class);
 		wall.cells = new int[10];
-		Room r = ((RegularLevel)Dungeon.level).room(pos);
 		Point c = r.center();
 		int i = 0;
 
@@ -1316,7 +1320,8 @@ public class VaultBossElemental extends Mob {
 
 	//TODO these aren't working great atm, perhaps it's better to use more but always go straight?
 	public void setupLightningChase(){
-		Room r = ((RegularLevel)Dungeon.level).room(pos);
+		Room r = arenaRoom();
+		if (r == null) return;
 		Point c = r.center();
 
 		boolean alt = Random.Int(2) == 0;

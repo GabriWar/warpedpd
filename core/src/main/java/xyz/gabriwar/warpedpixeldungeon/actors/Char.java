@@ -742,7 +742,7 @@ public abstract class Char extends Actor {
 				combinedLethality.detach();
 			}
 
-			if (enemy.sprite != null) {
+			if (enemy.sprite != null && sprite != null) {
 				enemy.sprite.bloodBurstA(sprite.center(), effectiveDamage);
 				enemy.sprite.flash();
 				//the blow as the eye takes it: its star, what the weapon leaves, a recoil (pictures
@@ -1316,8 +1316,11 @@ public abstract class Char extends Actor {
 			b.announced = false;
 			b.attachTo(this);
 			b.set(bleedAmt, bleedSrc);
-			sprite.showStatusWithIcon(CharSprite.WARNING, Integer.toString(dmg), FloatingText.BLEEDING);
-			Splash.at( sprite.center(), -PointF.PI / 2, PointF.PI / 6, sprite.blood(), 10 );
+			//a char with no sprite (3 reports, a bleeding arrow at depth 11) still bleeds, unseen
+			if (sprite != null){
+				sprite.showStatusWithIcon(CharSprite.WARNING, Integer.toString(dmg), FloatingText.BLEEDING);
+				Splash.at( sprite.center(), -PointF.PI / 2, PointF.PI / 6, sprite.blood(), 10 );
+			}
 			if (bleedSrc == Vorpal.class) xyz.gabriwar.warpedpixeldungeon.effects.fx.enchant.rows.ShadowRows.vorpalBleed( (Char) src, this, bleedAmt, vorpalEcho );
 			xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.outcome( this, xyz.gabriwar.warpedpixeldungeon.actors.ledger.HitRecord.BLEED, bleedAmt );
 			return;
@@ -1415,10 +1418,9 @@ public abstract class Char extends Actor {
 
 		if (src instanceof Hunger)                                  icon = FloatingText.HUNGER;
 		if (src instanceof Burning)                                 icon = FloatingText.BURNING;
+		if (src instanceof Electricity)                             icon = FloatingText.SHOCKING;
 		if (src instanceof Chill || src instanceof Frost)           icon = FloatingText.FROST;
 		if (src instanceof GeyserTrap || src instanceof StormCloud) icon = FloatingText.WATER;
-		if (src instanceof Burning)                                 icon = FloatingText.BURNING;
-		if (src instanceof Electricity)                             icon = FloatingText.SHOCKING;
 		if (src instanceof Bleeding)                                icon = FloatingText.BLEEDING;
 		if (src instanceof ToxicGas)                                icon = FloatingText.TOXIC;
 		if (src instanceof Corrosion)                               icon = FloatingText.CORROSION;
@@ -1726,16 +1728,13 @@ public abstract class Char extends Actor {
 	public void move( int step, boolean travelling ) {
 
 		if (travelling && Dungeon.level.adjacent( step, pos ) && (buff( Vertigo.class ) != null || buff( Drunk.class ) != null)) {
-			sprite.interruptMotion();
 			int newPos = pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
 			if (!(Dungeon.level.passable[newPos] || Dungeon.level.avoid[newPos])
 					|| (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[newPos])
-					|| Actor.findChar( newPos ) != null)
-				return;
-			else {
-				sprite.move(pos, newPos);
-				step = newPos;
+					|| Actor.findChar( newPos ) != null) {
+				return; //don't move
 			}
+			step = newPos;
 		}
 
 		if (Door.closesBehind(Dungeon.level.map[pos])) {

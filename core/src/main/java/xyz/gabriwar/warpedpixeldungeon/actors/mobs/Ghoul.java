@@ -159,7 +159,7 @@ public class Ghoul extends Mob {
 				Actor.remove(this);
 				Dungeon.level.mobs.remove( this );
 				Buff.append(nearby, GhoulLifeLink.class).set(timesDowned*5, this);
-				((GhoulSprite)sprite).crumple();
+				if (sprite != null) ((GhoulSprite)sprite).crumple();
 				return;
 			}
 		}

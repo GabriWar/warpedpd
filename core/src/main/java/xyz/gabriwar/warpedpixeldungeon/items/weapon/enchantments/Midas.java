@@ -27,6 +27,8 @@ package xyz.gabriwar.warpedpixeldungeon.items.weapon.enchantments;
 import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.actors.Char;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Cocoshield;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.RoseBarrier;
 import xyz.gabriwar.warpedpixeldungeon.audio.SpatialSound;
 import xyz.gabriwar.warpedpixeldungeon.items.Gold;
 import xyz.gabriwar.warpedpixeldungeon.items.weapon.Weapon;
@@ -45,12 +47,17 @@ public class Midas extends Weapon.Enchantment {
 
 	@Override
 	public int proc( Weapon weapon, Char attacker, Char defender, int damage ) {
+		//a rose barrier or a cocoshield turns the whole blow away (Char.damage): it draws no blood,
+		//so no gold, and kills nothing however hard it lands
+		if (defender.buff( RoseBarrier.class ) != null || defender.buff( Cocoshield.class ) != null) return damage;
+
 		int level = Math.max( 0, weapon.buffedLvl() );
 
 		int goldValue = 0;
 		if (damage >= defender.HP) {
-			//killing blow always pays out, scaled by weapon level
-			goldValue = Math.round( Random.IntRange( 1 + level, 1 + level * 5 ) * power() );
+			//killing blow always pays out, scaled by weapon level and, as the chance below is, by
+			//what boosts enchantments (a Ring of Arcana): the kill's gold, most of what it pays, ignored it
+			goldValue = Math.round( Random.IntRange( 1 + level, 1 + level * 5 ) * power() * procChanceMultiplier( attacker ) );
 		} else {
 			float procChance = (1f / (level + 3f)) * procChanceMultiplier( attacker );
 			if (Random.Float() < procChance) {

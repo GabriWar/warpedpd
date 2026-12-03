@@ -30,7 +30,6 @@ import xyz.gabriwar.warpedpixeldungeon.actors.Char;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokoban;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanCorner;
-import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanStop;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanSwitch;
 import xyz.gabriwar.warpedpixeldungeon.effects.CellEmitter;
 import xyz.gabriwar.warpedpixeldungeon.effects.particles.ElmoParticle;
@@ -48,23 +47,29 @@ public class ChangeSheepTrap extends Trap {
 
 	private static final float SPAWN_DELAY = 0.2f;
 
+	//the sheep a change sets down on this cell is not changed again by the same press: the
+	//level's occupyCell would fire the trap under it once more, and now that every sheep is one
+	//that can still change, that went on until the stack overflowed
+	private static boolean changing = false;
+
 	@Override
 	public void activate() {
 
 		Char ch = Actor.findChar(pos);
 
-		if (ch == null || ch == Dungeon.hero) {
+		if (changing || ch == null || ch == Dungeon.hero) {
 			return;
 		}
 
-		// Cycle: SheepSokoban -> SheepSokobanCorner -> SheepSokobanStop -> (cycle)
-		//        SheepSokobanSwitch -> SheepSokoban
+		// Cycle: SheepSokoban -> SheepSokobanCorner -> SheepSokobanSwitch -> SheepSokoban,
+		// every one of them a sheep that can still be moved. The corner sheep used to become a
+		// SheepSokobanStop, which nothing moves or changes again, and the puzzle was lost
 		Mob replacement = null;
 
 		if (ch instanceof SheepSokoban) {
 			replacement = new SheepSokobanCorner();
 		} else if (ch instanceof SheepSokobanCorner) {
-			replacement = new SheepSokobanStop();
+			replacement = new SheepSokobanSwitch();
 		} else if (ch instanceof SheepSokobanSwitch) {
 			replacement = new SheepSokoban();
 		}
@@ -72,11 +77,16 @@ public class ChangeSheepTrap extends Trap {
 		if (replacement != null) {
 			ch.destroy();
 			ch.sprite.killAndErase();
-			CellEmitter.get(pos).burst(ElmoParticle.FACTORY, 6);
+			if (Dungeon.level.heroFOV[pos]) CellEmitter.get(pos).burst(ElmoParticle.FACTORY, 6);
 
 			replacement.pos = pos;
 			GameScene.add(replacement, SPAWN_DELAY);
-			Dungeon.level.occupyCell(replacement);
+			changing = true;
+			try {
+				Dungeon.level.occupyCell(replacement);
+			} finally {
+				changing = false;
+			}
 		}
 	}
 }

@@ -76,7 +76,6 @@ import com.watabou.noosa.Game;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.NinePatch;
 import com.watabou.noosa.NoosaScript;
-import com.watabou.noosa.NoosaScriptNoLighting;
 import com.watabou.noosa.SkinnedBlock;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.particles.Emitter;
@@ -106,7 +105,8 @@ public class EnchantingScene extends PixelScene {
 	/** what seeing three weaves costs, to fill a socket or to replace what is in it; taking one is
 	 *  free, and three left unchosen are lost */
 	public static final int REVEAL_COST = 20;
-	public static final int DISENCHANT_ENERGY = 20;
+	//half a reveal back: at the full 20, disenchanting and weaving again fished for any enchantment for free
+	public static final int DISENCHANT_ENERGY = 10;
 
 	public static int empowerCost( int level ){
 		//10/20/30/40/50 energy for levels 1..5
@@ -178,11 +178,6 @@ public class EnchantingScene extends PixelScene {
 		RectF insets = getCommonInsets();
 
 		water = new SkinnedBlock( w, h, Dungeon.level.waterTex() ){
-			@Override
-			protected NoosaScript script() {
-				return NoosaScriptNoLighting.get();
-			}
-
 			@Override
 			public void draw() {
 				//water has no alpha component, this improves performance

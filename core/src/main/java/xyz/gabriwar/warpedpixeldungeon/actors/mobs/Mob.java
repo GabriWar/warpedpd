@@ -576,6 +576,11 @@ public abstract class Mob extends Char {
 			state = FLEEING;
 		}
 		
+		//a cell it was heading for that this floor does not have: a floor's save held a hunting
+		//succubus's target from a bigger floor (cell 3249 of 2655), and it blinked toward it
+		//on the first turn after the hero came back (5 reports, depth 22)
+		if (target >= Dungeon.level.length()) target = -1;
+
 		enemy = chooseEnemy();
 		
 		boolean enemyInFOV = enemy != null && enemy.isAlive() && fieldOfView[enemy.pos] && enemy.invisible <= 0;
@@ -1226,6 +1231,7 @@ public abstract class Mob extends Char {
 		//or if attacked by target, simply update target position
 		if (state != FLEEING) {
 			if (state != HUNTING) {
+				alerted = true;
 				aggro(enemy);
 				target = enemy.pos;
 			} else {
@@ -1526,6 +1532,13 @@ public abstract class Mob extends Char {
 				//nor is a barrow's loot ever out-levelled
 				&& !xyz.gabriwar.warpedpixeldungeon.levels.Delves.inDelve()) {
 			if (extraLootIgnoresLevel()) dropExtraLoot();
+			//a Lucky weapon's proc is the hero's own doing, not the mob's loot: it pays out
+			//whatever the hero's level. Past a mob's maxLvl it never did, and Warped's heroes
+			//outlevel most of the dungeon, so the enchantment seemed to do nothing at all
+			if (buff(Lucky.LuckProc.class) != null){
+				Dungeon.level.drop(buff(Lucky.LuckProc.class).genLoot(), pos).sprite.drop();
+				Lucky.showFlare(sprite);
+			}
 			return;
 		}
 
@@ -1619,8 +1632,12 @@ public abstract class Mob extends Char {
 	//Normal loot rolls keep their level cap and existing chances.
 	protected boolean extraLootIgnoresLevel() { return false; }
 
-	//Sprouted enemies whose regular loot includes a guaranteed reward.
-	protected boolean lootIgnoresLevel() { return false; }
+	//Sprouted enemies whose regular loot includes a guaranteed reward. A dwarf token is one too:
+	//the vault's guards are maxLvl 30, and a hero past 32 got none from them, too few to open
+	//the vault's token door
+	protected boolean lootIgnoresLevel() {
+		return loot == xyz.gabriwar.warpedpixeldungeon.items.quest.DwarfToken.class;
+	}
 
 	// Drop an item at pos and mark the corresponding Bestiary slot as seen.
 	// extraSlotIndex 0 = slot 3, 1 = slot 4, etc.
@@ -2102,6 +2119,20 @@ public abstract class Mob extends Char {
 		//Try to switch targets to another enemy that is closer or reachable
 		//unless we have already done that and still can't move toward them, then move on.
 		protected boolean handleUnreachableTarget(boolean enemyInFOV, boolean justAlerted){
+
+			//if we are large, and being attacked by an unreachable enemy out of FOV
+			// then try to 'side-step' a bit vs. a path to them, to try and put them into view
+			if (enemy != null && hasProp(Mob.this, Property.LARGE) && !enemyInFOV && justAlerted) {
+
+				PathFinder.buildDistanceMap(enemy.pos, Dungeon.level.passable, 8);
+				for (int i : PathFinder.NEIGHBOURS8) {
+					if (Dungeon.level.openSpace[pos + i] && PathFinder.distance[pos + i] <= PathFinder.distance[pos]) {
+						target = pos + i;
+						return true;
+					}
+				}
+			};
+
 			if (!recursing) {
 				Char oldEnemy = enemy;
 				enemy = null;

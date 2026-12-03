@@ -33,6 +33,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.DayNightCycle;
 import xyz.gabriwar.warpedpixeldungeon.items.journal.DescentPage;
 import xyz.gabriwar.warpedpixeldungeon.journal.GuideGraph;
 import xyz.gabriwar.warpedpixeldungeon.actors.blobs.Blob;
+import xyz.gabriwar.warpedpixeldungeon.actors.blobs.FallenLeaves;
 import xyz.gabriwar.warpedpixeldungeon.actors.blobs.SacrificialFire;
 import xyz.gabriwar.warpedpixeldungeon.actors.blobs.SmokeScreen;
 import xyz.gabriwar.warpedpixeldungeon.actors.blobs.Web;
@@ -56,6 +57,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.hero.HeroClass;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.HeroSubClass;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Talent;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.cleric.PowerOfMany;
+import xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.duelist.Challenge;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.huntress.SpiritHawk;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.spells.DivineSense;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.spells.Stasis;
@@ -66,6 +68,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.mobs.MobSpawner;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Piranha;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.YogFist;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Blacksmith;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.PortalGate;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Sheep;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.pets.Bee;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.pets.BlueDragon;
@@ -629,14 +632,25 @@ public abstract class Level implements Bundlable {
 				if (b instanceof xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero) {
 					xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero h
 							= (xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero) b;
-					xyz.gabriwar.warpedpixeldungeon.actors.Actor.add(h);
-					xyz.gabriwar.warpedpixeldungeon.net.NetManager.registerLoadedNetHero(h);
+					xyz.gabriwar.warpedpixeldungeon.actors.Actor.add(
+							xyz.gabriwar.warpedpixeldungeon.net.NetManager.registerLoadedNetHero(h));
 				}
 			}
 		}
 
 		buildFlagMaps();
 		cleanWalls();
+
+		//what an older version let fall under a portal gate, out of reach: laid beside it
+		for (Mob mob : mobs){
+			Heap stranded = mob instanceof PortalGate ? heaps.get( mob.pos ) : null;
+			if (stranded == null) continue;
+			int beside = offGate( mob.pos );
+			if (beside == mob.pos) continue;
+			heaps.remove( mob.pos );
+			stranded.pos = beside;
+			heaps.put( beside, stranded );
+		}
 
 	}
 	
@@ -751,9 +765,11 @@ public abstract class Level implements Bundlable {
 			mobsToSpawn = MobSpawner.getMobRotation(Dungeon.depth);
 		}
 
-		Mob m = Reflection.newInstance(mobsToSpawn.remove(0));
+		return Reflection.newInstance(mobsToSpawn.remove(0));
+	}
+
+	public void rollForChampion(Mob m){
 		ChampionEnemy.rollForChampion(m);
-		return m;
 	}
 
 	abstract protected void createMobs();
@@ -893,15 +909,18 @@ public abstract class Level implements Bundlable {
 		Swiftthistle.TimeBubble timeBubble = Dungeon.hero.buff(Swiftthistle.TimeBubble.class);
 		if (timeBubble != null) timeBubble.disarmPresses();
 
-		//iron stomach and challenge arena do not persist between floors
+		//These buffs do not persist between floors
 		Talent.WarriorFoodImmunity foodImmune = Dungeon.hero.buff(Talent.WarriorFoodImmunity.class);
 		if (foodImmune != null) foodImmune.detach();
 		ScrollOfChallenge.ChallengeArena arena = Dungeon.hero.buff(ScrollOfChallenge.ChallengeArena.class);
 		if (arena != null) arena.detach();
+		Challenge.DuelParticipant duel = Dungeon.hero.buff(Challenge.DuelParticipant.class);
+		if (duel != null) duel.detach();
 		//awareness also doesn't, honestly it's weird that it's a buff
 		Awareness awareness = Dungeon.hero.buff(Awareness.class);
 		if (awareness != null) awareness.detach();
 
+		//stasis doesn't persist between floors if it is holding an immovable ally
 		Char ally = Stasis.getStasisAlly();
 		if (Char.hasProp(ally, Char.Property.IMMOVABLE)){
 			Dungeon.hero.buff(Stasis.StasisBuff.class).act();
@@ -1071,6 +1090,8 @@ public abstract class Level implements Bundlable {
 		Mob mob = createMob();
 		//a level with no monsters of its own (a shop, a house) spawns none
 		if (mob == null) return false;
+
+		rollForChampion(mob);
 		if (mob.state != mob.PASSIVE) {
 			mob.state = mob.WANDERING;
 		}
@@ -1241,17 +1262,15 @@ public abstract class Level implements Bundlable {
 			losBlocking[i + width()-1] = solid[i + width()-1] = true;
 		}
 
-		//an open space is large enough to fit large mobs. A space is open when it is not solid
-		// and there is an open corner with both adjacent cells opens
+		//an open space is large enough to fit large mobs. A space is open when
+		// it is open/passable and there is an open/passable corner with both adjacent cells open/passable.
 		for (int i=0; i < length(); i++) {
-			if (solid[i]){
-				openSpace[i] = false;
-			} else {
+			openSpace[i] = false;
+			if ((!solid[i] || passable[i])){
 				for (int j = 1; j < PathFinder.CIRCLE8.length; j += 2){
-					if (solid[i+PathFinder.CIRCLE8[j]]) {
-						openSpace[i] = false;
-					} else if (!solid[i+PathFinder.CIRCLE8[(j+1)%8]]
-							&& !solid[i+PathFinder.CIRCLE8[(j+2)%8]]){
+					if ((!solid[i+PathFinder.CIRCLE8[(j)%8]] || passable[i+PathFinder.CIRCLE8[(j)%8]])
+							&& (!solid[i+PathFinder.CIRCLE8[(j+1)%8]] || passable[i+PathFinder.CIRCLE8[(j+1)%8]])
+							&& (!solid[i+PathFinder.CIRCLE8[(j+2)%8]] || passable[i+PathFinder.CIRCLE8[(j+2)%8]])){
 						openSpace[i] = true;
 						break;
 					}
@@ -1447,6 +1466,8 @@ public abstract class Level implements Bundlable {
 			return heap;
 
 		}
+
+		cell = offGate( cell );
 		
 		Heap heap = heaps.get( cell );
 		if (heap == null) {
@@ -1639,6 +1660,14 @@ public abstract class Level implements Bundlable {
 				CellEmitter.get(ch.pos).burst( SacrificialParticle.FACTORY, 5 );
 			}
 			Buff.prolong( ch, SacrificialFire.Marked.class, SacrificialFire.Marked.DURATION );
+		}
+
+		//a monster walking into fallen leaves rustles them, and the hero in sight of it stops: not
+		//for one standing in them, nor for his pet or the townsfolk, or a walk through a town
+		//whose folk stand all day where the leaves drift went one tile at a time
+		if (ch instanceof Mob && ch.alignment == Char.Alignment.ENEMY && heroFOV[ch.pos]
+				&& Dungeon.hero != null && Blob.volumeAt( ch.pos, FallenLeaves.class ) > 0){
+			Dungeon.hero.interrupt();
 		}
 
 		if (!ch.flying){
@@ -2128,7 +2157,8 @@ public abstract class Level implements Bundlable {
 	//only check on base terrain, we want to ignore temporary changes from blobs (e.g. light wall)
 	public boolean invalidHeroPos( int tile ){
 		int flags = Terrain.flags[map[tile]];
-		return (flags & Terrain.PASSABLE) != 0 && (flags & Terrain.AVOID) != 0;
+		//not passable and not avoid
+		return (flags & Terrain.PASSABLE) == 0 && (flags & Terrain.AVOID) == 0;
 	}
 
 	/** Where a hero sent back to a cell he left lands (InterlevelScene.returnTo): that cell when he
@@ -2149,6 +2179,26 @@ public abstract class Level implements Bundlable {
 		for (int i = 0; i < length(); i++){
 			if (!passable[i] || avoid[i]) continue;
 			if (entrance != null && PathFinder.distance[i] == Integer.MAX_VALUE) continue;
+			float d = trueDistance( cell, i );
+			if (d < bestDistance && findMob( i ) == null){
+				best = i;
+				bestDistance = d;
+			}
+		}
+		return best;
+	}
+
+	/** Where something dropped on a cell lands: that cell, unless a portal gate stands on it. A gate
+	 *  never moves and no one can step onto its cell, so nothing there could be picked up (a throw
+	 *  that struck the gate came down under it, a shop's restock laid stock there): the nearest free
+	 *  floor takes it, open ground no one stands on and nothing lies on, as the Dwarf King's throne
+	 *  sends what falls on it to its foot (CityBossLevel.drop). The cell itself if there is none. */
+	private int offGate( int cell ){
+		if (!(findMob( cell ) instanceof PortalGate)) return cell;
+		int best = cell;
+		float bestDistance = Float.MAX_VALUE;
+		for (int i = 0; i < length(); i++){
+			if (!passable[i] || avoid[i] || heaps.get( i ) != null) continue;
 			float d = trueDistance( cell, i );
 			if (d < bestDistance && findMob( i ) == null){
 				best = i;
