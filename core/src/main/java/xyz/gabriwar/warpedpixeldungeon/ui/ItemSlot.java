@@ -368,6 +368,9 @@ public class ItemSlot extends Button {
 		//served first too
 		sprite.auraGate( visible && active && sprite.visible, auraFirst || pressedButton == this || hoverTip != null );
 		super.update();
+		//a long press handled in there can close the window and destroy this slot with it: a
+		//destroyed group has no members, and laying it out again crashed (report on 25.9.0)
+		if (members == null) return;
 		if (sparksOn && qualitySparks != null && frameW > 2 && frameH > 2) flowSparks();
 		//with two empowered enchantments the blue number cycles between them
 		if (enchLvls.length > 1){

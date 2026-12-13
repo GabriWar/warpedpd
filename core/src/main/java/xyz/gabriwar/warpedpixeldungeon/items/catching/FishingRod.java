@@ -60,6 +60,11 @@ public class FishingRod extends Item {
 	public static final String AC_CAST = "CAST";
 	public static final String AC_REEL = "REEL";
 	public static final String AC_BAIT = "BAIT";
+	public static final String AC_LOG  = "LOG";
+
+	/** Rigged with an ember chain (EmberChain): the only line a volcano's lava does not burn, and one
+	 *  that stands a pull more against a running fish. */
+	public boolean chain;
 
 	//the bait the angler would rather use (baitKey), null for whatever comes to hand
 	private String preferred;
@@ -75,6 +80,7 @@ public class FishingRod extends Item {
 		ArrayList<String> actions = super.actions( hero );
 		actions.add( hero.buff( FishingLine.class ) != null ? AC_REEL : AC_CAST );
 		actions.add( AC_BAIT );
+		actions.add( AC_LOG );
 		return actions;
 	}
 
@@ -96,6 +102,8 @@ public class FishingRod extends Item {
 			} else if (action.equals( AC_CAST )){
 				GameScene.selectCell( aim );
 			}
+		} else if (action.equals( AC_LOG )){
+			if (hero == Dungeon.hero) GameScene.show( new xyz.gabriwar.warpedpixeldungeon.windows.WndCatchLog( true ) );
 		} else if (action.equals( AC_BAIT ) && Catching.mayUse( hero )){
 			//the pack's window opens on the host's own screen: a guest's choice would open it there
 			GameScene.selectItem( baitPicker );
@@ -116,6 +124,11 @@ public class FishingRod extends Item {
 
 	/** Why a line cannot go into a cell now, or null when it can (the bait aside). */
 	public static String refusal( Hero hero, int cell ){
+		return refusal( hero, cell, true );
+	}
+
+	/** The same for a rod with or without an ember chain: lava burns any other line. */
+	public static String refusal( Hero hero, int cell, boolean chain ){
 		if (!(Dungeon.level instanceof OverworldLevel)) return Messages.get( FishingRod.class, "no_fish_here" );
 		OverworldLevel ow = (OverworldLevel) Dungeon.level;
 		if (cell < 0 || cell >= ow.length() || cell == hero.pos) return Messages.get( FishingRod.class, "not_water" );
@@ -123,9 +136,14 @@ public class FishingRod extends Item {
 		if (kind == null) return Messages.get( FishingRod.class, "not_water" );
 		if (kind == FishingWaters.Kind.ICE){
 			if (ow.distance( hero.pos, cell ) > FishingRules.ICE_RANGE) return Messages.get( FishingRod.class, "ice_reach" );
-		} else if (ow.distance( hero.pos, cell ) > FishingRules.CAST_RANGE || !ow.heroFOV[cell]){
-			return Messages.get( FishingRod.class, "reach", FishingRules.CAST_RANGE );
+		} else {
+			//a strong wind carries the cast a cell short
+			int range = FishingRules.castRange( xyz.gabriwar.warpedpixeldungeon.actors.ClimateManager.localWindSpeed() );
+			if (ow.distance( hero.pos, cell ) > range || !ow.heroFOV[cell]){
+				return Messages.get( FishingRod.class, range < FishingRules.CAST_RANGE ? "reach_wind" : "reach", range );
+			}
 		}
+		if (kind == FishingWaters.Kind.LAVA && !chain) return Messages.get( FishingRod.class, "lava_line" );
 		if (Actor.findChar( cell ) != null) return Messages.get( FishingRod.class, "occupied" );
 		return null;
 	}
@@ -133,24 +151,25 @@ public class FishingRod extends Item {
 	//a cast at a cell (the rod's aim, render thread): told at once why not, else the bait on the hook,
 	//the line out with a turn's swing, and the hero settling down to watch it
 	private void castLine( final Hero hero, final int cell ){
-		String no = refusal( hero, cell );
+		String no = refusal( hero, cell, chain );
 		if (no != null){
 			Catching.tell( hero, no );
 			return;
 		}
-		final Item bait = bait( hero );
-		if (bait == null){
-			Catching.tell( hero, Messages.get( FishingRod.class, "no_bait" ) );
-			return;
-		}
 		final OverworldLevel ow = (OverworldLevel) Dungeon.level;
 		final FishingWaters.Kind kind = FishingWaters.kindAt( ow, cell );
+		final boolean lava = kind == FishingWaters.Kind.LAVA;
+		final Item bait = bait( hero, lava );
+		if (bait == null){
+			Catching.tell( hero, Messages.get( FishingRod.class, lava ? "lava_bait" : "no_bait" ) );
+			return;
+		}
 		hero.busy();
 		SpatialSound.play( Assets.Sounds.MISS, hero, 0.6f, FxRandom.Float( 1.45f, 1.6f ) );
 		hero.sprite.zap( cell, () -> {
 			Item one = bait.detach( hero.belongings.backpack );
 			Bait b = Catching.baitOf( one );
-			FishingLine.cast( hero, ow, cell, kind, b != null ? b : Bait.WORM );
+			FishingLine.cast( hero, ow, cell, kind, b != null ? b : Bait.WORM, Catching.baitRarity( one ), chain );
 			GLog.i( castLog( kind, one.name() ) );
 			updateQuickslot();
 			//he settles down to watch the bobber: resting until it bites, or anything else rouses him
@@ -168,9 +187,15 @@ public class FishingRod extends Item {
 
 	/** The bait a cast would put on the hook now: the one chosen, if he still has it, else the first he carries. */
 	public Item bait( Hero hero ){
+		return bait( hero, false );
+	}
+
+	/** The same for a cast into lava: only a bait the heat does not burn (Catching.heatproof). */
+	public Item bait( Hero hero, boolean lava ){
 		Item first = null;
 		for (Item i : hero.belongings.getAllItems( Item.class )){
 			if (Catching.baitOf( i ) == null) continue;
+			if (lava && !Catching.heatproof( i )) continue;
 			if (preferred != null && preferred.equals( baitKey( i ) )) return i;
 			if (first == null || (i instanceof Earthworm && !(first instanceof Earthworm))) first = i;
 		}
@@ -179,6 +204,7 @@ public class FishingRod extends Item {
 
 	//one kind of bait as the rod remembers it
 	private static String baitKey( Item item ){
+		if (item instanceof MagmaGrub) return "magma";
 		return item instanceof CritterJar ? "jar_" + ((CritterJar) item).critter.name() : "worm";
 	}
 
@@ -202,8 +228,15 @@ public class FishingRod extends Item {
 	};
 
 	@Override
+	public String name(){
+		return chain && (customName == null || customName.isEmpty()) ? Messages.get( FishingRod.class, "chained_name" ) : super.name();
+	}
+
+	@Override
 	public String desc(){
 		String d = super.desc();
+		if (chain) d += "\n\n" + Messages.get( FishingRod.class, "chained" );
+		d += "\n\n" + Messages.get( FishingRod.class, "rank", Messages.get( FishingLine.class, "rank_" + FishingLine.rank() ) );
 		Hero hero = Dungeon.hero;
 		if (hero != null){
 			Item b = bait( hero );
@@ -232,20 +265,22 @@ public class FishingRod extends Item {
 
 	@Override
 	public int value(){
-		return 10;
+		return chain ? 60 : 10;
 	}
 
-	private static final String PREFERRED = "preferred_bait";
+	private static final String PREFERRED = "preferred_bait", CHAIN = "ember_chain";
 
 	@Override
 	public void storeInBundle( Bundle bundle ){
 		super.storeInBundle( bundle );
 		if (preferred != null) bundle.put( PREFERRED, preferred );
+		bundle.put( CHAIN, chain );
 	}
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ){
 		super.restoreFromBundle( bundle );
 		preferred = bundle.contains( PREFERRED ) ? bundle.getString( PREFERRED ) : null;
+		chain = bundle.contains( CHAIN ) && bundle.getBoolean( CHAIN );
 	}
 }

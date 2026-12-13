@@ -84,7 +84,7 @@ import java.util.function.Supplier;
  * fuller text for the Changes screen. Nothing about the debug menu ever goes in.
  *
  * `since` is the first version code the entry ships in (any later code also has it): a version
- * code is the commit count plus 79 (build.gradle), so an entry written now takes the next one.
+ * code is the commit count plus 158 (build.gradle appVersionCodeBump), so an entry written now takes the next one.
  */
 public final class WarpedUpdates {
 
@@ -128,6 +128,36 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11381, icon( Icons.BACKPACK ), "Inventory crash fixed",
+				"Fixed a crash when a window closed while an item with two empowered enchantments was shown.",
+				"A slot showing an item with two empowered enchantments could be laid out again in the same frame its window closed, which crashed the game. A closed slot is now left alone." ),
+		new Entry( 11380, icon( Icons.STAIRS ), "Cave mouths sit on the land",
+				"A cave's mouth is now drawn on the ground of its place, not on a grey square.",
+				"The mouth of a cave, and the way out inside it, used to sit on a square of grey stone that stood out on snow, sand and grass. The ring of rock is now drawn on the ground around it: snow in the tundra, sand in the desert, grass in a meadow." ),
+		new Entry( 11380, () -> new xyz.gabriwar.warpedpixeldungeon.sprites.DragonVariantSprite( 0 ), "The dragon's true hoard",
+				"A slain lair dragon now leaves a real hoard: an artifact, gems, rare metals and gold.",
+				"The dragons of the world's lairs have 8,000 health, and killing one used to give nothing: the only prize was three small piles of gold that you could pick up without fighting. A slain lair dragon now leaves what it slept on: an artifact, 2 diamonds and 3 lesser gems, 3 lumps each of deepsilver and skyiron, and 4 piles of 400 to 800 gold." ),
+		new Entry( 11380, item( ItemSpriteSheet.ORE_COPPER ), "Copper, silver and gold at the forge",
+				"The forge now works copper, silver and gold ore into throwing weapons.",
+				"Copper, silver and gold ore could only be sold or smelted into a core. A lit forge now makes 4 throwing spikes from 2 copper ore and a plank, 3 shurikens from 2 silver ore, and 2 throwing hammers from 3 gold ore and an iron fitting." ),
+		new Entry( 11380, item( ItemSpriteSheet.OBSIDIAN ), "Volcanoes",
+				"Rare volcanoes stand in the world: open lava, obsidian, and a thermal spring that heals.",
+				"Volcanoes now stand on the surface. Most are in the foothills, many in the snowfields and the tundra, some in the deserts and hardly any on the plains or in forests; near the sea there are twice as many. The world map marks them in orange, and village fishers tell you which way the nearest lies. The crater is open lava: standing on a cell that touches it sets you on fire, and now and then it spits burning rock. The air round it is hot, so a volcano in the snow is a warm place. Obsidian appears on the scorched ground every 2 days. Beside each crater is a thermal spring: every turn you stand in its hot water heals a thirtieth of your health, ends chill and frost and leaves you warm against the cold. The Descent Guide has a page on them." ),
+		new Entry( 11380, item( ItemSpriteSheet.EMBER_CHAIN ), "Lava fishing",
+				"An ember chain on your rod lets you fish a volcano's lava, with bait that does not burn.",
+				"At a workbench, 2 iron fittings and 3 obsidian make an ember chain. Rig it on a fishing rod and that rod can cast into lava. The bait must not burn: magma grubs, which a shovel digs from a volcano's scorched ground or ash, or an ember beetle, magma scarab, fire newt or blood spark in a jar. The lava holds the cinderfin, the glassback and the magma eel; cooked, they make your blows burn and keep flames off you. The legendary phoenix koi bites at dusk and at night, far more often under a blood moon, and heals you completely when cooked." ),
+		new Entry( 11380, item( ItemSpriteSheet.FISH_TUNA ), "Fish grades and fights",
+				"Every fish has a grade and a length, and big fish fight before they come in.",
+				"A fish you land is common, uncommon, rare, legendary or exotic. A finer fish is longer, sells for up to ten times the price and feeds up to twice as much, and its length is given in centimetres. A medium or big fish fights: after a reel it runs for a turn or two, and you reel again when it tires. Reel twice against a running fish and the line snaps. Every fish landed raises your standing as an angler, from novice to legend of the waters: you wait less for a bite and land finer fish. A rarer critter on the hook also draws a finer fish. A strong wind shortens the cast by a pace." ),
+		new Entry( 11380, item( ItemSpriteSheet.FISH_MOON_KOI ), "Sixteen new fish",
+				"Salmon, eel, carp, cod, tuna and more, cooked-fish effects, and five legendary fish.",
+				"The waters hold sixteen more fish: salmon, eel, carp, cod, tuna, burbot, bowfin, the desert pupfish of the oases, three fish of the lava and five legends. Oasis pools are now a water of their own. Many fish do something when cooked: trout and salmon make you quick, pike and bowfin give a rush of strength, char, cod and burbot keep the cold off, cave fish show you the floor's creatures, eel recharges wands, tuna heals a lot. The legends bite rarely and only under their own sky: the stormback sturgeon in rain and storms, the moon koi on the night of a full moon, the tide king on Tideday, the pale elder in the caves and the phoenix koi in lava." ),
+		new Entry( 11380, item( ItemSpriteSheet.JAR_WINGS ), "Rarer critters",
+				"The bug net now and then holds one of 24 rarer critters, by land, season and sky.",
+				"A critter in your net may turn out to be a rarer kin of the one you swung at: a monarch over a summer meadow, a snow apollo in the cold lands, a luna moth or a lantern fly on a full moon, a blood spark under a blood moon, a gold scarab or a golden frog almost never. There are 24 of them, uncommon to exotic. Traders pay more for a rarer critter, and on a hook it draws a finer fish. The Descent Guide lists where and when each turns up." ),
+		new Entry( 11380, item( ItemSpriteSheet.FISHING_ROD ), "Catch log and wanted fish",
+				"The rod and the net have a LOG of all you caught, and fishers pay double for one fish a day.",
+				"LOG on the fishing rod opens the angler's log: every fish, how many you landed, your longest and your best grade, with a hint of water and bait for those you have not caught. LOG on the bug net lists every critter the same way. Each day the village fishers pay double for one kind of fish, named in the fisher's window. The new fishing, critter and volcano texts are also in Chinese." ),
 		new Entry( 11379, icon( Icons.WARNING ), "World freeze and crash fixes",
 				"Fixed a long freeze while walking the world, and crashes with magic orbs and ghouls.",
 				"Walking the world could freeze the game for 20 seconds or more while new land was worked out; that is now fast again, and leaving the game at that moment no longer crashes it. Two magic orbs in view crashed the game when one was hit. A gnoll geomancer hurt before its first turn, a ghoul rising where it had no sprite, a ghoul or mirror image whose partner was gone, a late line on a hit card and the sundial's temperature in a small room could crash it too." ),

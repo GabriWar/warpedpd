@@ -295,7 +295,7 @@ public class WorldChart extends Image {
 	public static final int DUNGEON_DOT = 0x2fd3c0;
 	/** The dots of the desert's places (levels/overworld/Drylands): an oasis' water blue, a buried
 	 *  temple's sandstone gold (its name pinned on it, as a barrow's). */
-	public static final int OASIS_DOT = 0x6fd8f0, TEMPLE_DOT = 0xe8c060;
+	public static final int OASIS_DOT = 0x6fd8f0, TEMPLE_DOT = 0xe8c060, VOLCANO_DOT = 0xff6a1a;
 
 	/** The slab's pixels (RGBA, row-major), as the worker paints them: pure, for any thread. */
 	public static int[] pixels( long seed, int ox, int oy ){
@@ -351,6 +351,7 @@ public class WorldChart extends Image {
 						: site == WorldStructures.Site.DUNGEON ? DUNGEON_DOT
 						: WetlandSites.isWetland( site ) ? WetlandSites.dot( site )
 						: site == WorldStructures.Site.OASIS ? OASIS_DOT
+						: site == WorldStructures.Site.VOLCANO ? VOLCANO_DOT
 						: site == WorldStructures.Site.BURIED_TEMPLE ? TEMPLE_DOT : 0xff4444;
 				for (int dy = -1; dy <= 1; dy++){
 					for (int dx = -1; dx <= 1; dx++){

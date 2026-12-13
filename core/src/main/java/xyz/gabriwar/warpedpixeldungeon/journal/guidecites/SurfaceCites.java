@@ -1050,6 +1050,67 @@ public final class SurfaceCites {
 				.item( MessageBottle.class, "message in a bottle" )
 				.item( MagicWorldMap.class, "world map" )
 				.sprite( ItemSpriteSheet.CHEST, "chest" );
+
+		book.page( "hs_grades" )
+				//rules, not things
+				.plain( "grade" ).plain( "The fight" ).plain( "runs" ).plain( "Standing" )
+				.item( FishingRod.class, "catch log" ).primary()
+				.item( xyz.gabriwar.warpedpixeldungeon.items.catching.EmberChain.class, "ember chain" )
+				.item( BugNet.class, "bug net" )
+				.mob( Villager.class, "fishers" );
+
+		book.page( "hs_fish_more" )
+				.plain( "Legends" )
+				.sprite( ItemSpriteSheet.FISH_SALMON, "Salmon" ).primary()
+				.sprite( ItemSpriteSheet.FISH_EEL, "Eel" )
+				.sprite( ItemSpriteSheet.FISH_CARP, "Carp" )
+				.sprite( ItemSpriteSheet.FISH_COD, "Cod" )
+				.sprite( ItemSpriteSheet.FISH_TUNA, "Tuna" )
+				.sprite( ItemSpriteSheet.FISH_BURBOT, "Burbot" )
+				.sprite( ItemSpriteSheet.FISH_BOWFIN, "Bowfin" )
+				.sprite( ItemSpriteSheet.FISH_PUPFISH, "Desert pupfish" )
+				.sprite( ItemSpriteSheet.FISH_STURGEON, "Stormback sturgeon" )
+				.sprite( ItemSpriteSheet.FISH_MOON_KOI, "Moon koi" )
+				.sprite( ItemSpriteSheet.FISH_TIDE_KING, "Tide king" )
+				.sprite( ItemSpriteSheet.FISH_PALE_ELDER, "Pale elder" )
+				.sprite( ItemSpriteSheet.FISH_PHOENIX_KOI, "Phoenix koi" );
+
+		book.page( "hs_rare_critters" )
+				.custom( butterfly(), "Butterflies" ).primary()
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.MONARCH ), "monarch" )
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.GHOSTWING ), "ghostwing" )
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.SUNDROP ), "sundrop" )
+				.custom( () -> new ItemSprite( ItemSpriteSheet.JAR_WINGS, new ItemSprite.Glowing( 0xE8F060 ) ), "Fireflies" )
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.BLOOD_SPARK ), "blood spark" )
+				.custom( smallLife( DungeonCritterSprite.ROW_MOTH ), "Moths" )
+				.custom( smallLife( DungeonCritterSprite.ROW_FLY ), "Flies" )
+				.custom( smallLife( DungeonCritterSprite.ROW_BEETLE ), "Beetles" )
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.GOLD_SCARAB ), "gold scarab" )
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.MAGMA_SCARAB ), "magma scarab" )
+				.custom( smallLife( DungeonCritterSprite.ROW_FROG ), "Frogs" )
+				.custom( jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter.FIRE_NEWT ), "fire newt" );
+
+		//the volcanoes (levels/overworld/Volcanoes, VolcanoLife)
+		book.page( "surface_volcano" )
+				.plain( "Lava fishing" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.materials.Obsidian.class, "Obsidian" ).primary()
+				.mob( Villager.class, "fisher" )
+				.custom( () -> new Image( Assets.Environment.VOLCANO_PROPS, 0, 0, 16, 16 ), "lava" )
+				.custom( () -> new Image( Assets.Environment.VOLCANO_PROPS, 32, 16, 16, 16 ), "Thermal spring" )
+				.item( IronFittings.class, "iron fittings" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.catching.EmberChain.class, "ember chain" )
+				.item( FishingRod.class, "fishing rod" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.catching.MagmaGrub.class, "magma grubs" )
+				.item( Shovel.class, "shovel" )
+				.sprite( ItemSpriteSheet.FISH_CINDERFIN, "cinderfin" )
+				.sprite( ItemSpriteSheet.FISH_GLASSBACK, "glassback" )
+				.sprite( ItemSpriteSheet.FISH_MAGMA_EEL, "magma eel" )
+				.sprite( ItemSpriteSheet.FISH_PHOENIX_KOI, "phoenix koi" );
+	}
+
+	//a rarer critter in its jar, shining as it does in the pack
+	private static Cite.Picture jar( xyz.gabriwar.warpedpixeldungeon.items.catching.Critter c ){
+		return () -> new ItemSprite( c.image(), new xyz.gabriwar.warpedpixeldungeon.items.catching.CritterJar( c ).glowing() );
 	}
 
 	//a butterfly of the surface's critters (effects/CritterSprite: its row, the brimstone's yellow)

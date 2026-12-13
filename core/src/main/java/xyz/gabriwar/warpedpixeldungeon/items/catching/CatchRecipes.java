@@ -42,7 +42,7 @@ import java.util.List;
  * after its own):
  *
  *   workbench      a plank + a coil of rope -> a bug net (6 turns); a plank + a coil of rope + iron
- *                  fittings -> a fishing rod (10)
+ *                  fittings -> a fishing rod (10); 2 iron fittings + 3 obsidian -> an ember chain (12)
  *   hearth (fire)  a raw fish -> the same fish grilled (5), as any fire grills it (Heap.burn)
  *   cooking pot    a raw fish -> the same fish poached (10): a meal of the pot, cooked in a kitchen
  *                  if the pot stands in one
@@ -58,6 +58,8 @@ public final class CatchRecipes {
 				.out( BugNet.class, 1 ).turns( 6 ).done() );
 		out.add( StationRecipe.at( "fishing_rod", Workbench.class ).in( Plank.class, 1 ).in( Rope.class, 1 )
 				.in( IronFittings.class, 1 ).out( FishingRod.class, 1 ).turns( 10 ).done() );
+		out.add( StationRecipe.at( "ember_chain", Workbench.class ).in( IronFittings.class, 2 )
+				.in( xyz.gabriwar.warpedpixeldungeon.items.materials.Obsidian.class, 3 ).out( EmberChain.class, 1 ).turns( 12 ).done() );
 		out.add( StationRecipe.at( "grilled_fish", Hearth.class ).inAny( 1, "raw_fish", CaughtFish.class )
 				.out( cooked( false ) ).named( "grilled_fish" ).turns( 5 ).heat().done() );
 		out.add( StationRecipe.at( "poached_fish", CookingPot.class ).inAny( 1, "raw_fish", CaughtFish.class )

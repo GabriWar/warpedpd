@@ -506,6 +506,13 @@ public class WndWorldMap extends Window {
 							(sy & 1) == 0, (sx & 1) == 0 ).hardlight( WorldChart.OASIS_DOT );
 					continue;
 				}
+				if (site == WorldStructures.Site.VOLCANO){
+					label( Messages.get( WndWorldMap.class, "volcano" ),
+							chart.chartX( WorldStructures.siteX( level.worldSeed, sx, sy ) ),
+							chart.chartY( WorldStructures.siteY( level.worldSeed, sx, sy ) ),
+							(sy & 1) == 0, (sx & 1) == 0 ).hardlight( WorldChart.VOLCANO_DOT );
+					continue;
+				}
 				if (site != WorldStructures.Site.VILLAGE) continue;
 				label( WorldStructures.villageName( level.worldSeed, sx, sy ),
 						chart.chartX( WorldStructures.siteX( level.worldSeed, sx, sy ) ),

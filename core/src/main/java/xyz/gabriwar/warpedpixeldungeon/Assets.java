@@ -75,6 +75,8 @@ public class Assets {
 		public static final String TILES_SAND_TEMPLE = "environment/tiles_sand_temple.png";
 		//the oasis' and the temple tops' props (tiles/DrylandsArt)
 		public static final String DRYLANDS_PROPS = "environment/custom_tiles/drylands.png";
+		//the volcanoes' lava and fumaroles (tiles/VolcanoArt)
+		public static final String VOLCANO_PROPS = "environment/custom_tiles/volcano.png";
 		public static final String WATER_TEMPLE  = "environment/water_temple.png";
 
 //Frozen region (Unleashed PD port; tileset recoloured from caves)

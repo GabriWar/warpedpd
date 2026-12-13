@@ -45,7 +45,9 @@ public final class FishingWaters {
 
 	private FishingWaters(){}
 
-	public enum Kind { RIVER, LAKE, SEA, SWAMP, ICE, CAVE, TARN }
+	/** OASIS (a desert oasis' pool) and LAVA (a volcano's crater and stream) are the newer ones:
+	 *  kindAt alone tells them, from the place the cell belongs to. */
+	public enum Kind { RIVER, LAKE, SEA, SWAMP, ICE, CAVE, TARN, OASIS, LAVA }
 
 	/** Open water a line is cast into. */
 	public static boolean openWater( int terrain ){
@@ -60,9 +62,17 @@ public final class FishingWaters {
 	/** The water on a window cell of a slice of the world, or null when there is none to fish. */
 	public static Kind kindAt( OverworldLevel ow, int cell ){
 		if (cell < 0 || cell >= ow.length()) return null;
+		//a volcano's lava is no water, yet a line of chain goes into it
+		if (ow.lavaAt( cell )) return Kind.LAVA;
 		int t = ow.map[cell];
 		if (!openWater( t ) && !ice( t )) return null;
 		int w = ow.width();
+		//an oasis' pool: its own little fish
+		if (openWater( t ) && ow.altitude() == 0){
+			xyz.gabriwar.warpedpixeldungeon.levels.overworld.Drylands.Place p = xyz.gabriwar.warpedpixeldungeon.levels.overworld.Drylands.placeAt(
+					ow.worldSeed(), ow.worldX() + cell % w, ow.worldY() + cell / w );
+			if (p != null && p.type == xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldStructures.Site.OASIS) return Kind.OASIS;
+		}
 		return kindOf( ow.worldSeed(), ow.altitude(), t, ow.altitude() == 0 ? ow.biomeAtCell( cell ) : null,
 				ow.worldX() + cell % w, ow.worldY() + cell / w );
 	}

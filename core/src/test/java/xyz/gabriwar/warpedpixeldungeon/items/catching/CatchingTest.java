@@ -169,6 +169,8 @@ public class CatchingTest {
 		//whatever the bait, the hour, the season and the weather, something always comes up
 		for (FishingWaters.Kind k : FishingWaters.Kind.values()){
 			for (Bait b : Bait.values()){
+				//the lava burns a worm, a grub or a fly off the hook: FishingRod never casts one into it
+				if (k == FishingWaters.Kind.LAVA && (b == Bait.WORM || b == Bait.GRUB || b == Bait.FLY)) continue;
 				for (DayNightCycle.Phase p : DayNightCycle.Phase.values()){
 					for (GameCalendar.Season s : GameCalendar.Season.values()){
 						for (VillageRoutine.Weather w : VillageRoutine.Weather.values()){
@@ -203,9 +205,11 @@ public class CatchingTest {
 		assertSame( FishSpecies.CATFISH, likeliest( FishingWaters.Kind.SWAMP, Bait.WORM, NIGHT, SUMMER, RAIN ) );
 		assertSame( FishSpecies.CHAR, likeliest( FishingWaters.Kind.ICE, Bait.GLOW, DAY, WINTER, FAIR ) );
 		assertSame( FishSpecies.TROUT, likeliest( FishingWaters.Kind.TARN, Bait.FLY, DAWN, SUMMER, FAIR ) );
-		//the sea holds the mackerel alone
+		//the sea holds its own: the mackerel, the cod, the tuna, and the salmon and the eel that pass through it
 		for (FishSpecies f : FishSpecies.values()){
-			assertEquals( f == FishSpecies.MACKEREL, FishingRules.weight( f, FishingWaters.Kind.SEA, Bait.GRUB, DAY, SUMMER, FAIR ) > 0f );
+			assertEquals( f.name(), f == FishSpecies.MACKEREL || f == FishSpecies.COD || f == FishSpecies.TUNA || f == FishSpecies.SALMON
+					|| f == FishSpecies.EEL,
+					FishingRules.weight( f, FishingWaters.Kind.SEA, Bait.GRUB, DAY, SUMMER, FAIR ) > 0f );
 		}
 		//a storm keeps the fish down, the night the trout
 		assertTrue( FishingRules.keenness( FishingWaters.Kind.RIVER, Bait.FLY, DAY, SPRING, STORM )
@@ -260,6 +264,14 @@ public class CatchingTest {
 	@Test
 	public void junkComesUpRarelyAndWhereItShould(){
 		for (FishingWaters.Kind k : FishingWaters.Kind.values()){
+			//the lava gives up its glass far oftener, and nothing else
+			if (k == FishingWaters.Kind.LAVA){
+				for (FishingRules.Junk j : FishingRules.Junk.values()){
+					assertEquals( j.name(), j == FishingRules.Junk.OBSIDIAN, FishingRules.junkChance( j, k ) > 0f );
+				}
+				continue;
+			}
+			assertEquals( 0f, FishingRules.junkChance( FishingRules.Junk.OBSIDIAN, k ), 0f );
 			float total = 0f;
 			for (FishingRules.Junk j : FishingRules.Junk.values()) total += FishingRules.junkChance( j, k );
 			assertTrue( k + ": " + total, total > 0f && total < 0.08f );
@@ -666,7 +678,10 @@ public class CatchingTest {
 		hero.belongings.backpack.items.add( new CaughtFish( FishSpecies.PERCH ) );
 		hero.belongings.backpack.items.add( new CookedFish( FishSpecies.TROUT, false ) );
 		assertEquals( 3, FisherTrade.fishCount( hero ) );
-		assertEquals( Math.round( 2 * 18 * 1.5f ) + Math.round( 6 * 1.5f ), FisherTrade.fishOffer( hero ) );
+		//half again their worth, and double that for the fish the fishers want today
+		FishSpecies wanted = FisherTrade.wanted();
+		assertEquals( Math.round( 2 * 18 * 1.5f * (wanted == FishSpecies.PIKE ? FisherTrade.WANTED : 1f) )
+				+ Math.round( 6 * 1.5f * (wanted == FishSpecies.PERCH ? FisherTrade.WANTED : 1f) ), FisherTrade.fishOffer( hero ) );
 		int deepest = xyz.gabriwar.warpedpixeldungeon.Statistics.deepestFloor;
 		try {
 			xyz.gabriwar.warpedpixeldungeon.Statistics.deepestFloor = 0;
@@ -769,12 +784,13 @@ public class CatchingTest {
 		}
 		assertTrue( "a bite within the longest wait", (line.state == FishingLine.State.BITE) && turns <= FishingRules.WAIT_CAP );
 		assertSame( FishingLine.State.BITE, line.state );
-		//a bite holds BITE_TURNS: reel within them, or it is gone with the bait
+		//a bite holds BITE_TURNS at the least, longer for a fish with fight in it: reel within them,
+		//or it is gone with the bait
 		for (int i = 1; i < FishingRules.BITE_TURNS; i++){
 			line.act();
 			assertTrue( (line.state == FishingLine.State.BITE) );
 		}
-		line.act();
+		for (int i = 0; i < 20 && hero.buff( FishingLine.class ) != null; i++) line.act();
 		assertNull( hero.buff( FishingLine.class ) );
 		assertSame( FishingLine.End.ESCAPED, line.end );
 	}

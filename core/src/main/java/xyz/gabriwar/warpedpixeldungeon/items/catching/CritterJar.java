@@ -68,7 +68,10 @@ public class CritterJar extends Item {
 
 	@Override
 	public ItemSprite.Glowing glowing(){
-		return critter.glow != 0 ? new ItemSprite.Glowing( critter.glow, 1.6f ) : null;
+		if (critter.glow != 0) return new ItemSprite.Glowing( critter.glow, 1.6f );
+		//a rare one or better shines in its tier's colour
+		return critter.rarity.ordinal() >= xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity.RARE.ordinal()
+				? new ItemSprite.Glowing( critter.rarity.color, 2f ) : null;
 	}
 
 	@Override
@@ -80,7 +83,10 @@ public class CritterJar extends Item {
 	@Override
 	public String desc(){
 		return Messages.get( CritterJar.class, key() + "_desc" ) + "\n\n"
-				+ Messages.get( CritterJar.class, "bait_" + critter.bait.name().toLowerCase( Locale.ENGLISH ) );
+				+ Messages.get( CritterJar.class, "bait_" + critter.bait.name().toLowerCase( Locale.ENGLISH ) )
+				+ (critter.rarity != xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity.COMMON
+						? "\n\n" + Messages.get( CritterJar.class, "rarity", critter.rarity.title().toLowerCase( Locale.ENGLISH ) ) : "")
+				+ (critter.heatproof() ? "\n\n" + Messages.get( CritterJar.class, "heatproof" ) : "");
 	}
 
 	private String key(){

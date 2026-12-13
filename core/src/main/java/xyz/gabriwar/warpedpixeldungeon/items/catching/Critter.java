@@ -24,6 +24,7 @@
 
 package xyz.gabriwar.warpedpixeldungeon.items.catching;
 
+import xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity;
 import xyz.gabriwar.warpedpixeldungeon.sprites.ItemSpriteSheet;
 
 /**
@@ -61,7 +62,34 @@ public enum Critter {
 	STRIDER         ( Jar.CRAWLER,  Bait.FLY,   0.60f,  2,     0 ),
 	FROG            ( Jar.FROG,     Bait.LIVE,  0.60f,  3,     0 ),
 	NEWT            ( Jar.FROG,     Bait.LIVE,  0.70f,  3,     0 ),
-	LIZARD          ( Jar.FROG,     Bait.LIVE,  0.55f,  3,     0 );
+	LIZARD          ( Jar.FROG,     Bait.LIVE,  0.55f,  3,     0 ),
+
+	//the rarer kinds (CritterVariants): one of the above caught in the right land, season or sky
+	//turns out to be one of these. base, rarity, then as above
+	MONARCH         ( CABBAGE_WHITE, Rarity.UNCOMMON,  Bait.FLY,  0.70f,  8,  0 ),
+	SWALLOWTAIL     ( CABBAGE_WHITE, Rarity.UNCOMMON,  Bait.FLY,  0.70f,  8,  0 ),
+	SAND_SKIPPER    ( CABBAGE_WHITE, Rarity.UNCOMMON,  Bait.FLY,  0.70f,  8,  0 ),
+	MARSH_FRITILLARY( CABBAGE_WHITE, Rarity.RARE,      Bait.FLY,  0.65f, 18,  0 ),
+	SNOW_APOLLO     ( CABBAGE_WHITE, Rarity.RARE,      Bait.FLY,  0.65f, 18,  0 ),
+	PURPLE_EMPEROR  ( CABBAGE_WHITE, Rarity.RARE,      Bait.FLY,  0.60f, 22,  0 ),
+	GHOSTWING       ( CABBAGE_WHITE, Rarity.LEGENDARY, Bait.GLOW, 0.50f, 60,  0xC8E8FF ),
+	SUNDROP         ( CABBAGE_WHITE, Rarity.EXOTIC,    Bait.GLOW, 0.50f, 150, 0xFFD040 ),
+	DRAGONFLY       ( FLY,           Rarity.UNCOMMON,  Bait.FLY,  0.60f,  7,  0 ),
+	LUNA_MOTH       ( MOTH,          Rarity.RARE,      Bait.FLY,  0.70f, 18,  0xB8F0C0 ),
+	DEATHS_HEAD     ( MOTH,          Rarity.RARE,      Bait.FLY,  0.70f, 20,  0 ),
+	LANTERN_FLY     ( FIREFLY,       Rarity.RARE,      Bait.GLOW, 0.60f, 20,  0xFFF0A0 ),
+	WISP            ( FIREFLY,       Rarity.LEGENDARY, Bait.GLOW, 0.50f, 65,  0x80FFE0 ),
+	BLOOD_SPARK     ( FIREFLY,       Rarity.EXOTIC,    Bait.GLOW, 0.50f, 160, 0xFF3030 ),
+	STAG_BEETLE     ( BEETLE,        Rarity.UNCOMMON,  Bait.GRUB, 0.80f,  7,  0 ),
+	JEWEL_SCARAB    ( BEETLE,        Rarity.RARE,      Bait.GRUB, 0.75f, 25,  0 ),
+	GOLD_SCARAB     ( BEETLE,        Rarity.LEGENDARY, Bait.GRUB, 0.60f, 90,  0xFFD860 ),
+	MAGMA_SCARAB    ( EMBER_BEETLE,  Rarity.RARE,      Bait.GLOW, 0.70f, 24,  0xFF5020 ),
+	ORB_WEAVER      ( SPIDER,        Rarity.UNCOMMON,  Bait.GRUB, 0.75f,  7,  0 ),
+	PEARL_SNAIL     ( SNAIL,         Rarity.RARE,      Bait.GRUB, 1.00f, 22,  0 ),
+	TREE_FROG       ( FROG,          Rarity.UNCOMMON,  Bait.LIVE, 0.55f,  9,  0 ),
+	GOLDEN_FROG     ( FROG,          Rarity.LEGENDARY, Bait.LIVE, 0.45f, 80,  0xFFD860 ),
+	FIRE_NEWT       ( NEWT,          Rarity.RARE,      Bait.LIVE, 0.60f, 24,  0xFF7030 ),
+	HORNED_LIZARD   ( LIZARD,        Rarity.UNCOMMON,  Bait.LIVE, 0.50f,  9,  0 );
 
 	/** The jar a critter is kept in: what its item looks like. */
 	public enum Jar { WINGS, CRAWLER, FROG }
@@ -75,12 +103,35 @@ public enum Critter {
 	/** Its glow (0xRRGGBB), 0 for none. */
 	public final int glow;
 
+	/** How rare it is, on the gear's own tiers: a rarer one on the hook draws a finer fish
+	 *  (FishingRules.baitLuck). */
+	public final Rarity rarity;
+	/** The common kind a rarer one is found as (CritterVariants), null for a common kind. */
+	public final Critter base;
+
 	Critter( Jar jar, Bait bait, float chance, int value, int glow ){
+		this.rarity = Rarity.COMMON;
+		this.base = null;
 		this.jar = jar;
 		this.bait = bait;
 		this.chance = chance;
 		this.value = value;
 		this.glow = glow;
+	}
+
+	Critter( Critter base, Rarity rarity, Bait bait, float chance, int value, int glow ){
+		this.rarity = rarity;
+		this.base = base;
+		this.jar = base.jar;
+		this.bait = bait;
+		this.chance = chance;
+		this.value = value;
+		this.glow = glow;
+	}
+
+	/** Does it live through a volcano's lava on a hook? The ember beetle and its kin, the fire newt. */
+	public boolean heatproof(){
+		return this == EMBER_BEETLE || this == MAGMA_SCARAB || this == FIRE_NEWT || this == BLOOD_SPARK;
 	}
 
 	/** Its jar's picture. */
@@ -104,6 +155,8 @@ public enum Critter {
 	/** The colour a butterfly of this kind is drawn in (CritterSprite.Butterfly.COLOURS), -1 for none. */
 	public int butterflyColour(){
 		for (int i = 0; i < BUTTERFLIES.length; i++) if (BUTTERFLIES[i] == this) return i;
+		//a rarer butterfly is drawn as the kind it was found as
+		if (base != null && jar == Jar.WINGS) return base.butterflyColour();
 		return -1;
 	}
 

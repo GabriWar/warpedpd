@@ -163,7 +163,9 @@ public class WorldStructures {
 		//the desert's own places (Drylands): claimed only where none of the above stands
 		OASIS, BURIED_TEMPLE,
 		//the sea's (SeaSites): they take only a sector all the others left empty
-		SHIPWRECK, LIGHTHOUSE }
+		SHIPWRECK, LIGHTHOUSE,
+		//a volcano (Volcanoes): rare, on dry land every place above left empty
+		VOLCANO }
 
 	/** One of the sea's places (SeaSites), which lay their ground on beaches, shallows and headlands
 	 *  alone: no village's fields keep clear of them, and the world map pins them once found. */
@@ -285,6 +287,8 @@ public class WorldStructures {
 			WetlandSites.Place p = WetlandSites.place( seed, sx, sy );
 			//a sector still empty may hold one of the desert's places
 			result = p != null ? p.kind : Drylands.site( seed, sx, sy );
+			//and one they all left empty, now and then, a volcano
+			if (result == Site.NONE) result = Volcanoes.site( seed, sx, sy );
 		}
 		landCache.put( key, result );
 		return result;
@@ -636,6 +640,8 @@ public class WorldStructures {
 		if (WetlandSites.isWetland( type )) return WetlandSites.terrain( WetlandSites.place( seed, sx, sy ), wx, wy );
 		//an oasis, a buried temple's top: the desert's own (Drylands)
 		if (type == Site.OASIS || type == Site.BURIED_TEMPLE) return Drylands.terrain( seed, sx, sy, type, wx, wy );
+		//a volcano's crater, stream, scorched ring and ash (Volcanoes)
+		if (type == Site.VOLCANO) return Volcanoes.terrain( seed, sx, sy, wx, wy );
 		//the sea's: a wreck's hull or a lighthouse on a mainland shore (an island's are the surface
 		//pass's, SeaSites.View)
 		if (seaSite( type )) return SeaSites.siteTerrain( seed, sx, sy, wx, wy );

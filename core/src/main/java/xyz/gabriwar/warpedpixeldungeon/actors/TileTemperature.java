@@ -291,6 +291,8 @@ public final class TileTemperature {
             t = Math.max(t, ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).springWarmth(cell));
             // an oasis' shade and water: the desert's heat taken off (levels/overworld/Drylands)
             t = ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).oasisAir(cell, t);
+            // a volcano's heat over its lava, its scorched ring and its ash (levels/overworld/Volcanoes)
+            t = ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).volcanoAir(cell, t);
         }
 
         if (torchWarmth && nearWallTorch(cell)) t = Math.max(t, WALL_TORCH_MIN_TEMP);

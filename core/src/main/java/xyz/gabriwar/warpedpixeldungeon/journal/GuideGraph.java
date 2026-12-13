@@ -259,6 +259,7 @@ public class GuideGraph {
 	public static final String TAG_TIDE_POOLS   = "tide_pools";    //a beach's tide pools, found
 	public static final String TAG_OASIS        = "oasis";         //an oasis, found (levels/overworld/DrylandsLife)
 	public static final String TAG_SANDSTORM    = "sandstorm";     //caught in a desert sandstorm (actors/Sandstorm)
+	public static final String TAG_VOLCANO      = "volcano";       //a volcano, found (levels/overworld/VolcanoLife)
 	public static final String TAG_TEMPLE       = "temple";        //a buried temple, found or gone down into
 	public static final String TAG_SAIL         = "sail";          //a first boat launched or boarded
 	public static final String TAG_ISLAND       = "island";        //an island of the sea, sighted or charted
@@ -272,7 +273,7 @@ public class GuideGraph {
 			TAG_SURFACE, TAG_TOWN_INSIDE, TAG_VILLAGE, TAG_WORLD_MAP, TAG_WORLD_EVENT, TAG_BARROW,
 			TAG_MOUNTAINS, TAG_HEIGHTS, TAG_PEAK_SITE, TAG_CAVES, TAG_CAVES_DEEP, TAG_CAVE_SITE,
 			TAG_BUILT, TAG_FARM, TAG_ROPE, TAG_STONES, TAG_GATHER, TAG_BEASTS, TAG_NET, TAG_ROD,
-			TAG_SWAMP, TAG_WITCH_HUT, TAG_SUNKEN_SHRINE, TAG_TIDE_POOLS, TAG_OASIS, TAG_SANDSTORM, TAG_TEMPLE,
+			TAG_SWAMP, TAG_WITCH_HUT, TAG_SUNKEN_SHRINE, TAG_TIDE_POOLS, TAG_OASIS, TAG_SANDSTORM, TAG_TEMPLE, TAG_VOLCANO,
 			TAG_SAIL, TAG_ISLAND, TAG_WRECK, TAG_LIGHTHOUSE, TAG_SHARK, TAG_HORSE, TAG_BOUNTY ) );
 
 	//the save numbering of the places (see Dungeon.newLevel, WorldLayers, Delves)
@@ -616,6 +617,8 @@ public class GuideGraph {
 		surface.child( new Node( "surface_oasis", DESERT ).key( "surface_oasis" ).sprite( ItemSpriteSheet.DATES ).tag( TAG_OASIS ) );
 		surface.child( new Node( "surface_sandstorm", DESERT ).key( "surface_sandstorm" ).sprite( ItemSpriteSheet.SAND_GOGGLES ).tag( TAG_SANDSTORM ) );
 		surface.child( new Node( "surface_temples", DESERT ).key( "surface_temples" ).sprite( ItemSpriteSheet.SUN_SCARAB ).tag( TAG_TEMPLE ) );
+		//the volcanoes (levels/overworld/Volcanoes): found by walking onto one
+		surface.child( new Node( "surface_volcano", 0xFF6A1A ).key( "surface_volcano" ).sprite( ItemSpriteSheet.OBSIDIAN ).tag( TAG_VOLCANO ) );
 		surface.child( boss( "boss_dragon", SURFACE, OverworldDragon.class ) );
 		Node peaks = new Node( "ch_peaks", PEAKS ).icon( Icons.STAIRS_CHASM );
 		peaks.child( page( "peaks_overview", PEAKS, Icons.INFO ).tag( TAG_MOUNTAINS ) );
@@ -660,6 +663,10 @@ public class GuideGraph {
 		homestead.child( page( "hs_catching", HOMESTEAD, Icons.GRASS ).tag( TAG_NET ) );
 		homestead.child( page( "hs_fishing", HOMESTEAD, Icons.DEPTH_WATER ).tag( TAG_ROD ) );
 		homestead.child( page( "hs_fish", HOMESTEAD, Icons.STAIRS_WATER ).tag( TAG_ROD ) );
+		//the deeper catch: grades and fights, the newer fish and the legends, the net's rarer kinds
+		homestead.child( new Node( "hs_grades", HOMESTEAD ).key( "hs_grades" ).sprite( ItemSpriteSheet.FISH_TUNA ).tag( TAG_ROD ) );
+		homestead.child( new Node( "hs_fish_more", HOMESTEAD ).key( "hs_fish_more" ).sprite( ItemSpriteSheet.FISH_MOON_KOI ).tag( TAG_ROD ) );
+		homestead.child( new Node( "hs_rare_critters", HOMESTEAD ).key( "hs_rare_critters" ).sprite( ItemSpriteSheet.JAR_WINGS ).tag( TAG_NET ) );
 		root.child( homestead );
 
 		Node town = new Node( "ch_town", TOWN ).icon( Icons.STAIRS_GRASS );

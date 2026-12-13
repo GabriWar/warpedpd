@@ -209,6 +209,13 @@ public final class StationRecipes {
 
 		//the forge, fired: fittings, and the gathering's tools
 		add( StationRecipe.at( "fittings", Forge.class ).in( IronOre.class, 1 ).out( IronFittings.class, 4 ).turns( 40 ).heat().done() );
+		//the other metals of the rock: too soft for fittings, good for things to throw
+		add( StationRecipe.at( "copper_spikes", Forge.class ).in( xyz.gabriwar.warpedpixeldungeon.items.ore.CopperOre.class, 2 )
+				.in( Plank.class, 1 ).out( xyz.gabriwar.warpedpixeldungeon.items.weapon.missiles.ThrowingSpike.class, 4 ).turns( 30 ).heat().done() );
+		add( StationRecipe.at( "silver_shuriken", Forge.class ).in( xyz.gabriwar.warpedpixeldungeon.items.ore.SilverOre.class, 2 )
+				.out( xyz.gabriwar.warpedpixeldungeon.items.weapon.missiles.Shuriken.class, 3 ).turns( 30 ).heat().done() );
+		add( StationRecipe.at( "gold_hammers", Forge.class ).in( xyz.gabriwar.warpedpixeldungeon.items.ore.GoldOre.class, 3 )
+				.in( IronFittings.class, 1 ).out( xyz.gabriwar.warpedpixeldungeon.items.weapon.missiles.ThrowingHammer.class, 2 ).turns( 40 ).heat().done() );
 		add( StationRecipe.at( "woodcutters_axe", Forge.class ).in( IronFittings.class, 2 ).in( Plank.class, 2 )
 				.out( WoodcuttersAxe.class, 1 ).turns( 60 ).heat().done() );
 		add( StationRecipe.at( "masons_hammer", Forge.class ).in( IronFittings.class, 2 ).in( Plank.class, 2 )

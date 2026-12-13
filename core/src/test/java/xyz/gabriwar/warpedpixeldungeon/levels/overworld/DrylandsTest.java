@@ -76,7 +76,8 @@ public class DrylandsTest {
 						continue;
 					}
 					//the wetlands' places come before the desert's, the sea's after them
-					if (WetlandSites.isWetland( site ) || WorldStructures.seaSite( site )) continue;
+					//and a volcano takes only a sector the desert's own left empty
+					if (WetlandSites.isWetland( site ) || WorldStructures.seaSite( site ) || site == WorldStructures.Site.VOLCANO) continue;
 					if (site == WorldStructures.Site.OASIS) oases++;
 					if (site == WorldStructures.Site.BURIED_TEMPLE) temples++;
 					if (site != WorldStructures.Site.NONE){

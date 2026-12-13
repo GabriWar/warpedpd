@@ -61,9 +61,49 @@ public final class FisherTrade {
 		return TownLedger.scaled( WORMS );
 	}
 
+	/** What the fishers pay over that again for the fish they want today (wanted). */
+	public static final float WANTED = 2f;
+
+	/** The fish every fisher wants today, by the run's seed and the day: an ordinary fish of the
+	 *  open waters, never a legend nor one of the lava's. */
+	public static FishSpecies wanted( long seed, int day ){
+		java.util.ArrayList<FishSpecies> plain = new java.util.ArrayList<>();
+		for (FishSpecies f : FishSpecies.values()){
+			if (!f.legend() && !f.livesIn( FishingWaters.Kind.LAVA ) && !f.livesIn( FishingWaters.Kind.CAVE )) plain.add( f );
+		}
+		long h = (seed ^ 0xF15E4A17EDL) * 0x9E3779B97F4A7C15L + day * 0xC2B2AE3D27D4EB4FL;
+		h ^= h >>> 31;
+		return plain.get( (int) Math.floorMod( h, (long) plain.size() ) );
+	}
+
+	/** Today's. */
+	public static FishSpecies wanted(){
+		return wanted( Dungeon.seed, xyz.gabriwar.warpedpixeldungeon.actors.WorldClock.day() );
+	}
+
 	/** What a fisher pays for one stack of raw fish. */
 	public static int offerFor( Item fish ){
-		return Math.round( fish.value() * BUYS_AT );
+		float pays = BUYS_AT;
+		if (fish instanceof CaughtFish && ((CaughtFish) fish).species == wanted()) pays *= WANTED;
+		return Math.round( fish.value() * pays );
+	}
+
+	/** Which way the nearest volcano lies from the hero and how far, as a fisher tells it; null when
+	 *  he knows of none within RUMOUR sectors (or off the surface). */
+	public static final int RUMOUR = 10;
+
+	public static String volcanoRumour( Hero hero ){
+		if (!(Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel)) return null;
+		xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel ow = (xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level;
+		int wx = ow.worldX() + hero.pos % ow.width(), wy = ow.worldY() + hero.pos / ow.width();
+		java.util.ArrayList<xyz.gabriwar.warpedpixeldungeon.levels.overworld.Volcanoes.Place> near =
+				xyz.gabriwar.warpedpixeldungeon.levels.overworld.Volcanoes.near( ow.worldSeed(), wx, wy, RUMOUR );
+		if (near.isEmpty()) return null;
+		int dx = near.get( 0 ).cx - wx, dy = near.get( 0 ).cy - wy;
+		int paces = (int) Math.round( Math.sqrt( (double) dx * dx + (double) dy * dy ) / 10.0 ) * 10;
+		return xyz.gabriwar.warpedpixeldungeon.messages.Messages.get( FisherTrade.class, "volcano", paces,
+				xyz.gabriwar.warpedpixeldungeon.messages.Messages.get( xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Traveller.class,
+						"dir_" + xyz.gabriwar.warpedpixeldungeon.levels.overworld.RoadTraffic.compass( dx, dy ) ) );
 	}
 
 	/** How many raw fish the hero carries, all told. */

@@ -27,7 +27,19 @@ package xyz.gabriwar.warpedpixeldungeon.items.catching;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero;
 import xyz.gabriwar.warpedpixeldungeon.effects.FloatingText;
 import xyz.gabriwar.warpedpixeldungeon.items.Item;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Bless;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Buff;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Burning;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.FireImbue;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Adrenaline;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Haste;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Heatstroke;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.MindVision;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Recharging;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.WarmthBuff;
 import xyz.gabriwar.warpedpixeldungeon.items.food.Food;
+import xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity;
+import xyz.gabriwar.warpedpixeldungeon.sprites.ItemSprite;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.sprites.CharSprite;
 import xyz.gabriwar.warpedpixeldungeon.sprites.ItemSpriteSheet;
@@ -46,6 +58,8 @@ public class CookedFish extends Food {
 
 	public FishSpecies species = FishSpecies.PERCH;
 	public boolean poached = false;
+	/** The grade of the fish it was (CaughtFish.grade). */
+	public Rarity grade = Rarity.COMMON;
 
 	{
 		image = ItemSpriteSheet.COOKED_FISH;
@@ -57,15 +71,25 @@ public class CookedFish extends Food {
 	}
 
 	public CookedFish( FishSpecies species, boolean poached ){
+		this( species, poached, Rarity.COMMON );
+	}
+
+	public CookedFish( FishSpecies species, boolean poached, Rarity grade ){
 		this.species = species;
 		this.poached = poached;
-		energy = species.size.cooked;
+		this.grade = grade;
+		energy = species.size.cooked * FishingRules.FEEDS[grade.ordinal()];
+	}
+
+	@Override
+	public ItemSprite.Glowing glowing(){
+		return grade.ordinal() >= Rarity.RARE.ordinal() ? new ItemSprite.Glowing( grade.color, 2f ) : null;
 	}
 
 	@Override
 	public String name(){
 		if (customName != null && !customName.isEmpty()) return customName;
-		String n = Messages.get( CookedFish.class, poached ? "poached" : "grilled", CaughtFish.speciesName( species ) );
+		String n = Messages.get( CookedFish.class, poached ? "poached" : "grilled", CaughtFish.gradedName( species, grade ) );
 		if (seed != null) return n + " " + Messages.get( Food.class, "spiced_with" ).toLowerCase( Locale.ENGLISH ) + " " + seed.name();
 		return n;
 	}
@@ -73,37 +97,68 @@ public class CookedFish extends Food {
 	@Override
 	public String desc(){
 		return Messages.get( CookedFish.class, poached ? "poached_desc" : "grilled_desc", CaughtFish.speciesName( species ) )
+				+ (species.perk != FishSpecies.Perk.NONE ? "\n\n" + Messages.get( CookedFish.class, "perk_" + species.perk.name().toLowerCase( Locale.ENGLISH ) ) : "")
 				+ spiceDescription() + (kitchenMade ? "\n\n" + Messages.get( Food.class, "kitchen_made" ) : "");
+	}
+
+	/** The turns a species' effect lasts for a common fish; a grade stretches it as it stretches the
+	 *  meal (FishingRules.FEEDS). */
+	public static final float PERK_TURNS = 20f;
+
+	/** How long this one's effect lasts. */
+	public float perkTurns(){
+		return PERK_TURNS * FishingRules.FEEDS[grade.ordinal()];
 	}
 
 	@Override
 	protected void satisfy( Hero hero ){
 		super.satisfy( hero );
-		int heal = Math.max( 2, hero.HT / 20 );
-		heal = Math.min( heal, hero.HT - hero.HP );
-		if (heal > 0){
-			hero.HP += heal;
-			if (hero.sprite != null) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
+		heal( hero, Math.max( 2, hero.HT / 20 ) );
+		float turns = perkTurns();
+		switch (species.perk){
+			case HASTE:    Buff.prolong( hero, Haste.class, turns / 2f ); break;
+			case MIGHT:    Buff.prolong( hero, Adrenaline.class, turns / 2f ); break;
+			case WARMTH:   Buff.prolong( hero, WarmthBuff.class, turns * 3f ); break;
+			case COOL:     Buff.detach( hero, Heatstroke.class ); Buff.detach( hero, Burning.class ); break;
+			case SIGHT:    Buff.prolong( hero, MindVision.class, turns ); break;
+			case CHARGE:   Buff.prolong( hero, Recharging.class, turns ); break;
+			case VIGOUR:   heal( hero, Math.max( 4, hero.HT / 6 ) ); break;
+			case FIRE:     Buff.affect( hero, FireImbue.class ).set( turns * 2f ); break;
+			case BLESSING: Buff.prolong( hero, Bless.class, turns * 2f ); break;
+			case PHOENIX:
+				Buff.affect( hero, FireImbue.class ).set( turns * 2f );
+				heal( hero, hero.HT );
+				break;
+			default:
 		}
+	}
+
+	private static void heal( Hero hero, int heal ){
+		heal = Math.min( heal, hero.HT - hero.HP );
+		if (heal <= 0) return;
+		hero.HP += heal;
+		if (hero.sprite != null) hero.sprite.showStatusWithIcon( CharSprite.POSITIVE, Integer.toString( heal ), FloatingText.HEALING );
 	}
 
 	@Override
 	public boolean isSimilar( Item item ){
-		return super.isSimilar( item ) && ((CookedFish) item).species == species && ((CookedFish) item).poached == poached;
+		return super.isSimilar( item ) && ((CookedFish) item).species == species && ((CookedFish) item).poached == poached
+				&& ((CookedFish) item).grade == grade;
 	}
 
 	@Override
 	public int value(){
-		return (species.value + 4) * quantity;
+		return (Math.round( species.value * FishingRules.WORTH[grade.ordinal()] ) + 4) * quantity;
 	}
 
-	private static final String SPECIES = "species", POACHED = "poached";
+	private static final String SPECIES = "species", POACHED = "poached", GRADE = "grade";
 
 	@Override
 	public void storeInBundle( Bundle bundle ){
 		super.storeInBundle( bundle );
 		bundle.put( SPECIES, species.name() );
 		bundle.put( POACHED, poached );
+		bundle.put( GRADE, grade.name() );
 	}
 
 	@Override
@@ -111,6 +166,7 @@ public class CookedFish extends Food {
 		super.restoreFromBundle( bundle );
 		species = FishSpecies.named( bundle.contains( SPECIES ) ? bundle.getString( SPECIES ) : null );
 		poached = bundle.contains( POACHED ) && bundle.getBoolean( POACHED );
-		energy = species.size.cooked;
+		grade = CaughtFish.gradeNamed( bundle.contains( GRADE ) ? bundle.getString( GRADE ) : null );
+		energy = species.size.cooked * FishingRules.FEEDS[grade.ordinal()];
 	}
 }

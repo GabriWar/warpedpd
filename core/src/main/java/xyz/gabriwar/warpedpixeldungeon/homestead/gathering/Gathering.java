@@ -114,7 +114,7 @@ public final class Gathering {
 	public enum Job { CHOP, QUARRY, DIG, REAP }
 
 	/** What digging a cell gives (dig). TREASURE: an island's buried sea chest (levels/overworld/SeaWorld). */
-	public enum Dig { STUMP, SAPLING, CLAY, SAND, TILL, TREASURE }
+	public enum Dig { STUMP, SAPLING, CLAY, SAND, TILL, TREASURE, GRUBS }
 
 	/** The turns each axe takes to fell a tree. */
 	public static final int HAND_AXE_TURNS = 8, AXE_TURNS = 6, BATTLE_AXE_TURNS = 5,
@@ -401,7 +401,8 @@ public final class Gathering {
 				return null;
 			case DIG: {
 				if (hero.belongings.getItem( Shovel.class ) == null) return Messages.get( Gathering.class, "no_shovel" );
-				if (ow.protectedForBuilding( cell )) return Messages.get( Gathering.class, "protected_dig" );
+				//a volcano's ground is no one's to till, but a spade turns its grubs up
+				if (ow.protectedForBuilding( cell ) && dig( ow, cell ) != Dig.GRUBS) return Messages.get( Gathering.class, "protected_dig" );
 				Dig d = dig( ow, cell );
 				if (d == null) return Messages.get( Gathering.class, "nothing_to_dig" );
 				if (d != Dig.STUMP && d != Dig.SAPLING && ow.frozenAt( cell )) return Messages.get( Gathering.class, "frozen" );
@@ -431,6 +432,10 @@ public final class Gathering {
 		if (ow.altitude() == 0 && ow.sea().treasureAt( cell )) return Dig.TREASURE;
 		if (BuiltTerrain.stump( t )) return Dig.STUMP;
 		if (BuiltTerrain.sapling( t )) return Dig.SAPLING;
+		//a volcano's scorched ring and ash: the magma grubs under it (items/catching/MagmaGrub)
+		if ((t == Terrain.EMBERS || t == Terrain.EMPTY) && ow.altitude() == 0
+				&& xyz.gabriwar.warpedpixeldungeon.levels.overworld.Volcanoes.placeAt( ow.worldSeed(),
+						ow.worldX() + cell % ow.width(), ow.worldY() + cell / ow.width() ) != null) return Dig.GRUBS;
 		if (t == Terrain.EMPTY_SP && ow.altitude() == 0){
 			WorldModel.Biome b = ow.biomeAtCell( cell );
 			return b == WorldModel.Biome.BEACH || b == WorldModel.Biome.DESERT ? Dig.SAND : null;
@@ -597,6 +602,10 @@ public final class Gathering {
 				break;
 			case TREASURE:
 				ow.sea().unearth( cell );
+				break;
+			case GRUBS:
+				//the ground stays as it is: only what lives in it comes up
+				give( ow, cell, xyz.gabriwar.warpedpixeldungeon.items.catching.MagmaGrub.turnedUp() );
 				break;
 			case TILL:
 				Level.set( cell, Terrain.FARMLAND, ow );

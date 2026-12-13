@@ -276,17 +276,16 @@ public class OverworldLevel extends Level {
 	//was dressed for: what the fields are drawn as (DungeonTileSheet.fieldTile)
 	private boolean[] field;
 	private GameCalendar.Season dressSeason;
-	/** Is this cell a way between the slices marked by a plain arrow (WindowGenerator.linkTile)?
-	 *  Its stairs terrain is drawn as the ground around it: the arrow is all there is. The cave
-	 *  mouth has art of its own, and the town keeps its staircase. */
+	/** Is this cell a way between the slices that the dressing draws (WindowGenerator.linkTile):
+	 *  a plain arrow, a cave's mouth or its way out? Its stairs terrain is drawn as the ground
+	 *  around it, so the arrow or the mouth's ring of rock sits on the land of the place (snow,
+	 *  sand, grass) and not on a grey square of its own. The town keeps its staircase. */
 	public boolean arrowLink( int cell ){
 		if (cell < 0 || cell >= length()) return false;
 		if (map[cell] != Terrain.ENTRANCE && map[cell] != Terrain.EXIT) return false;
 		//a barrow's stairway is a staircase, not a way to another slice
 		if (altitude == 0 && WorldStructures.delveGate( worldSeed, worldX + cell % width(), worldY + cell / width() )) return false;
-		byte l = link != null && cell < link.length ? link[cell] : WindowGenerator.LINK_NONE;
-		return l != WindowGenerator.LINK_MOUTH && l != WindowGenerator.LINK_CAVE_EXIT
-				&& WorldStructures.townCell( worldX + cell % width(), worldY + cell / width() ) == -1;
+		return WorldStructures.townCell( worldX + cell % width(), worldY + cell / width() ) == -1;
 	}
 
 	/** Is the ground of this window cell snowed under? */
@@ -657,6 +656,8 @@ public class OverworldLevel extends Level {
 		springHeat = peaks.isEmpty() ? null : MountainSites.springHeat( peaks, worldX, worldY );
 		//the oases' shade, where the air is cooler (Drylands, oasisAir)
 		oasisShade = altitude == 0 ? Drylands.shade( worldSeed, worldX, worldY, WIDTH, HEIGHT ) : null;
+		//the volcanoes' heat (Volcanoes, volcanoAir)
+		volcanoHeat = altitude == 0 ? Volcanoes.heat( worldSeed, worldX, worldY, WIDTH, HEIGHT ) : null;
 		peakSites = java.util.Collections.unmodifiableList( peaks );
 		sealedUnder = w.sealedBelow != null ? w.sealedBelow : new int[0];
 		//the reach of every found place the window holds is known now: the HUD names it there
@@ -845,6 +846,8 @@ public class OverworldLevel extends Level {
 		if (altitude == 0){
 			//every cell of an oasis or a buried temple's top (Drylands): its pool, its ring, its stone
 			if (Drylands.placeAt( worldSeed, wx, wy ) != null) return true;
+			//every cell of a volcano: its lava, its scorched ring, its ash
+			if (Volcanoes.placeAt( worldSeed, wx, wy ) != null) return true;
 			return (p == Terrain.WALL || p == Terrain.WALL_DECO) && WorldStructures.wallSite( worldSeed, wx, wy ) != null;
 		} else if (altitude > 0){
 			return MountainSites.wallKey( worldSeed, peakSites, wx, wy ) != null
@@ -1694,6 +1697,11 @@ public class OverworldLevel extends Level {
 			xyz.gabriwar.warpedpixeldungeon.scenes.GameScene.add( dryGround, false );
 			xyz.gabriwar.warpedpixeldungeon.scenes.GameScene.add( dryCanopy, true );
 		}
+		//the volcanoes' lava and fumaroles (tiles/VolcanoArt)
+		if (volcanoGround != null){
+			if (dcx != 0 || dcy != 0) volcanoGround.shiftVisual( dcx, dcy );
+			xyz.gabriwar.warpedpixeldungeon.scenes.GameScene.add( volcanoGround, false );
+		}
 		//the roofs, refilled for the new window (built for it as it was adopted)
 		if (roofs != null){
 			for (xyz.gabriwar.warpedpixeldungeon.tiles.RoofLayers.Tiles t : roofs.layers()){
@@ -2006,6 +2014,7 @@ public class OverworldLevel extends Level {
 		}
 		dressedMap = map.clone();
 		setDryArt();
+		setVolcanoArt();
 	}
 
 	// ------------------------------------------------------- the desert (Drylands)
@@ -2051,6 +2060,62 @@ public class OverworldLevel extends Level {
 				dryCanopy.setCell( c, art[1][c] );
 			}
 		}
+	}
+
+	// ------------------------------------------------------- the volcanoes (Volcanoes)
+
+	//the lava and the fumaroles on screen (tiles/VolcanoArt); made the first time a window holds a
+	//volcano, laid again with every window
+	private xyz.gabriwar.warpedpixeldungeon.tiles.VolcanoArt volcanoGround;
+
+	private void setVolcanoArt(){
+		if (altitude != 0) return;
+		int[] art = Volcanoes.art( worldSeed, worldX, worldY, map, WIDTH, HEIGHT );
+		if (art == null && volcanoGround == null) return;
+		if (volcanoGround == null){
+			volcanoGround = new xyz.gabriwar.warpedpixeldungeon.tiles.VolcanoArt();
+			customTiles.add( volcanoGround );
+		}
+		if (art == null){
+			art = new int[length()];
+			java.util.Arrays.fill( art, -1 );
+		}
+		volcanoGround.setRect( 0, 0, WIDTH, HEIGHT );
+		volcanoGround.setData( art );
+	}
+
+	//a cell of a volcano changed in play: its tiles laid again round it. Visual only
+	private void redressVolcano( int cell ){
+		if (volcanoGround == null || altitude != 0 || cell < 0 || cell >= length()) return;
+		int wx = worldX + cell % width(), wy = worldY + cell / width();
+		if (Volcanoes.placeAt( worldSeed, wx, wy ) == null) return;
+		int[] art = Volcanoes.art( worldSeed, worldX, worldY, map, WIDTH, HEIGHT );
+		if (art == null) return;
+		int w = width(), x0 = cell % w, y0 = cell / w;
+		for (int y = Math.max( 0, y0 - 1 ); y <= Math.min( height() - 1, y0 + 1 ); y++){
+			for (int x = Math.max( 0, x0 - 1 ); x <= Math.min( w - 1, x0 + 1 ); x++){
+				int c = x + y * w;
+				volcanoGround.setCell( c, art[c] );
+			}
+		}
+	}
+
+	//the degrees a volcano adds to the air over each window cell (Volcanoes.heat), null for none
+	private volatile byte[] volcanoHeat;
+
+	/** The air over a cell (TileTemperature.tileTemp), a volcano's heat added. */
+	public float volcanoAir( int cell, float t ){
+		byte[] s = volcanoHeat;
+		if (s == null || cell < 0 || cell >= s.length) return t;
+		return t + s[cell];
+	}
+
+	/** Is this window cell open lava of a volcano (still as the volcano laid it)? */
+	public boolean lavaAt( int cell ){
+		if (altitude != 0 || cell < 0 || cell >= length() || map[cell] != Terrain.CUSTOM_DECO) return false;
+		byte[] s = volcanoHeat;
+		if (s == null || s[cell] == 0) return false;
+		return Volcanoes.lava( worldSeed, worldX + cell % width(), worldY + cell / width() );
 	}
 
 	//the window cells in an oasis' shade (Drylands.shade), null for none
@@ -2115,6 +2180,7 @@ public class OverworldLevel extends Level {
 	 */
 	public void redressAround( int cell ){
 		redressDry( cell );
+		redressVolcano( cell );
 		//a palm felled, a treasure dug up, a wreck's or a lighthouse's cell changed: the sea's art follows
 		if (altitude == 0 && sea.artAt( cell )) com.watabou.noosa.Game.runOnRenderThread( this::presentSeaArt );
 		int[] dm = dressedMap;
@@ -2147,6 +2213,7 @@ public class OverworldLevel extends Level {
 	 *  the dressing for them all, not one each. GameScene.updateMap then finds them dressed. */
 	public void redressCells( int[] cells ){
 		for (int cell : cells) redressDry( cell );
+		for (int cell : cells) redressVolcano( cell );
 		if (altitude == 0){
 			for (int cell : cells){
 				if (sea.artAt( cell )){
@@ -3850,6 +3917,7 @@ public class OverworldLevel extends Level {
 		if (altitude != 0) tickLayer( heroPos );
 		//the desert's places: found when first seen, the palms' dates, the drinkers at dusk (DrylandsLife)
 		if (altitude == 0) DrylandsLife.tick( this, heroPos );
+		if (altitude == 0) VolcanoLife.tick( this );
 	}
 
 	private void tickLayer( int heroPos ){
@@ -6794,6 +6862,7 @@ public class OverworldLevel extends Level {
 		//the desert's props are laid again from the world as the window is (setDryArt)
 		customTiles.removeIf( c -> c instanceof xyz.gabriwar.warpedpixeldungeon.tiles.DrylandsArt );
 		customWalls.removeIf( c -> c instanceof xyz.gabriwar.warpedpixeldungeon.tiles.DrylandsArt );
+		customTiles.removeIf( c -> c instanceof xyz.gabriwar.warpedpixeldungeon.tiles.VolcanoArt );
 		customWalls.removeAll( bundledDress( customWalls ) );
 		//the roofs are laid again from the homestead store as the window is (refreshRoofs)
 		java.util.Iterator<xyz.gabriwar.warpedpixeldungeon.tiles.CustomTilemap> walls = customWalls.iterator();

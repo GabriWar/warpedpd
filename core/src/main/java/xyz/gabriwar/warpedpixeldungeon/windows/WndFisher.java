@@ -48,14 +48,15 @@ import java.util.ArrayList;
  */
 public class WndFisher extends WndOptions {
 
-	private static final int SELL = 0, ROD = 1, WORMS = 2;
+	private static final int SELL = 0, ROD = 1, WORMS = 2, RUMOUR = 3;
 
 	private final Settler fisher;
 	private final String line;
 
 	public WndFisher( Settler fisher, String line ){
 		super( fisher.sprite(), Messages.titleCase( Messages.get( WndFisher.class, "title" ) ),
-				line + "\n\n" + Messages.get( WndFisher.class, "offer" ), options() );
+				line + "\n\n" + Messages.get( WndFisher.class, "offer" )
+						+ "\n\n" + Messages.get( WndFisher.class, "wanted", CaughtFish.speciesName( FisherTrade.wanted() ) ), options() );
 		this.fisher = fisher;
 		this.line = line;
 		CurrencyIndicator.showGold = true;
@@ -68,7 +69,8 @@ public class WndFisher extends WndOptions {
 				n > 0 ? Messages.get( WndFisher.class, "sell", n, FisherTrade.fishOffer( hero ) )
 						: Messages.get( WndFisher.class, "sell_none" ),
 				Messages.get( WndFisher.class, "rod", FisherTrade.rodPrice() ),
-				Messages.get( WndFisher.class, "worms", FisherTrade.HANDFUL, FisherTrade.wormsPrice() ) };
+				Messages.get( WndFisher.class, "worms", FisherTrade.HANDFUL, FisherTrade.wormsPrice() ),
+				Messages.get( WndFisher.class, "rumour" ) };
 	}
 
 	@Override
@@ -97,6 +99,7 @@ public class WndFisher extends WndOptions {
 				return new ItemSprite( fish.isEmpty() ? ItemSpriteSheet.FISH_PERCH : fish.get( 0 ).image() );
 			}
 			case ROD:  return new ItemSprite( ItemSpriteSheet.FISHING_ROD );
+			case RUMOUR: return new ItemSprite( ItemSpriteSheet.FISH_CINDERFIN );
 			default:   return new ItemSprite( ItemSpriteSheet.EARTHWORMS );
 		}
 	}
@@ -116,6 +119,13 @@ public class WndFisher extends WndOptions {
 				done = FisherTrade.buy( hero, new FishingRod(), FisherTrade.rodPrice() );
 				if (done) GLog.p( Messages.get( WndFisher.class, "bought_rod" ) );
 				break;
+			case RUMOUR: {
+				//the fire mountains and what swims in them: which way the nearest lies
+				String where = FisherTrade.volcanoRumour( hero );
+				GLog.i( where != null ? where : Messages.get( FisherTrade.class, "volcano_none" ) );
+				hide();
+				return;
+			}
 			default:
 				done = FisherTrade.buy( hero, new Earthworm().quantity( FisherTrade.HANDFUL ), FisherTrade.wormsPrice() );
 				if (done) GLog.p( Messages.get( WndFisher.class, "bought_worms", FisherTrade.HANDFUL ) );

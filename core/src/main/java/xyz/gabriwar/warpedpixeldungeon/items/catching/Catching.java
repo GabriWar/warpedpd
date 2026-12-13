@@ -66,8 +66,20 @@ public final class Catching {
 	/** The bait an item is on a hook, null for none. */
 	public static Bait baitOf( Item item ){
 		if (item instanceof Earthworm) return Bait.WORM;
+		if (item instanceof MagmaGrub) return Bait.MAGMA;
 		if (item instanceof CritterJar) return ((CritterJar) item).critter.bait;
 		return null;
+	}
+
+	/** Does this bait live through lava on a hook? A magma grub, an ember beetle or its kin, a fire newt. */
+	public static boolean heatproof( Item item ){
+		if (item instanceof MagmaGrub) return true;
+		return item instanceof CritterJar && ((CritterJar) item).critter.heatproof();
+	}
+
+	/** How rare a bait is: a jarred critter's own tier, common for the rest. */
+	public static xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity baitRarity( Item item ){
+		return item instanceof CritterJar ? ((CritterJar) item).critter.rarity : xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity.COMMON;
 	}
 
 	/** An item that came into a bag: the hero's first net or jar writes the net's page, his first
@@ -76,7 +88,7 @@ public final class Catching {
 		if (Dungeon.hero == null || container == null || container.owner != Dungeon.hero) return;
 		if (item instanceof BugNet || item instanceof CritterJar){
 			if (!GuideProgress.pageFound( PAGE_NET )) GuideGraph.reveal( GuideGraph.TAG_NET );
-		} else if (item instanceof FishingRod || item instanceof Earthworm){
+		} else if (item instanceof FishingRod || item instanceof Earthworm || item instanceof MagmaGrub){
 			if (!GuideProgress.pageFound( PAGE_ROD )) GuideGraph.reveal( GuideGraph.TAG_ROD );
 		}
 	}

@@ -2040,6 +2040,7 @@ public class Hero extends Char {
 
 		// --- the desert's sand on the wind → Sandblown (actors/Sandstorm) ---
 		xyz.gabriwar.warpedpixeldungeon.actors.Sandstorm.onHeroTurn(this);
+		xyz.gabriwar.warpedpixeldungeon.levels.overworld.VolcanoLife.onHeroTurn(this);
 
 		// --- Ambient weather blessings ---
 		ClimateManager.WeatherOverlayAmbient ambient = ClimateManager.ambientType();

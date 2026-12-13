@@ -74,6 +74,7 @@ public final class MaterialColors {
 		if (material == IronFittings.class) return 0xA9B4C2;
 		if (material == VultureFeather.class) return 0xB4ACA2;
 		if (material == GatorTooth.class)   return 0xF0EAD6;
+		if (material == xyz.gabriwar.warpedpixeldungeon.items.materials.Obsidian.class) return 0x2E2638;
 		return OTHER;
 	}
 }

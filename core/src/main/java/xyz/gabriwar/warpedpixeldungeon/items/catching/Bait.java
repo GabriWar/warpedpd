@@ -27,9 +27,11 @@ package xyz.gabriwar.warpedpixeldungeon.items.catching;
 /**
  * What a fish is offered on the hook (FishingRod): a worm dug from the soil (Earthworm), a crawling
  * grub (a beetle, a roach, a spider, a snail in a jar), a winged insect (a butterfly, a moth, a fly),
- * a live frog, newt or lizard, or a glowing one (a firefly, an ember beetle) whose light draws the
- * fish of the dark. Every fish has its favourites (FishSpecies). Saved by name.
+ * a live frog, newt or lizard, a glowing one (a firefly, an ember beetle) whose light draws the
+ * fish of the dark, or a magma grub dug out of a volcano's scorched ground (MagmaGrub), which the
+ * lava does not burn and which little else cares for. Every fish has its favourites (FishSpecies).
+ * Saved by name.
  */
 public enum Bait {
-	WORM, GRUB, FLY, LIVE, GLOW
+	WORM, GRUB, FLY, LIVE, GLOW, MAGMA
 }

@@ -51,6 +51,10 @@ public class CatchWorld extends WorldSection {
 	//the bottles' caches still in the ground: { wx, wy }
 	private final ArrayList<int[]> caches = new ArrayList<>();
 	private int notesRead;
+	//the angler's log: by species' name { landed, longest cm, best grade's ordinal }
+	private final HashMap<String, int[]> fish = new HashMap<>();
+	//the naturalist's: by critter's name, how many netted
+	private final HashMap<String, Integer> critters = new HashMap<>();
 
 	public CatchWorld(){
 	}
@@ -115,6 +119,49 @@ public class CatchWorld extends WorldSection {
 		return notesRead++;
 	}
 
+	// ------------------------------------------------------------------ the logs
+
+	/** A fish landed: counted, its length and grade kept if they are the best yet. True when the
+	 *  length is a new record for its species (the first never is news). */
+	public synchronized boolean landed( FishSpecies f, int length, int grade ){
+		int[] e = fish.get( f.name() );
+		if (e == null){
+			fish.put( f.name(), new int[]{ 1, length, grade } );
+			return false;
+		}
+		e[0]++;
+		e[2] = Math.max( e[2], grade );
+		if (length <= e[1]) return false;
+		e[1] = length;
+		return true;
+	}
+
+	/** { landed, longest cm, best grade's ordinal } of a species, zeros when none was landed. */
+	public synchronized int[] record( FishSpecies f ){
+		int[] e = fish.get( f.name() );
+		return e == null ? new int[]{ 0, 0, 0 } : e.clone();
+	}
+
+	/** Every fish landed, all told (the angler's rank: FishingRules.rank). */
+	public synchronized int fishLanded(){
+		int n = 0;
+		for (int[] e : fish.values()) n += e[0];
+		return n;
+	}
+
+	public synchronized void nettedKind( Critter c ){
+		Integer n = critters.get( c.name() );
+		critters.put( c.name(), n == null ? 1 : n + 1 );
+	}
+
+	public synchronized int nettedOf( Critter c ){
+		Integer n = critters.get( c.name() );
+		return n == null ? 0 : n;
+	}
+
+	private static final String FISH_NAMES = "log_fish", FISH_COUNT = "log_fish_n", FISH_LEN = "log_fish_cm",
+			FISH_GRADE = "log_fish_grade", CRIT_NAMES = "log_critters", CRIT_COUNT = "log_critters_n";
+
 	private static final String NET_AREAS = "net_areas", NET_DAYS = "net_days", NET_COUNTS = "net_counts",
 			CACHE_X = "cache_x", CACHE_Y = "cache_y", NOTES = "notes_read";
 
@@ -140,6 +187,23 @@ public class CatchWorld extends WorldSection {
 		bundle.put( CACHE_X, xs );
 		bundle.put( CACHE_Y, ys );
 		bundle.put( NOTES, notesRead );
+		String[] names = fish.keySet().toArray( new String[0] );
+		int[] n = new int[names.length], cm = new int[names.length], grade = new int[names.length];
+		for (int k = 0; k < names.length; k++){
+			int[] e = fish.get( names[k] );
+			n[k] = e[0];
+			cm[k] = e[1];
+			grade[k] = e[2];
+		}
+		bundle.put( FISH_NAMES, names );
+		bundle.put( FISH_COUNT, n );
+		bundle.put( FISH_LEN, cm );
+		bundle.put( FISH_GRADE, grade );
+		String[] kinds = critters.keySet().toArray( new String[0] );
+		int[] kn = new int[kinds.length];
+		for (int k = 0; k < kinds.length; k++) kn[k] = critters.get( kinds[k] );
+		bundle.put( CRIT_NAMES, kinds );
+		bundle.put( CRIT_COUNT, kn );
 	}
 
 	@Override
@@ -158,5 +222,19 @@ public class CatchWorld extends WorldSection {
 			for (int i = 0; i < Math.min( xs.length, ys.length ); i++) caches.add( new int[]{ xs[i], ys[i] } );
 		}
 		notesRead = bundle.contains( NOTES ) ? bundle.getInt( NOTES ) : 0;
+		fish.clear();
+		critters.clear();
+		if (bundle.contains( FISH_NAMES ) && bundle.contains( FISH_COUNT ) && bundle.contains( FISH_LEN ) && bundle.contains( FISH_GRADE )){
+			String[] names = bundle.getStringArray( FISH_NAMES );
+			int[] n = bundle.getIntArray( FISH_COUNT ), cm = bundle.getIntArray( FISH_LEN ), grade = bundle.getIntArray( FISH_GRADE );
+			for (int k = 0; k < names.length && k < n.length && k < cm.length && k < grade.length; k++){
+				fish.put( names[k], new int[]{ n[k], cm[k], grade[k] } );
+			}
+		}
+		if (bundle.contains( CRIT_NAMES ) && bundle.contains( CRIT_COUNT )){
+			String[] kinds = bundle.getStringArray( CRIT_NAMES );
+			int[] kn = bundle.getIntArray( CRIT_COUNT );
+			for (int k = 0; k < kinds.length && k < kn.length; k++) critters.put( kinds[k], kn[k] );
+		}
 	}
 }

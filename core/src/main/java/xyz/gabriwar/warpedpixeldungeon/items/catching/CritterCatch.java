@@ -101,6 +101,21 @@ public final class CritterCatch {
 		return t;
 	}
 
+	/** Where and when a net comes down on a cell, for the rarer kinds (CritterVariants). */
+	public static CritterVariants.Scene scene( Level level, int cell ){
+		xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldModel.Biome biome = null;
+		int depth = Dungeon.depth;
+		if (level instanceof OverworldLevel){
+			OverworldLevel ow = (OverworldLevel) level;
+			depth = 0;
+			if (ow.altitude() == 0 && cell >= 0 && cell < ow.length()) biome = ow.biomeAtCell( cell );
+		}
+		return new CritterVariants.Scene( biome, depth, xyz.gabriwar.warpedpixeldungeon.actors.DayNightCycle.phase(),
+				xyz.gabriwar.warpedpixeldungeon.actors.GameCalendar.season(),
+				xyz.gabriwar.warpedpixeldungeon.actors.GameCalendar.isFullMoon(),
+				xyz.gabriwar.warpedpixeldungeon.actors.ClimateManager.isLunarEclipse() );
+	}
+
 	/** The chance to net a critter of `chance` after `netted` caught today in its stretch of land. */
 	public static float thinned( float chance, int netted ){
 		if (netted < FREE) return chance;

@@ -248,7 +248,7 @@ public class FishingFx extends Visual {
 			bx = wx;
 			by = wy;
 			FishingLine.State s = line.state;
-			if (s == FishingLine.State.BITE){
+			if (s == FishingLine.State.BITE || s == FishingLine.State.RUN){
 				pose = bite( wx, wy, dt );
 				sag = TAUT;
 				bang.visible = hs.visible;

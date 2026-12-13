@@ -2185,6 +2185,52 @@ public class ItemSpriteSheet {
 		assignItemRect(OLD_BOOT       , 14, 14);
 		assignItemRect(MESSAGE_BOTTLE , 15, 15);
 	}
+	private static final int OW_CATCH2    =                            xy(1, 73);   //16 slots: the newer fish, the lava's bait
+	public static final int FISH_SALMON      = OW_CATCH2+0;
+	public static final int FISH_EEL         = OW_CATCH2+1;
+	public static final int FISH_CARP        = OW_CATCH2+2;
+	public static final int FISH_COD         = OW_CATCH2+3;
+	public static final int FISH_TUNA        = OW_CATCH2+4;
+	public static final int FISH_BURBOT      = OW_CATCH2+5;
+	public static final int FISH_BOWFIN      = OW_CATCH2+6;
+	public static final int FISH_PUPFISH     = OW_CATCH2+7;
+	public static final int FISH_CINDERFIN   = OW_CATCH2+8;
+	public static final int FISH_GLASSBACK   = OW_CATCH2+9;
+	public static final int FISH_MAGMA_EEL   = OW_CATCH2+10;
+	public static final int FISH_STURGEON    = OW_CATCH2+11;
+	public static final int FISH_MOON_KOI    = OW_CATCH2+12;
+	public static final int FISH_TIDE_KING   = OW_CATCH2+13;
+	public static final int FISH_PALE_ELDER  = OW_CATCH2+14;
+	public static final int FISH_PHOENIX_KOI = OW_CATCH2+15;
+	static{
+		assignItemRect(FISH_SALMON     , 16, 9);
+		assignItemRect(FISH_EEL        , 16, 8);
+		assignItemRect(FISH_CARP       , 15, 10);
+		assignItemRect(FISH_COD        , 16, 9);
+		assignItemRect(FISH_TUNA       , 16, 9);
+		assignItemRect(FISH_BURBOT     , 16, 9);
+		assignItemRect(FISH_BOWFIN     , 16, 9);
+		assignItemRect(FISH_PUPFISH    , 14, 8);
+		assignItemRect(FISH_CINDERFIN  , 15, 10);
+		assignItemRect(FISH_GLASSBACK  , 16, 9);
+		assignItemRect(FISH_MAGMA_EEL  , 16, 8);
+		assignItemRect(FISH_STURGEON   , 16, 8);
+		assignItemRect(FISH_MOON_KOI   , 15, 10);
+		assignItemRect(FISH_TIDE_KING  , 16, 9);
+		assignItemRect(FISH_PALE_ELDER , 14, 8);
+		assignItemRect(FISH_PHOENIX_KOI, 15, 10);
+	}
+
+	private static final int OW_VOLCANO   =                            xy(1, 74);   //16 slots: the volcanoes' finds
+	public static final int OBSIDIAN        = OW_VOLCANO+0;
+	public static final int MAGMA_GRUB      = OW_VOLCANO+1;
+	public static final int EMBER_CHAIN     = OW_VOLCANO+2;
+	static{
+		assignItemRect(OBSIDIAN   , 12, 13);
+		assignItemRect(MAGMA_GRUB , 13, 9);
+		assignItemRect(EMBER_CHAIN, 14, 13);
+	}
+
 	private static final int OW_EVENTS    =                            xy(1, 70);   //16 slots: 1-8 nature events, 9-16 life events
 	//the nature events' marks (levels/overworld: WildfireEvent, FloodEvent, EclipseEvent; tools/assets/ow_events_nature_art.py)
 	public static final int EV_WILDFIRE = OW_EVENTS+0;

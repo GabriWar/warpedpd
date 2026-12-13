@@ -56,6 +56,7 @@ import java.util.ArrayList;
  */
 public class BugNet extends Item {
 
+	public static final String AC_LOG = "LOG";
 	public static final String AC_SWING = "SWING";
 
 	/** How far the net reaches, cells (any way). */
@@ -71,6 +72,7 @@ public class BugNet extends Item {
 	public ArrayList<String> actions( Hero hero ){
 		ArrayList<String> actions = super.actions( hero );
 		actions.add( AC_SWING );
+		actions.add( AC_LOG );
 		return actions;
 	}
 
@@ -79,6 +81,8 @@ public class BugNet extends Item {
 		super.execute( hero, action );
 		if (action.equals( AC_SWING ) && Catching.mayUse( hero )){
 			GameScene.selectCell( aim );
+		} else if (action.equals( AC_LOG ) && hero == Dungeon.hero){
+			GameScene.show( new xyz.gabriwar.warpedpixeldungeon.windows.WndCatchLog( false ) );
 		}
 	}
 
@@ -129,6 +133,18 @@ public class BugNet extends Item {
 		if (there && Random.Float() < CritterCatch.thinned( target.critter.chance, netted )){
 			target.take();
 			if (world != null) world.netted( area, day );
+			//in the net it may turn out one of its rarer kin (CritterVariants)
+			Critter got = CritterVariants.of( target.critter, CritterCatch.scene( Dungeon.level, cell ), Random.Float() );
+			jar = new CritterJar( got );
+			if (world != null){
+				boolean first = world.nettedOf( got ) == 0;
+				world.nettedKind( got );
+				if (got.rarity != xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity.COMMON){
+					GLog.h( Messages.get( BugNet.class, "rare", got.rarity.title().toLowerCase( java.util.Locale.ENGLISH ) ) );
+				} else if (first){
+					GLog.h( Messages.get( BugNet.class, "first", jar.name() ) );
+				}
+			}
 			SpatialSound.play( Assets.Sounds.GRASS, cell, 0.6f, 1.3f );
 			GLog.p( Messages.get( BugNet.class, "caught", jar.name() ) );
 			if (!jar.collect( hero.belongings.backpack )) Dungeon.level.drop( jar, hero.pos ).sprite.drop();

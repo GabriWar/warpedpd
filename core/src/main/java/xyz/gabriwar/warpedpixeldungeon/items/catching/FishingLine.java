@@ -24,6 +24,9 @@
 
 package xyz.gabriwar.warpedpixeldungeon.items.catching;
 
+import xyz.gabriwar.warpedpixeldungeon.actors.ClimateManager;
+import xyz.gabriwar.warpedpixeldungeon.items.materials.Obsidian;
+import xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity;
 import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.actors.DayNightCycle;
@@ -65,7 +68,7 @@ import com.watabou.utils.Random;
 public class FishingLine extends Buff {
 
 	/** What the bobber shows. */
-	public enum State { WAITING, NIBBLE, BITE }
+	public enum State { WAITING, NIBBLE, BITE, RUN }
 
 	/** How the line came in, as its picture plays it out. */
 	public enum End { NONE, LANDED, EMPTY, ESCAPED, PULLED }
@@ -80,6 +83,14 @@ public class FishingLine extends Buff {
 	//turns the fish on it holds on yet: 0 while none bites
 	private int bite;
 	private FishingRules.Catch hooked;
+	//the fish on the hook: its grade and length (drawn as it bites), the reels still in it, the turns
+	//it runs yet (reeling against a run strains the line) and the pulls the line has stood
+	private Rarity grade = Rarity.COMMON;
+	private int length, fight, run, strain;
+	//the angler's luck with the grade at the cast (his bait's rarity, his rank, his line), and whether
+	//the line is an ember chain
+	private float luck = 1f;
+	private boolean chain;
 
 	//the picture's (read on the render thread)
 	public volatile State state = State.WAITING;
@@ -95,7 +106,16 @@ public class FishingLine extends Buff {
 
 	/** Casts a line from the hero to a window cell of a slice: it waits for its bite from the next turn. */
 	public static FishingLine cast( Hero hero, OverworldLevel ow, int cell, FishingWaters.Kind water, Bait bait ){
+		return cast( hero, ow, cell, water, bait, Rarity.COMMON, false );
+	}
+
+	/** The same with the bait's rarity (a rarer critter draws a finer fish) and the rod's line. */
+	public static FishingLine cast( Hero hero, OverworldLevel ow, int cell, FishingWaters.Kind water, Bait bait,
+			Rarity baitRarity, boolean chain ){
 		FishingLine line = new FishingLine();
+		int rank = rank();
+		line.chain = chain;
+		line.luck = FishingRules.baitLuck( baitRarity ) * FishingRules.rankLuck( rank ) * (chain ? 1.1f : 1f);
 		int w = ow.width();
 		line.depth = Dungeon.depth;
 		line.heroX = ow.worldX() + hero.pos % w;
@@ -105,7 +125,8 @@ public class FishingLine extends Buff {
 		line.water = water;
 		line.bait = bait;
 		line.ice = FishingWaters.ice( ow.map[cell] );
-		line.wait = FishingRules.waitTurns( FishingRules.keenness( water, bait, phase(), season(), sky() ), Random.Float() );
+		line.wait = Math.max( FishingRules.WAIT_FLOOR, Math.round( FishingRules.rankWait( rank )
+				* FishingRules.waitTurns( FishingRules.keenness( water, bait, phase(), season(), sky(), more() ), Random.Float() ) ) );
 		line.fresh = true;
 		if (line.attachTo( hero )) line.spend( TICK );
 		return line;
@@ -122,6 +143,23 @@ public class FishingLine extends Buff {
 	//under the rock there is no weather: the caves' pools ask none of it (FishingRules.weight)
 	private static VillageRoutine.Weather sky(){
 		return VillageRoutine.weather();
+	}
+
+	/** The sky a line is out under now (FishingRules.Sky). */
+	public static FishingRules.Sky more(){
+		return new FishingRules.Sky( GameCalendar.isFullMoon(), GameCalendar.weekday() == GameCalendar.Weekday.TIDEDAY,
+				ClimateManager.isLunarEclipse(), ClimateManager.localTemp() );
+	}
+
+	/** The angler's rank now (FishingRules.rank), 0 where no record is kept. */
+	public static int rank(){
+		CatchWorld world = CatchWorld.get();
+		return world == null ? 0 : FishingRules.rank( world.fishLanded() );
+	}
+
+	/** Into a volcano's lava. */
+	public boolean lava(){
+		return water == FishingWaters.Kind.LAVA;
 	}
 
 	/** Through a hole in the ice. */
@@ -160,6 +198,7 @@ public class FishingLine extends Buff {
 		if (ow.worldX() + hero.pos % w != heroX || ow.worldY() + hero.pos / w != heroY) return false;
 		int c = ow.localCell( x, y );
 		if (c == -1) return false;
+		if (lava()) return ow.lavaAt( c );
 		int t = ow.map[c];
 		return ice ? FishingWaters.ice( t ) : FishingWaters.openWater( t );
 	}
@@ -177,6 +216,11 @@ public class FishingLine extends Buff {
 				finish( End.ESCAPED );
 				return true;
 			}
+			//a run spent: it tires, and can be reeled again
+			if (run > 0 && --run == 0){
+				state = State.BITE;
+				GLog.p( Messages.get( FishingLine.class, "tires" ) );
+			}
 		} else if (--wait <= 0){
 			bite( (Hero) target );
 		} else if (wait == 1){
@@ -188,16 +232,26 @@ public class FishingLine extends Buff {
 
 	//it bites: what took the hook is drawn now, from the hour and the weather now; the hero is roused
 	private void bite( Hero hero ){
-		hooked = FishingRules.roll( water, bait, phase(), season(), sky() );
+		hooked = FishingRules.roll( water, bait, phase(), season(), sky(), more() );
 		if (hooked == null){
 			//nothing lives in this water at all: the bait drifts off
 			GLog.i( Messages.get( FishingLine.class, "nothing" ) );
 			finish( End.EMPTY );
 			return;
 		}
-		bite = FishingRules.BITE_TURNS;
+		grade = Rarity.COMMON;
+		length = 0;
+		fight = 1;
+		if (hooked.fish != null){
+			grade = FishingRules.grade( hooked.fish, luck, Random.Float() );
+			length = FishingRules.length( hooked.fish, grade, Random.Float() );
+			fight = FishingRules.fight( hooked.fish, grade );
+		}
+		run = 0;
+		strain = 0;
+		bite = FishingRules.holdTurns( fight, rank() );
 		state = State.BITE;
-		GLog.p( Messages.get( FishingLine.class, "bite" ) );
+		GLog.p( Messages.get( FishingLine.class, fight >= 4 ? "bite_huge" : fight >= 2 ? "bite_big" : "bite" ) );
 		int c = bobberCell();
 		if (c >= 0) SpatialSound.play( Assets.Sounds.WATER, c, 0.7f, FxRandom.Float( 1.2f, 1.4f ) );
 		//he was resting, watching the bobber: up he gets
@@ -209,9 +263,33 @@ public class FishingLine extends Buff {
 	 * hook is landed - into the pack, or at his feet when it is full - else the hook comes up empty.
 	 */
 	public void reel( final Hero hero ){
+		//a fish with fight in it: reeling against its run strains the line, which parts at the pull too
+		//many; reeling a tired one brings it closer, and off it runs again until the last pull lands it
+		if (bite > 0 && hooked != null && (run > 0 || fight > 1)){
+			final int at = bobberCell();
+			hero.busy();
+			SpatialSound.play( Assets.Sounds.ROPE, hero, 0.5f, FxRandom.Float( 1.3f, 1.5f ) );
+			hero.sprite.operate( at >= 0 ? at : hero.pos, () -> {
+				if (run > 0){
+					if (++strain > (chain ? FishingRules.STRAIN_CHAIN : FishingRules.STRAIN_ROPE)){
+						GLog.n( Messages.get( FishingLine.class, "snapped" ) );
+						finish( End.ESCAPED );
+					} else {
+						GLog.w( Messages.get( FishingLine.class, "strains" ) );
+					}
+				} else {
+					fight--;
+					run = Random.IntRange( 1, 2 );
+					state = State.RUN;
+					GLog.w( Messages.get( FishingLine.class, "runs" ) );
+				}
+				hero.spendAndNext( 1f );
+			} );
+			return;
+		}
 		final FishingRules.Catch got = bite > 0 ? hooked : null;
 		final End how = got != null ? End.LANDED : End.EMPTY;
-		final Item item = got != null ? catchOf( got ) : null;
+		final Item item = got != null ? catchOf( got, grade ) : null;
 		landed = item != null ? item.image() : got != null ? ItemSpriteSheet.GOLD : -1;
 		//the picture reels in at once, as the hero pulls
 		end = how;
@@ -221,7 +299,7 @@ public class FishingLine extends Buff {
 		if (got != null && c >= 0) SpatialSound.play( Assets.Sounds.WATER, c, 0.9f, FxRandom.Float( 0.9f, 1.1f ) );
 		hero.sprite.operate( c >= 0 ? c : hero.pos, () -> {
 			if (got != null){
-				land( hero, got, item );
+				land( hero, got, item, grade, length );
 			} else {
 				GLog.i( Messages.get( FishingLine.class, "empty" ) );
 			}
@@ -231,17 +309,18 @@ public class FishingLine extends Buff {
 	}
 
 	//what a catch is as an item: a fish, a boot, a bottle; null for a purse (its gold is spilled)
-	private static Item catchOf( FishingRules.Catch c ){
-		if (c.fish != null) return new CaughtFish( c.fish );
+	private static Item catchOf( FishingRules.Catch c, Rarity grade ){
+		if (c.fish != null) return new CaughtFish( c.fish, grade );
 		switch (c.junk){
-			case BOOT:   return new OldBoot();
-			case BOTTLE: return new MessageBottle();
-			default:     return null;
+			case BOOT:     return new OldBoot();
+			case BOTTLE:   return new MessageBottle();
+			case OBSIDIAN: return new Obsidian();
+			default:       return null;
 		}
 	}
 
 	//the catch comes to the hero: into his pack, or at his feet; a purse's coins spill at his feet
-	private static void land( Hero hero, FishingRules.Catch c, Item item ){
+	private static void land( Hero hero, FishingRules.Catch c, Item item, Rarity grade, int length ){
 		if (item == null){
 			int gold = TownLedger.scaled( Random.IntRange( 15, 40 ) );
 			drop( new Gold( gold ), hero );
@@ -253,8 +332,23 @@ public class FishingLine extends Buff {
 			GLog.p( Messages.get( FishingLine.class, "purse", gold ) );
 			return;
 		}
-		String key = c.fish != null ? "landed" : c.junk == FishingRules.Junk.BOOT ? "boot" : "bottle";
-		GLog.p( Messages.get( FishingLine.class, key, item.name() ) );
+		if (c.fish != null){
+			GLog.p( Messages.get( FishingLine.class, "landed_cm", item.name(), length ) );
+			//into the angler's log: a record, a first of its kind, a new rank
+			CatchWorld world = CatchWorld.get();
+			if (world != null){
+				int before = FishingRules.rank( world.fishLanded() );
+				boolean first = world.record( c.fish )[0] == 0;
+				boolean record = world.landed( c.fish, length, grade.ordinal() );
+				if (first) GLog.h( Messages.get( FishingLine.class, "first", CaughtFish.speciesName( c.fish ) ) );
+				else if (record) GLog.h( Messages.get( FishingLine.class, "record", CaughtFish.speciesName( c.fish ), length ) );
+				int after = FishingRules.rank( world.fishLanded() );
+				if (after > before) GLog.h( Messages.get( FishingLine.class, "rank_up", Messages.get( FishingLine.class, "rank_" + after ) ) );
+			}
+		} else {
+			String key = c.junk == FishingRules.Junk.BOOT ? "boot" : c.junk == FishingRules.Junk.OBSIDIAN ? "obsidian" : "bottle";
+			GLog.p( Messages.get( FishingLine.class, key, item.name() ) );
+		}
 		if (!item.collect( hero.belongings.backpack )) drop( item, hero );
 	}
 
@@ -277,7 +371,8 @@ public class FishingLine extends Buff {
 
 	private static final String DEPTH = "depth", HERO_X = "hero_x", HERO_Y = "hero_y", X = "x", Y = "y",
 			WATER = "water", BAIT = "bait", ICE = "ice", WAIT = "wait", BITE = "bite",
-			HOOKED_FISH = "hooked_fish", HOOKED_JUNK = "hooked_junk";
+			HOOKED_FISH = "hooked_fish", HOOKED_JUNK = "hooked_junk", GRADE = "grade", LENGTH = "length",
+			FIGHT = "fight", RUN = "run", STRAIN = "strain", LUCK = "luck", CHAIN = "chain";
 
 	@Override
 	public void storeInBundle( Bundle bundle ){
@@ -292,6 +387,13 @@ public class FishingLine extends Buff {
 		bundle.put( ICE, ice );
 		bundle.put( WAIT, wait );
 		bundle.put( BITE, bite );
+		bundle.put( GRADE, grade.name() );
+		bundle.put( LENGTH, length );
+		bundle.put( FIGHT, fight );
+		bundle.put( RUN, run );
+		bundle.put( STRAIN, strain );
+		bundle.put( LUCK, luck );
+		bundle.put( CHAIN, chain );
 		if (hooked != null){
 			if (hooked.fish != null) bundle.put( HOOKED_FISH, hooked.fish.name() );
 			else bundle.put( HOOKED_JUNK, hooked.junk.name() );
@@ -318,7 +420,15 @@ public class FishingLine extends Buff {
 			hooked = FishingRules.Catch.of( named( FishingRules.Junk.values(), bundle.getString( HOOKED_JUNK ), FishingRules.Junk.BOOT ) );
 		}
 		if (bite > 0 && hooked == null) bite = 0;
-		state = bite > 0 ? State.BITE : wait <= 1 ? State.NIBBLE : State.WAITING;
+		//a line from before the fights: an ordinary fish, one pull
+		grade = CaughtFish.gradeNamed( bundle.contains( GRADE ) ? bundle.getString( GRADE ) : null );
+		length = bundle.contains( LENGTH ) ? bundle.getInt( LENGTH ) : hooked != null && hooked.fish != null ? hooked.fish.minLength : 0;
+		fight = bundle.contains( FIGHT ) ? Math.max( 1, bundle.getInt( FIGHT ) ) : 1;
+		run = bundle.contains( RUN ) ? bundle.getInt( RUN ) : 0;
+		strain = bundle.contains( STRAIN ) ? bundle.getInt( STRAIN ) : 0;
+		luck = bundle.contains( LUCK ) ? bundle.getFloat( LUCK ) : 1f;
+		chain = bundle.contains( CHAIN ) && bundle.getBoolean( CHAIN );
+		state = bite > 0 ? (run > 0 ? State.RUN : State.BITE) : wait <= 1 ? State.NIBBLE : State.WAITING;
 		fresh = false;
 	}
 
