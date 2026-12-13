@@ -586,6 +586,7 @@ public class ItemSpriteSheet {
 	public static final int CHAOTIC_CENSER  = TRINKETS+14;
 	public static final int FERRET_TUFT     = TRINKETS+15;
 	public static final int SPYGLASS        = TRINKETS+16;
+	public static final int CRIMSON_PHASE   = TRINKETS+17;
 	static{
 		assignItemRect(RAT_SKULL      , 16, 11);
 		assignItemRect(PARCHMENT_SCRAP, 10, 14);
@@ -604,6 +605,7 @@ public class ItemSpriteSheet {
 		assignItemRect(CHAOTIC_CENSER , 13, 15);
 		assignItemRect(FERRET_TUFT    , 16, 15);
 		assignItemRect(SPYGLASS       , 15, 15);
+		assignItemRect(CRIMSON_PHASE  , 13, 13);
 	}
 
 	private static final int SCROLLS             =                               xy(1, 22);   //16 slots

@@ -128,6 +128,15 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11379, icon( Icons.WARNING ), "World freeze and crash fixes",
+				"Fixed a long freeze while walking the world, and crashes with magic orbs and ghouls.",
+				"Walking the world could freeze the game for 20 seconds or more while new land was worked out; that is now fast again, and leaving the game at that moment no longer crashes it. Two magic orbs in view crashed the game when one was hit. A gnoll geomancer hurt before its first turn, a ghoul rising where it had no sprite, a ghoul or mirror image whose partner was gone, a late line on a hit card and the sundial's temperature in a small room could crash it too." ),
+		new Entry( 11378, item( ItemSpriteSheet.ANKH ), "Ritual rooms",
+				"Four candlelit rooms that answer once, and only at night: a shrine, a pact, a pit and an obelisk.",
+				"From the first few floors on, a ritual room appears every 4 or 5 floors, with a candle in each corner. Each answers once, and only after dark. The bone shrine blesses an ankh left on its skull pile. The shadow pact takes gold left on its black slab and sends a shade that fights beside you until dawn, two on Shadowday. The sacrificial pit swallows a weapon, armor, ring, artifact or wand, and your next 5 kills each drop one more item; a cursed gift gives 8. The blood obelisk calls down a blood moon when you have bled beside it. The Descent Guide has a page on them." ),
+		new Entry( 11378, item( ItemSpriteSheet.CRIMSON_PHASE ), "The blood moon's hunt",
+				"Blood moons now come about once a season, and send a hunter after you with a prize.",
+				"A blood moon used to be so rare that almost nobody saw one. It now rises on about one night in ten, at most once a season, and lasts 400 turns. Fifty turns after the sky turns red, one of the floor's own monsters comes for you as the moon's hunter: it hits a third harder, takes a third less damage and knows where you are. Kill it before the moon clears and it drops the Crimson Phase, a new trinket that makes your health come back half again as fast at night; later hunters drop a ring." ),
 		new Entry( 11377, item( ItemSpriteSheet.ARTIFACT_TOOLKIT ), "Toolkit freeze fixed",
 				"The alchemist's toolkit no longer freezes the game after a big experience gain.",
 				"Gaining a lot of experience at once with the alchemist's toolkit equipped could freeze the game for many seconds, or for good. The toolkit now takes in all the energy at once." ),

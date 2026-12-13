@@ -37,9 +37,11 @@ public class MagicOrb extends NPC {
 	@Override
 	public void damage(int dmg, Object src) {
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
-			if (mob != this && Dungeon.level.heroFOV[mob.pos]) {
+			//not another orb: two in view passed the blow back and forth until the stack overflowed
+			//(7 reports, 11377 and 11419)
+			if (mob != this && !(mob instanceof MagicOrb) && Dungeon.level.heroFOV[mob.pos]) {
 				mob.damage(dmg, src);
-				mob.sprite.burst(0x66CCFF, 5);
+				if (mob.sprite != null) mob.sprite.burst(0x66CCFF, 5);
 			}
 		}
 	}

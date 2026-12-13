@@ -484,6 +484,7 @@ public class DayNightCycle {
 		xyz.gabriwar.warpedpixeldungeon.debug.LagMonitor.end( "ClimateManager.onHeroTurn", tClimate );
 		WeatherBlobSpawner.onHeroTurn();
 		StormStrikes.onHeroTurn();
+		BloodMoon.onHeroTurn();
 		if (Dungeon.level instanceof OverworldLevel) ((OverworldLevel) Dungeon.level).rainMends();
 		long tPlants = xyz.gabriwar.warpedpixeldungeon.debug.LagMonitor.begin();
 		PlantGrowthManager.onHeroTurn(Dungeon.level);
@@ -515,6 +516,7 @@ public class DayNightCycle {
 			if (moonMsg != null && !moonMsg.startsWith("!!!")) {
 				GLog.i(moonMsg);
 			}
+			BloodMoon.onNightfall();
 		}
 
 		// Log date on dawn (start of new day)

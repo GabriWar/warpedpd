@@ -47,7 +47,8 @@ import java.util.Arrays;
  * adds never thin out the vanilla special rooms (SpecialRoom's run queue is fixed-rate:
  * every class added there makes every other one rarer). One of these is added to a
  * regular floor every two or three floors, each seen once before any repeats, and the
- * black market is pinned to one floor of every chapter the way the laboratory is.
+ * black market is pinned to one floor of every chapter the way the laboratory is. The
+ * four ritual rooms come from a second, slower queue of the same kind.
  *
  * The run-wide standing with the black market lives here too, because it outlasts any
  * one floor: the heat the hero has drawn, the gold the collector is carrying back, and
@@ -63,6 +64,16 @@ public class WarpedRooms {
 	) );
 
 	public static ArrayList<Class<? extends Room>> runQueue = new ArrayList<>();
+
+	//the ritual rooms keep a second, slower slot of their own (one every four or five
+	//floors), so that they neither thin the slot above nor are thinned by it
+	private static final ArrayList<Class<? extends Room>> RITUAL_ROOMS = new ArrayList<>( Arrays.asList(
+			BoneShrineRoom.class, ShadowPactRoom.class, SacrificialPitRoom.class, BloodObeliskRoom.class
+	) );
+	public static ArrayList<Class<? extends Room>> ritualQueue = new ArrayList<>();
+	private static int nextRitualDepth = 3;
+	private static int lastRitualDepth = -1;
+	private static Class<? extends Room> lastRitualRoom = null;
 
 	//the first floor deep enough for the next slot room
 	private static int nextSlotDepth = 2;
@@ -92,6 +103,11 @@ public class WarpedRooms {
 		nextSlotDepth = Random.IntRange( 2, 3 );
 		lastSlotDepth = -1;
 		lastSlotRoom = null;
+		ritualQueue = new ArrayList<>( RITUAL_ROOMS );
+		Random.shuffle( ritualQueue );
+		nextRitualDepth = Random.IntRange( 3, 5 );
+		lastRitualDepth = -1;
+		lastRitualRoom = null;
 		for (int region = 0; region < marketDepth.length; region++){
 			marketDepth[region] = region * 5 + Random.IntRange( 2, 4 );
 		}
@@ -111,6 +127,8 @@ public class WarpedRooms {
 			rooms.add( new BlackMarketRoom() );
 		}
 
+		addRitual( depth, rooms );
+
 		if (lastSlotDepth == depth && lastSlotRoom != null){
 			rooms.add( Reflection.newInstance( lastSlotRoom ) );
 			return;
@@ -128,6 +146,21 @@ public class WarpedRooms {
 			rooms.add( Reflection.newInstance( type ) );
 			return;
 		}
+	}
+
+	//the ritual slot, with the same memory for a floor that is built twice
+	private static void addRitual( int depth, ArrayList<Room> rooms ){
+		if (lastRitualDepth == depth && lastRitualRoom != null){
+			rooms.add( Reflection.newInstance( lastRitualRoom ) );
+			return;
+		}
+		if (depth < nextRitualDepth || ritualQueue.isEmpty()) return;
+		Class<? extends Room> type = ritualQueue.remove( 0 );
+		ritualQueue.add( type );
+		lastRitualDepth = depth;
+		lastRitualRoom = type;
+		nextRitualDepth = depth + Random.IntRange( 4, 5 );
+		rooms.add( Reflection.newInstance( type ) );
 	}
 
 	//the frozen cache is a sheet of ice: it needs a floor whose water can freeze at
@@ -197,6 +230,10 @@ public class WarpedRooms {
 	private static final String NEXT_SLOT   = "warped_next_slot";
 	private static final String LAST_DEPTH  = "warped_last_slot_depth";
 	private static final String LAST_ROOM   = "warped_last_slot_room";
+	private static final String RITUALS     = "warped_rituals";
+	private static final String NEXT_RITUAL = "warped_next_ritual";
+	private static final String LAST_RITUAL_DEPTH = "warped_last_ritual_depth";
+	private static final String LAST_RITUAL_ROOM  = "warped_last_ritual_room";
 	private static final String MARKETS     = "warped_market_depths";
 	private static final String HEAT        = "warped_market_heat";
 	private static final String SPENT       = "warped_market_spent";
@@ -207,6 +244,10 @@ public class WarpedRooms {
 		bundle.put( NEXT_SLOT, nextSlotDepth );
 		bundle.put( LAST_DEPTH, lastSlotDepth );
 		if (lastSlotRoom != null) bundle.put( LAST_ROOM, new Class[]{ lastSlotRoom } );
+		bundle.put( RITUALS, ritualQueue.toArray( new Class[0] ) );
+		bundle.put( NEXT_RITUAL, nextRitualDepth );
+		bundle.put( LAST_RITUAL_DEPTH, lastRitualDepth );
+		if (lastRitualRoom != null) bundle.put( LAST_RITUAL_ROOM, new Class[]{ lastRitualRoom } );
 		bundle.put( MARKETS, marketDepth );
 		bundle.put( HEAT, heat );
 		bundle.put( SPENT, goldSpent );
@@ -234,6 +275,26 @@ public class WarpedRooms {
 		if (bundle.contains( LAST_ROOM )){
 			Class<?>[] last = bundle.getClassArray( LAST_ROOM );
 			if (last.length > 0 && last[0] != null) lastSlotRoom = (Class<? extends Room>) last[0];
+		}
+		//a run saved before the ritual rooms existed starts their queue from where it stands
+		ritualQueue = new ArrayList<>();
+		lastRitualDepth = -1;
+		lastRitualRoom = null;
+		if (bundle.contains( RITUALS )){
+			for (Class<?> type : bundle.getClassArray( RITUALS )){
+				if (type != null) ritualQueue.add( (Class<? extends Room>) type );
+			}
+			nextRitualDepth = bundle.getInt( NEXT_RITUAL );
+			lastRitualDepth = bundle.getInt( LAST_RITUAL_DEPTH );
+			if (bundle.contains( LAST_RITUAL_ROOM )){
+				Class<?>[] last = bundle.getClassArray( LAST_RITUAL_ROOM );
+				if (last.length > 0 && last[0] != null) lastRitualRoom = (Class<? extends Room>) last[0];
+			}
+		} else {
+			nextRitualDepth = Math.max( 1, Dungeon.depth ) + Random.IntRange( 1, 3 );
+		}
+		for (Class<? extends Room> type : RITUAL_ROOMS){
+			if (!ritualQueue.contains( type )) ritualQueue.add( type );
 		}
 		int[] markets = bundle.getIntArray( MARKETS );
 		if (markets != null && markets.length == marketDepth.length) marketDepth = markets;

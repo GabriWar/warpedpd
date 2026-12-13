@@ -87,6 +87,9 @@ public class Regeneration extends Buff {
 					delay /= SaltCube.healthRegenMultiplier();
 				}
 
+				//the blood moon hunter's trinket, after dark
+				delay /= xyz.gabriwar.warpedpixeldungeon.items.trinkets.CrimsonPhase.regenMultiplier();
+
 				// Weekday healing bonus (Tideday)
 				delay /= GameCalendar.weekdayHealingMultiplier();
 

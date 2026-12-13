@@ -1438,6 +1438,8 @@ public abstract class Mob extends Char {
 			}
 
 			rollToDropLoot();
+			//the sacrificial pit's favour: one thing more from the next few kills
+			xyz.gabriwar.warpedpixeldungeon.actors.buffs.PitFavour.onKill( this );
 
 			//a village's hunt (bounty/Bounties): a beast it asked for, killed near it by the party
 			xyz.gabriwar.warpedpixeldungeon.bounty.BountyActions.onKill( this, cause );

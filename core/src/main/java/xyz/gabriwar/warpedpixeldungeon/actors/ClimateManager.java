@@ -449,6 +449,12 @@ public class ClimateManager {
 		if (solarEclipseActive) logWeather("eclipse_sun");
 		else logWeather("eclipse_sun_end");
 	}
+	/** The moon goes red for `turns` (actors/BloodMoon): the same eclipse the sky rolls by itself. */
+	public static void startLunarEclipse(int turns) {
+		lunarEclipseActive = true;
+		lunarEclipseRemaining = turns;
+		logWeather("eclipse_moon");
+	}
 	public static void debugToggleLunarEclipse() {
 		lunarEclipseActive = !lunarEclipseActive;
 		lunarEclipseRemaining = lunarEclipseActive ? 300 : 0;

@@ -788,6 +788,7 @@ public class GuideGraph {
 		topics.child( page( "topic_rarity", TOPIC, Icons.CATALOG ).floor( 4 ) );
 		topics.child( page( "topic_loot", TOPIC, Icons.GOLD ).floor( 6 ) );
 		topics.child( page( "topic_rooms", TOPIC, Icons.STAIRS_SECRETS ).floor( 7 ) );
+		topics.child( page( "topic_rituals", TOPIC, Icons.SKULL ).floor( 5 ) );
 		topics.child( page( "topic_bestiary", TOPIC, Icons.SKULL ).floor( 10 ) );
 		topics.child( page( "topic_endings", TOPIC, Icons.STAIRS_LARGE ).floor( 26 ) );
 		root.child( topics );

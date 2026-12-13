@@ -97,8 +97,9 @@ public class GnollGeomancer extends Mob {
 	private int sapperID = -1;
 	private int[] sapperSpawns = null;
 
-	@Override
-	protected boolean act() {
+	//where its sappers stand, noted the first time it is asked: on its first turn, or before it when
+	//a blow reaches it first (1 report, 11377: an enchantment's damage before any turn, null array)
+	private void findSappers(){
 		if (sapperSpawns == null){
 			sapperSpawns = new int[3];
 			int i = 0;
@@ -110,6 +111,11 @@ public class GnollGeomancer extends Mob {
 				if (i == 3) break;
 			}
 		}
+	}
+
+	@Override
+	protected boolean act() {
+		findSappers();
 
 		if (throwingRocksFromPos != null){
 			boolean attacked = false;
@@ -326,6 +332,7 @@ public class GnollGeomancer extends Mob {
 	}
 
 	private void carveRockAndDash(){
+		findSappers();
 
 		//aim for closest sapper, preferring living ones within 16 tiles
 		int closestSapperPos = -1;

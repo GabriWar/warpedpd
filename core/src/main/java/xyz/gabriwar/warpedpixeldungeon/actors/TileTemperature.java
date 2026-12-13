@@ -340,6 +340,8 @@ public final class TileTemperature {
      */
     public static float feelsLikeAt(int cell, Char ch) {
         float t = tileTemp(cell);
+        //a cell of no map of this floor: the air, as tileTemp gave it (1 report, 11419: index 77 of 49)
+        if (Dungeon.level == null || cell < 0 || cell >= Dungeon.level.length()) return t;
         float wind = ClimateManager.localWindSpeed();
         if (t < 10f && wind > 3f
                 && xyz.gabriwar.warpedpixeldungeon.homestead.Shelter.windReaches(Dungeon.level, cell)) {

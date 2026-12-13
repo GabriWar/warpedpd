@@ -214,10 +214,25 @@ public final class WindowGenerator {
 			if (y0 >= y1) break;
 			parts.add( POOL.submit( () -> work.run( y0, y1 ) ) );
 		}
+		//an interrupt while the bands are worked (the scene closing its actor thread) is kept for
+		//later, not thrown: the bands still write to the window, and leaving them at it crashed the
+		//game as "window generation failed" (4 reports, 11377 and 11261)
+		boolean interrupted = false;
 		try {
-			for (Future<?> f : parts) f.get();
+			for (Future<?> f : parts){
+				while (true){
+					try {
+						f.get();
+						break;
+					} catch (InterruptedException e){
+						interrupted = true;
+					}
+				}
+			}
 		} catch (Exception e){
 			throw new RuntimeException( "window generation failed", e );
+		} finally {
+			if (interrupted) Thread.currentThread().interrupt();
 		}
 	}
 

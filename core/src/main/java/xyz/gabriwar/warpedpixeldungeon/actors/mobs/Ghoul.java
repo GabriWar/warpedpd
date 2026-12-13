@@ -84,6 +84,13 @@ public class Ghoul extends Mob {
 	private int timesDowned = 0;
 	protected int partnerID = -1;
 
+	//the other ghoul of the pair, or null: its id can come to belong to something else after it is
+	//gone for good (1 report, 11419: a SpiderBot cast to Ghoul)
+	private Ghoul partner(){
+		Actor a = Actor.findById( partnerID );
+		return a instanceof Ghoul ? (Ghoul) a : null;
+	}
+
 	private static final String PARTNER_ID = "partner_id";
 	private static final String TIMES_DOWNED = "times_downed";
 	
@@ -198,7 +205,7 @@ public class Ghoul extends Mob {
 	private class Sleeping extends Mob.Sleeping {
 		@Override
 		public boolean act( boolean enemyInFOV, boolean justAlerted ) {
-			Ghoul partner = (Ghoul) Actor.findById( partnerID );
+			Ghoul partner = partner();
 			if (partner != null && partner.state != partner.SLEEPING){
 				state = WANDERING;
 				target = partner.pos;
@@ -215,7 +222,7 @@ public class Ghoul extends Mob {
 		protected boolean continueWandering() {
 			enemySeen = false;
 			
-			Ghoul partner = (Ghoul) Actor.findById( partnerID );
+			Ghoul partner = partner();
 			if (partner != null && (partner.state != partner.WANDERING || Dungeon.level.distance( pos,  partner.target) > 1)){
 				target = partner.pos;
 				int oldPos = pos;
@@ -292,8 +299,12 @@ public class Ghoul extends Mob {
 				ghoul.timeToNow();
 				Dungeon.level.mobs.add(ghoul);
 				Dungeon.level.occupyCell( ghoul );
-				ghoul.sprite.idle();
-				ghoul.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(Math.round(ghoul.HT/10f)), FloatingText.HEALING);
+				//no sprite when it fell on a floor that was left and come back to, or out of the scene
+				//(2 reports, 11377: null sprite): GameScene gives it one with the others
+				if (ghoul.sprite != null) {
+					ghoul.sprite.idle();
+					ghoul.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString(Math.round(ghoul.HT/10f)), FloatingText.HEALING);
+				}
 				if (ghoul.enemy != null && ghoul.enemy.alignment == ghoul.alignment){
 					ghoul.enemy = null; //reset enemy
 				}

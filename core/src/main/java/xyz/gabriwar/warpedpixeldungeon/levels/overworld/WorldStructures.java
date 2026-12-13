@@ -221,6 +221,16 @@ public class WorldStructures {
 		return (((long)sx) << 32) | (sy & 0xFFFFFFFFL);
 	}
 
+	//the key the caches above are read by. Not sectorKey: a Long hashes as its two halves xored, so
+	//sectorKey gave every sector of a diagonal one hash and a window's few thousand sectors a hundred
+	//or so between them; the maps turned their crowded bins into trees, whose every lookup asks the
+	//key's class for its interfaces, and four generating threads queued on that until one hero step
+	//took 20 s (2 reports, 11377: FREEZE: one act() running for 20s, ow-gen BLOCKED in get). The low
+	//half is mixed with the high one, which keeps the key unique and spreads its hash
+	static long cacheKey( int sx, int sy ){
+		return (((long)sx) << 32) | ((sy ^ (sx * 0x9E3779B1)) & 0xFFFFFFFFL);
+	}
+
 	private static synchronized void checkSeed( long seed ){
 		if (seed != cachedSeed){
 			cachedSeed = seed;
@@ -237,7 +247,7 @@ public class WorldStructures {
 	/** What actually stands at this sector's site. */
 	public static Site siteType( long seed, int sx, int sy ){
 		checkSeed( seed );
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		Site cached = siteCache.get( key );
 		if (cached != null) return cached;
 		Site result = computeSiteType( seed, sx, sy );
@@ -253,7 +263,7 @@ public class WorldStructures {
 	 */
 	public static Site baseType( long seed, int sx, int sy ){
 		checkSeed( seed );
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		Site cached = baseCache.get( key );
 		if (cached != null) return cached;
 		Site result = computeBaseType( seed, sx, sy );
@@ -266,7 +276,7 @@ public class WorldStructures {
 	 *  and the world map names them (the sea's are pinned once found). */
 	public static Site landType( long seed, int sx, int sy ){
 		checkSeed( seed );
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		Site cached = landCache.get( key );
 		if (cached != null) return cached;
 		Site result = baseType( seed, sx, sy );
@@ -366,7 +376,7 @@ public class WorldStructures {
 	//surrounding sectors; returns packed sector coords or Long.MIN_VALUE
 	private static long nearestVillage( long seed, int sx, int sy ){
 		checkSeed( seed );
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		Long cached = nearCache.get( key );
 		if (cached != null) return cached;
 		long result = computeNearestVillage( seed, sx, sy );
@@ -409,7 +419,7 @@ public class WorldStructures {
 	private static final java.util.Map<Long, float[]> segCache = new java.util.concurrent.ConcurrentHashMap<>();
 
 	private static float[] roadSegments( long seed, int sx, int sy ){
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		float[] cached = segCache.get( key );
 		if (cached != null) return cached;
 
@@ -803,7 +813,7 @@ public class WorldStructures {
 	 */
 	public static int[] fieldPlots( long seed, int sx, int sy ){
 		checkSeed( seed );
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		int[] cached = fieldCache.get( key );
 		if (cached != null) return cached;
 		int[] plots = computeFieldPlots( seed, sx, sy );
@@ -967,7 +977,7 @@ public class WorldStructures {
 	private static final java.util.Map<Long, int[]> layoutCache = new java.util.concurrent.ConcurrentHashMap<>();
 
 	static int[] settlementLayout( long seed, int sx, int sy ){
-		Long key = sectorKey( sx, sy );
+		Long key = cacheKey( sx, sy );
 		int[] cached = layoutCache.get( key );
 		if (cached != null) return cached;
 

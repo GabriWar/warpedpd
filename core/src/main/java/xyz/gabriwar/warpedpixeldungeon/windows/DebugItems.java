@@ -593,6 +593,7 @@ final class DebugItems {
         xyz.gabriwar.warpedpixeldungeon.items.treeseeds.PineCone.class,
         xyz.gabriwar.warpedpixeldungeon.items.trinkets.ChaoticCenser.class,
         xyz.gabriwar.warpedpixeldungeon.items.trinkets.CrackedSpyglass.class,
+        xyz.gabriwar.warpedpixeldungeon.items.trinkets.CrimsonPhase.class,
         xyz.gabriwar.warpedpixeldungeon.items.trinkets.DimensionalSundial.class,
         xyz.gabriwar.warpedpixeldungeon.items.trinkets.ExoticCrystals.class,
         xyz.gabriwar.warpedpixeldungeon.items.trinkets.EyeOfNewt.class,

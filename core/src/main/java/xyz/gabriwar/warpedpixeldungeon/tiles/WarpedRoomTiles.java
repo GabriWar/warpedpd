@@ -94,6 +94,14 @@ public class WarpedRoomTiles {
 	/** the ash beside a fire, three of them: ASH_SPILL .. ASH_SPILL + ASH_SPILLS - 1 */
 	public static final int ASH_SPILL       = 51;
 	public static final int ASH_SPILLS      = 3;
+	//row 7: the ritual rooms, each asleep and then lit (lit = asleep + 1)
+	public static final int SKULL_PILE      = 56;
+	public static final int PACT_ALTAR      = 58;
+	public static final int RITUAL_PIT      = 60;
+	public static final int BLOOD_OBELISK   = 62;
+	//row 8
+	public static final int CANDLE          = 64;
+	public static final int SIGIL           = 65;
 
 	/** A single cell of furniture or floor art. {@code key} names its strings:
 	 *  tiles.warpedroomtiles.&lt;key&gt;_name and _desc. */

@@ -632,6 +632,8 @@ public final class ExtraCites {
 				.buff( Drenched.class, "soaked" )
 				.buff( SoakedShoes.class, "soaked boots", "boots" )
 				.buff( BloodMoonBuff.class, "blood moon" )
+				.buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.BloodHunter.class, "hunter" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.trinkets.CrimsonPhase.class, "Crimson Phase" )
 				.buff( SolarEclipseBuff.class, "solar eclipse" )
 				.buff( AuroraBless.class, "aurora" )
 				.buff( RainbowBlessing.class, "rainbow" )
@@ -771,6 +773,13 @@ public final class ExtraCites {
 				.item( TypeShifter.class, "type shifter" )
 				.item( GoldenSkeletonKey.class, "golden skeleton key" )
 				.mob( Collector.class, "collector" );
+
+		book.page( "topic_rituals" )
+				.plain( "Bone shrine", "Shadow pact", "Sacrificial pit", "Blood obelisk" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.Ankh.class, "ankh" )
+				.mob( xyz.gabriwar.warpedpixeldungeon.actors.mobs.PactShade.class, "shade" )
+				.buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.PitFavour.class, "pit's favour" )
+				.buff( BloodMoonBuff.class, "blood moon" );
 
 		book.page( "topic_bestiary" )
 				.mob( RatBoss.class, "rat boss" )

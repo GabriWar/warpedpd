@@ -137,6 +137,7 @@ final class MobRegistry {
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Otiluke.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.OverworldBandit.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.OverworldDragon.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.PactShade.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.PearlOyster.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.PhantomPiranha.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Pike.class,

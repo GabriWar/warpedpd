@@ -341,7 +341,8 @@ public class HitCard extends Component {
 		if (s == null || n <= 0) return null;
 		EnchantState st = EnchantState.of( s );
 		HitCard c = st.card;
-		if (c == null || !c.alive || c.target != s || c.kind != MAIN || c.age >= c.fadeAt){
+		//parent null: destroyed with its scene, its texts gone with it (1 report, 11377)
+		if (c == null || !c.alive || c.parent == null || c.target != s || c.kind != MAIN || c.age >= c.fadeAt){
 			c = null;
 			for (int i = 0; i < live.size() && c == null; i++){
 				HitCard o = live.get( i );

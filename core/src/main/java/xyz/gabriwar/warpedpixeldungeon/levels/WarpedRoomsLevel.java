@@ -156,6 +156,10 @@ public class WarpedRoomsLevel extends Level {
 		add( rooms, labels, new BellowsRoom(),            "The Bellows" );
 		add( rooms, labels, new HothouseRoom(),           "Hothouse" );
 		add( rooms, labels, new IncubatorNestRoom(),      "Incubator Nest" );
+		add( rooms, labels, new xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.BoneShrineRoom(),     "Bone Shrine (NIGHT: an ankh on the pile)" );
+		add( rooms, labels, new xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.ShadowPactRoom(),     "Shadow Pact (NIGHT: gold on the altar)" );
+		add( rooms, labels, new xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.SacrificialPitRoom(), "Sacrificial Pit (NIGHT: gear on the pit)" );
+		add( rooms, labels, new xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.BloodObeliskRoom(),   "Blood Obelisk (NIGHT: lose health beside it)" );
 		if (!warpedOnly){
 			add( rooms, labels, new ThermalSpringRoom(),  "Thermal Spring (standard room)" );
 			add( rooms, labels, new WayfarersCampRoom(),  "Wayfarer's Camp (standard room)" );
@@ -298,6 +302,8 @@ public class WarpedRoomsLevel extends Level {
 		lay( new TypeShifter().quantity( 3 ) );
 		lay( new Egg() );
 		lay( new Food().quantity( 3 ) );
+		lay( new xyz.gabriwar.warpedpixeldungeon.items.Ankh() );
+		lay( new xyz.gabriwar.warpedpixeldungeon.items.Gold( 1000 ) );
 
 		//spare gear, three of a kind per rarity: contracts, the bench, the wheel, the plates
 		int tier = WarpedRooms.threat() / 5;

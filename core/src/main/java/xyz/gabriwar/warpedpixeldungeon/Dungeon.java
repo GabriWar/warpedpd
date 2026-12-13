@@ -376,6 +376,7 @@ public class Dungeon {
 			SpecialRoom.initForRun();
 			SecretRoom.initForRun();
 			xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.WarpedRooms.initForRun();
+			xyz.gabriwar.warpedpixeldungeon.actors.BloodMoon.initForRun();
 
 			Generator.fullReset();
 
@@ -1319,6 +1320,7 @@ public class Dungeon {
 		SpecialRoom.storeRoomsInBundle( bundle );
 		SecretRoom.storeRoomsInBundle( bundle );
 		xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.WarpedRooms.storeInBundle( bundle );
+		xyz.gabriwar.warpedpixeldungeon.actors.BloodMoon.storeInBundle( bundle );
 		
 		Statistics.storeInBundle( bundle );
 		TownLedger.storeInBundle( bundle );
@@ -1446,6 +1448,7 @@ public class Dungeon {
 			SpecialRoom.restoreRoomsFromBundle(bundle);
 			SecretRoom.restoreRoomsFromBundle(bundle);
 			xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.WarpedRooms.restoreFromBundle(bundle);
+			xyz.gabriwar.warpedpixeldungeon.actors.BloodMoon.restoreFromBundle(bundle);
 
 			generatedLevels.clear();
 			for (int i : bundle.getIntArray(GENERATED_LEVELS)){

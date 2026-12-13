@@ -107,7 +107,11 @@ public class WarpedRoomsTest {
 			BreakersBenchRoom.class, PedigreeHallRoom.class, FrozenCacheRoom.class,
 			BellowsRoom.class, ElementalLockRoom.class, HothouseRoom.class,
 			IncubatorNestRoom.class, CounterweightVaultRoom.class, SquirrelsHoardRoom.class,
-			ThermalSpringRoom.class, WayfarersCampRoom.class
+			ThermalSpringRoom.class, WayfarersCampRoom.class,
+			xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.BoneShrineRoom.class,
+			xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.ShadowPactRoom.class,
+			xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.SacrificialPitRoom.class,
+			xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.BloodObeliskRoom.class
 	};
 
 	private static final class AssetFiles implements com.badlogic.gdx.Files {
@@ -748,7 +752,8 @@ public class WarpedRoomsTest {
 	@Test
 	public void theSlotPacesItsRoomsAndTheMarketComesOncePerChapter(){
 		WarpedRooms.initForRun();
-		int markets = 0, slotRooms = 0, lastSlot = -10;
+		int markets = 0, slotRooms = 0, lastSlot = -10, rituals = 0, lastRitual = -10;
+		HashSet<Class<?>> ritualsSeen = new HashSet<>();
 		HashSet<Class<?>> seen = new HashSet<>();
 		for (int depth = 1; depth <= 24; depth++){
 			Dungeon.depth = depth;
@@ -766,6 +771,11 @@ public class WarpedRoomsTest {
 					markets++;
 					int floor = (depth - 1) % 5 + 1;
 					assertTrue( "the market is on floor 2-4 of its chapter, not " + floor, floor >= 2 && floor <= 4 );
+				} else if (r instanceof xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.RitualRoom){
+					rituals++;
+					assertTrue( "ritual rooms come at least four floors apart (depth " + depth + ")", depth - lastRitual >= 4 );
+					lastRitual = depth;
+					ritualsSeen.add( r.getClass() );
 				} else {
 					slotRooms++;
 					assertTrue( "slot rooms come at least two floors apart (depth " + depth + ")", depth - lastSlot >= 2 );
@@ -776,6 +786,8 @@ public class WarpedRoomsTest {
 		}
 		assertEquals( "one market per chapter", 5, markets );
 		assertTrue( "a run sees most of the slot's rooms: " + slotRooms, slotRooms >= 6 && slotRooms <= 10 );
+		assertTrue( "a run sees four or five ritual rooms: " + rituals, rituals >= 4 && rituals <= 5 );
+		assertEquals( "and every one of the four among them", 4, ritualsSeen.size() );
 	}
 
 	@Test

@@ -64,13 +64,20 @@ public class MirrorImage extends NPC {
 	
 	private Hero hero;
 	private int heroID;
+
+	//the hero this image copies, or null: the id can belong to something else on a floor he is not
+	//on (1 report, 25.8.4: a Regeneration cast to Hero)
+	private Hero heroById(){
+		Actor a = Actor.findById( heroID );
+		return a instanceof Hero ? (Hero) a : null;
+	}
 	public int armTier;
 	
 	@Override
 	protected boolean act() {
 		
 		if ( hero == null ){
-			hero = (Hero)Actor.findById(heroID);
+			hero = heroById();
 			if ( hero == null ){
 				die(null);
 				sprite.killAndErase();
@@ -202,7 +209,7 @@ public class MirrorImage extends NPC {
 	public CharSprite sprite() {
 		CharSprite s = super.sprite();
 		
-		hero = (Hero)Actor.findById(heroID);
+		hero = heroById();
 		if (hero != null) {
 			armTier = hero.tier();
 		} else {
