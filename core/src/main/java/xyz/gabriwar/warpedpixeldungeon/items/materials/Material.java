@@ -130,7 +130,8 @@ public abstract class Material extends Item {
 		for (Item i : bag.items){
 			if (i instanceof Bag){
 				collect( (Bag) i, material, inSatchel || i instanceof BuildersSatchel, satchel, rest );
-			} else if (i.getClass() == material){
+			//a pine log builds as an oak log does: whatever asks for logs takes either
+			} else if (i.getClass() == material || (material == Log.class && i.getClass() == PineLog.class)){
 				(inSatchel ? satchel : rest).add( i );
 			}
 		}

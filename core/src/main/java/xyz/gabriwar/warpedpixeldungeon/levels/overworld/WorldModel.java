@@ -681,6 +681,99 @@ public class WorldModel {
 	public static class CaveSample {
 		public float chamber, tunnel, floor;
 		public boolean open;
+		/** how deep the surface's opening over this cell is cut (openingDepth), 0 for none */
+		public int opening;
+	}
+
+	// ------------------------------------------- the great caverns
+	//here and there the rock is hollow on a grand scale: a broad field lowers the level a chamber
+	//opens at, so the chambers of such a region run together into halls many screens wide
+	private static final float CAVERN_SCALE = 380f, CAVERN_FROM = 0.56f, CAVERN_DROP = 0.075f;
+
+	//how much lower a chamber opens here, 0 outside the great caverns
+	private static float cavern( long seed, int wx, int wy ){
+		float c = fbm( seed ^ 0xCA7E44L, wx/CAVERN_SCALE, wy/CAVERN_SCALE, 2 );
+		return c <= CAVERN_FROM ? 0f : CAVERN_DROP * smooth( (c - CAVERN_FROM) * 12f );
+	}
+
+	//is the rock open as a chamber here? the great caverns are asked only where they matter
+	private static boolean chamberOpen( long seed, int wx, int wy, int altitude, float chamber ){
+		float level = chamberLevel( altitude );
+		if (chamber > level) return true;
+		return chamber > level - CAVERN_DROP && chamber > level - cavern( seed, wx, wy );
+	}
+
+	// ------------------------------------- ravines and sinkholes
+	//the surface's openings onto the caves: a ravine is a long winding crack (the isoline of a
+	//field, in the regions a broader field picks), a sinkhole a round hole where a cave's roof fell
+	//in. Both are cut 1 to OPENING_MAX slices deep, deepest along the middle, so their sides go
+	//down in ledges. A per-cell rule on the noise, like everything between the slices: the surface
+	//and every cave slice under it agree without asking each other.
+	public static final int OPENING_MAX = 3;
+	private static final float RAVINE_REGION = 300f, RAVINE_FROM = 0.665f, RAVINE_SCALE = 64f;
+	private static final int SINK_GRID = 96, SINK_ONE_IN = 4;
+
+	/**
+	 * How many cave slices the surface is cut through at this cell: 0 where the ground is whole,
+	 * else 1..OPENING_MAX (the slice -depth is the opening's floor here, the slices over it are air).
+	 * Only on the surface's own open land, judged at the annual mean of the seasons like the cave
+	 * mouths: never the sea, a lake or a river, the mountains' rock, or the town's land. The
+	 * structures are not asked (a road crosses a ravine on a bridge of rock: WindowGenerator.surface).
+	 */
+	public static int openingDepth( long seed, int wx, int wy ){
+		int d = Math.max( ravine( seed, wx, wy ), sinkhole( seed, wx, wy ) );
+		if (d == 0) return 0;
+		Sample s = sample( seed, wx, wy, 0f, null );
+		if (s.elev < SEA || WorldLayers.band( s.elev ) != 0) return 0;
+		if (townInfluence( seed, wx, wy, TOWN_LAND ) > 0f) return 0;
+		switch (wildTerrain( seed, wx, wy, s )){
+			case Terrain.WATER: case Terrain.DEEP_WATER: case Terrain.FROZEN_WATER: case Terrain.WALL:
+				return 0;
+			default:
+				return d;
+		}
+	}
+
+	//a ravine's depth by its noise alone
+	static int ravine( long seed, int wx, int wy ){
+		long s = seed ^ 0x4A71E5L;
+		float region = fbm( s ^ 0x6A7EL, wx/RAVINE_REGION, wy/RAVINE_REGION, 2 );
+		if (region < RAVINE_FROM) return 0;
+		float n = fbm( s, wx/RAVINE_SCALE, wy/RAVINE_SCALE, 2 ) - 0.5f;
+		if (Math.abs( n ) > 0.06f) return 0;
+		//distance to the isoline in cells (value over slope, as the tunnels do)
+		float gx = fbm( s, (wx+1)/RAVINE_SCALE, wy/RAVINE_SCALE, 2 ) - fbm( s, (wx-1)/RAVINE_SCALE, wy/RAVINE_SCALE, 2 );
+		float gy = fbm( s, wx/RAVINE_SCALE, (wy+1)/RAVINE_SCALE, 2 ) - fbm( s, wx/RAVINE_SCALE, (wy-1)/RAVINE_SCALE, 2 );
+		float slope = 0.5f * (float)Math.sqrt( gx*gx + gy*gy );
+		if (slope <= 0f) return 0;
+		float dist = Math.abs( n ) / slope;
+		//narrow where it begins at the region's edge, widest in its heart, swelling and
+		//pinching along its run (a broad wobble: a per-cell one frayed the rim into spurs)
+		float strength = smooth( (region - RAVINE_FROM) * 14f );
+		float half = 1.2f + 2.6f * strength + 1.2f * (fbm( s ^ 0x41DL, wx/17f, wy/17f, 1 ) - 0.5f);
+		if (dist >= half) return 0;
+		float in = 1f - dist / half;
+		return in > 0.66f && strength > 0.55f ? 3 : in > 0.36f && strength > 0.2f ? 2 : 1;
+	}
+
+	//a sinkhole's depth by its hash alone: one grid square in SINK_ONE_IN holds one
+	static int sinkhole( long seed, int wx, int wy ){
+		long s = seed ^ 0x51C401EL;
+		int gx = Math.floorDiv( wx, SINK_GRID ), gy = Math.floorDiv( wy, SINK_GRID );
+		long h = hash( s, gx, gy ) >>> 8;
+		if (h % SINK_ONE_IN != 0) return 0;
+		float r = 2.6f + ((h >>> 4) % 100) / 100f * 3.4f;
+		int span = SINK_GRID - 16;
+		float cx = gx * (float) SINK_GRID + 8.5f + ((h >>> 12) % span);
+		float cy = gy * (float) SINK_GRID + 8.5f + ((h >>> 22) % span);
+		float dx = wx - cx, dy = wy - cy;
+		if (Math.abs( dx ) > r * 1.3f || Math.abs( dy ) > r * 1.3f) return 0;
+		//a lopsided round: the rim swells and draws in as it goes about the hole
+		float dist = (float) Math.sqrt( dx*dx + dy*dy );
+		float turn = (float) Math.atan2( dy, dx ), phase = ((h >>> 32) % 628) / 100f;
+		float rim = r * (1f + 0.16f * (float) Math.sin( 3f * turn + phase ) + 0.08f * (float) Math.sin( 5f * turn - phase ));
+		if (dist >= rim) return 0;
+		return dist < rim * 0.45f && r > 3.6f ? 2 : 1;
 	}
 
 	//chambers grow with depth: the deep slices are the great caverns
@@ -691,9 +784,11 @@ public class WorldModel {
 	/** Is this cave cell open (a chamber or a tunnel)? The cheap test the links use. */
 	public static boolean caveOpen( long seed, int wx, int wy, int altitude ){
 		float chamber = fbm3( seed ^ 0xCA7E5L, wx/CHAMBER_SCALE, wy/CHAMBER_SCALE, altitude/CHAMBER_Z, 3 );
-		if (chamber > chamberLevel( altitude )) return true;
+		if (chamberOpen( seed, wx, wy, altitude, chamber )) return true;
 		float tunnel = ridged( seed ^ (0x7011E1L + altitude * 0x9E37L), wx/TUNNEL_SCALE, wy/TUNNEL_SCALE, 3 );
-		return tunnel > tunnelLevel( chamber, altitude );
+		if (tunnel > tunnelLevel( chamber, altitude )) return true;
+		//under a ravine or a sinkhole the rock is open down to the opening's floor
+		return altitude < 0 && -altitude <= OPENING_MAX && openingDepth( seed, wx, wy ) >= -altitude;
 	}
 
 	//tunnels widen where they run into a chamber, so the two networks join
@@ -706,7 +801,9 @@ public class WorldModel {
 		if (out == null) out = new CaveSample();
 		out.chamber = fbm3( seed ^ 0xCA7E5L, wx/CHAMBER_SCALE, wy/CHAMBER_SCALE, altitude/CHAMBER_Z, 3 );
 		out.tunnel = ridged( seed ^ (0x7011E1L + altitude * 0x9E37L), wx/TUNNEL_SCALE, wy/TUNNEL_SCALE, 3 );
-		out.open = out.chamber > chamberLevel( altitude ) || out.tunnel > tunnelLevel( out.chamber, altitude );
+		out.open = chamberOpen( seed, wx, wy, altitude, out.chamber ) || out.tunnel > tunnelLevel( out.chamber, altitude );
+		out.opening = altitude < 0 && -altitude <= OPENING_MAX ? openingDepth( seed, wx, wy ) : 0;
+		if (out.opening >= -altitude) out.open = true;
 		out.floor = out.open ? wetness( seed, wx, wy, altitude ) : 1f;
 		return out;
 	}

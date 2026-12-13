@@ -739,7 +739,7 @@ public final class OverworldCritters {
 				if (life != null){
 					//a slice's own life: what lives in the caves, or on the peaks
 					hear();
-					life.react( hx, hy, true );
+					if (Dungeon.hero.invisible <= 0) life.react( hx, hy, true );
 					charsIn -= dt;
 					if (charsIn <= 0f && frameAgrees()){
 						charsIn = 0.25f;
@@ -750,7 +750,7 @@ public final class OverworldCritters {
 					return;
 				}
 				hear();
-				react( hx, hy, true );
+				if (Dungeon.hero.invisible <= 0) react( hx, hy, true );
 				//everyone else four times a second - but not while a rebase is between the
 				//window and the scene: a mob put down by populate() stands in the new frame
 				//until the slide, 32 cells off, and would scare birds it is nowhere near

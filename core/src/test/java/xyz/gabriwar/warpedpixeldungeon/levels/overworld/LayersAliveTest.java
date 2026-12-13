@@ -103,6 +103,10 @@ public class LayersAliveTest {
 	public static void boot() throws Exception {
 		WarpedRoomsTest.boot();
 		Generator.fullReset();
+		//the miner's stock identifies a scroll (oneEconomyWithNoLoop): the labels must exist
+		xyz.gabriwar.warpedpixeldungeon.items.scrolls.Scroll.initLabels();
+		xyz.gabriwar.warpedpixeldungeon.items.potions.Potion.initColors();
+		xyz.gabriwar.warpedpixeldungeon.items.rings.Ring.initGems();
 		Field global = Badges.class.getDeclaredField( "global" );
 		global.setAccessible( true );
 		global.set( null, new HashSet<>( Arrays.asList( Badges.Badge.values() ) ) );
@@ -315,7 +319,9 @@ public class LayersAliveTest {
 			for (int y = c.y0 - 4; y <= c.y1 + 4 && posted < 12; y++){
 				for (int x = c.x0 - 4; x <= c.x1 + 4 && posted < 12; x++){
 					int cell = ow.localCell( x, y );
+					//in the place's berth: a guard posted outside it would count as wildlife
 					if (cell != -1 && ow.passable[cell] && !ow.occupied( cell ) && cell != hero.pos
+							&& (boolean) call( ow, "inSiteBerth", new Class<?>[]{ int.class }, cell )
 							&& ow.addMob( new FossilSkeleton(), cell )) posted++;
 				}
 			}
@@ -325,11 +331,16 @@ public class LayersAliveTest {
 			for (CaveSites.Guard g : CaveSites.Guard.values()) guards.add( g.cls );
 			int wildlife = 0;
 			for (Mob m : ow.mobs){
+				//a drowned shrine in the window keeps its own piranha, in its berth or swum out of
+				//it: no wildlife and no guard (the great caverns opened this window onto one)
+				if (m.getClass().getSimpleName().equals( "ShrinePiranha" )) continue;
 				if (wild( ow, m )) wildlife++;
 				//every beast in a berth is a guard, posted here or by a place of the window
 				else if (OverworldFauna.isFauna( m )) assertTrue( m.getClass().getSimpleName(), guards.contains( m.getClass() ) );
 			}
-			assertTrue( "the guards left the wildlife its twelve: " + wildlife, wildlife > 0 && wildlife <= 12 );
+			//the top-up stops at twelve, but the pack that reaches it is set down whole
+			//(populateFauna: `fauna < 12`, a pack counted per member), so it may end a few over
+			assertTrue( "the guards left the wildlife its twelve: " + wildlife, wildlife > 0 && wildlife <= 12 + 3 );
 		} finally {
 			Random.popGenerator();
 		}

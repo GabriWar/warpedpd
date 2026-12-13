@@ -158,10 +158,13 @@ public class BelowViewTest {
 	}
 
 	//the mountains look down through their drops and the caves through their pits (SliceViewsTest);
-	//the surface has nothing under it to see
+	//the surface looks down only through a ravine or a sinkhole: a window with neither has no view
 	@Test
 	public void theSurfaceDoesNotLookDown(){
-		assertNull( WindowGenerator.belowLayers( SEED, 0, 0, WindowGenerator.generate( SEED, 0, 0, 0, 0f ) ) );
+		WindowGenerator.Window surface = WindowGenerator.generate( SEED, 0, 0, 0, 0f );
+		boolean opening = false;
+		for (int t : surface.terrain) opening |= t == Terrain.CHASM;
+		assertEquals( opening, WindowGenerator.belowLayers( SEED, 0, 0, surface ) != null );
 		assertNotNull( WindowGenerator.belowLayers( SEED, 0, 0, WindowGenerator.generate( SEED, -1, 0, 0, 0f ) ) );
 	}
 

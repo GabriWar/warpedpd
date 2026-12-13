@@ -1706,6 +1706,10 @@ public class GameScene extends PixelScene {
 		//stronger, so the floor down there reads as deep and not as a stain on this one
 		private static final int CAVE_HAZE = 0x1C2436;
 		private static final float[] CAVE_HAZE_STRENGTH = { 0.35f, 0.50f, 0.62f };
+		//...and down a ravine or a sinkhole of the surface, where the day falls in: the caves'
+		//floor a slice down is nearly as light as it is underfoot, the third all but dark
+		private static final int OPEN_HAZE = 0x242838;
+		private static final float[] OPEN_HAZE_STRENGTH = { 0.08f, 0.30f, 0.50f };
 
 		//per depth its four parts (tiles, shores, blends, corners), then the shade (WindowGenerator.belowLayers)
 		private static final int PARTS = xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer.PARTS;
@@ -1728,8 +1732,10 @@ public class GameScene extends PixelScene {
 			t.resetColor();
 			if (d < HAZE_STRENGTH.length){
 				boolean caves = Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
-						&& !((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky();
-				t.tint( caves ? CAVE_HAZE : HAZE, (caves ? CAVE_HAZE_STRENGTH : HAZE_STRENGTH)[d] );
+						&& ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).viewsCaves();
+				boolean open = caves && ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky();
+				t.tint( open ? OPEN_HAZE : caves ? CAVE_HAZE : HAZE,
+						(open ? OPEN_HAZE_STRENGTH : caves ? CAVE_HAZE_STRENGTH : HAZE_STRENGTH)[d] );
 			}
 		}
 	}

@@ -445,7 +445,7 @@ public final class DungeonLife extends Gizmo {
 					scan( hcell );
 				}
 				hear();
-				react( hx, hy, true );
+				if (Dungeon.hero.invisible <= 0) react( hx, hy, true );
 				//everyone else four times a second
 				charsIn -= dt;
 				if (charsIn <= 0f){

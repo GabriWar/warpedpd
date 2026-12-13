@@ -126,6 +126,13 @@ public final class FishingRules {
 
 	/** A grade multiplies a fish's worth by this, and what it feeds by FEEDS. */
 	public static final float[] WORTH = { 1f, 1.5f, 2.5f, 5f, 10f }, FEEDS = { 1f, 1.1f, 1.25f, 1.5f, 2f };
+	/** ...and landing it teaches the angler this much per size step (small 1, medium 2, large 3). */
+	public static final int[] XP = { 1, 2, 3, 5, 8 };
+
+	/** The experience landing this fish gives: 1 for a common small fish, 24 for an exotic large one. */
+	public static int xp( FishSpecies fish, Rarity grade ){
+		return fish.size.fight * XP[grade.ordinal()];
+	}
 
 	//the share of its species' range a grade's length is drawn from
 	private static final float[][] LENGTHS = { { 0f, 0.45f }, { 0.35f, 0.65f }, { 0.55f, 0.82f }, { 0.75f, 0.95f }, { 0.92f, 1f } };

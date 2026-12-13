@@ -48,6 +48,17 @@ import static org.junit.Assert.assertTrue;
  */
 public class DeepCatchTest {
 
+	@Test
+	public void aLandedFishTeachesByItsSizeAndGrade(){
+		for (FishSpecies f : FishSpecies.values()){
+			assertEquals( f.size.fight, FishingRules.xp( f, Rarity.COMMON ) );
+			assertEquals( f.size.fight * 8, FishingRules.xp( f, Rarity.EXOTIC ) );
+			for (int g = 1; g < Rarity.values().length; g++){
+				assertTrue( FishingRules.xp( f, Rarity.values()[g] ) > FishingRules.xp( f, Rarity.values()[g - 1] ) );
+			}
+		}
+	}
+
 	private static final DayNightCycle.Phase DAY = DayNightCycle.Phase.DAY, NIGHT = DayNightCycle.Phase.NIGHT;
 	private static final GameCalendar.Season SUMMER = GameCalendar.Season.SUMMER;
 	private static final VillageRoutine.Weather FAIR = VillageRoutine.Weather.FAIR, STORM = VillageRoutine.Weather.STORM;

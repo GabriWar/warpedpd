@@ -334,6 +334,7 @@ public class FishingLine extends Buff {
 		}
 		if (c.fish != null){
 			GLog.p( Messages.get( FishingLine.class, "landed_cm", item.name(), length ) );
+			hero.earnExp( FishingRules.xp( c.fish, grade ), FishingLine.class );
 			//into the angler's log: a record, a first of its kind, a new rank
 			CatchWorld world = CatchWorld.get();
 			if (world != null){

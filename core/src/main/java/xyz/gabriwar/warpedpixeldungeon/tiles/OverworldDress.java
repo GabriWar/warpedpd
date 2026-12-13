@@ -120,6 +120,15 @@ public class OverworldDress {
 	public static final int LINK_CAVE_MOUTH = 208, LINK_CAVE_EXIT = 209;
 	public static final int LINK_STAIR_UP = 210, LINK_STAIR_DOWN = 211;
 	public static final int LINK_SHAFT_DOWN = 212, LINK_SHAFT_UP = 213;
+	//rows 78-160 (tools/ravine_art.py): the brink of a ravine or a sinkhole, drawn on the open
+	//cell over the view of the caves below. RIM + 256 * ground + the mask of its EIGHT neighbours
+	//that are ground (1 N, 2 NE, 4 E, 8 SE, 16 S, 32 SW, 64 W, 128 NW): that ground hanging over
+	//the drop, the rock under it (RIM_BARE the bare ground, then grass, snow, sand, a road's
+	//dirt). LEDGE + a mask of four sides (1 N, 2 E, 4 S, 8 W): bare rock on the deeper cell under
+	//a shallower step of the opening. BRINK and BRINK_B + the same mask: cracks in the ground
+	//beside an opening, drawn on the ground cell; the mask is its open sides
+	public static final int RIM = 1248, LEDGE = 2528, BRINK = 2544, BRINK_B = 2560;
+	public static final int RIM_BARE = 0, RIM_GRASS = 1, RIM_SNOW = 2, RIM_SAND = 3, RIM_DIRT = 4;
 
 	//overworld_villages.png (tools/village_sheet.py): 5x3 roofs; +c +16*r
 	public static final int ROOF_SUMMER = 0;

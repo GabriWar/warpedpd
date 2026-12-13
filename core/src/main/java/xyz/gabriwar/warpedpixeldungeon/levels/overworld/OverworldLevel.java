@@ -989,8 +989,16 @@ public class OverworldLevel extends Level {
 			int wx = worldX + cell % width(), wy = worldY + cell / width();
 			return Math.min( altitude - 1, WorldLayers.band( WorldModel.elevation( worldSeed, wx, wy ) ) );
 		}
-		return altitude - 1;
+		//down a ravine or a sinkhole: to its floor, through the slices it is cut through
+		int target = altitude - 1;
+		int open = WorldModel.openingDepth( worldSeed, worldX + cell % width(), worldY + cell / width() );
+		while (-target < open && WorldLayers.exists( target - 1 )) target--;
+		return target;
 	}
+
+	/** Does this slice look down into the caves (the surface through a ravine, a cave through a
+	 *  pit)? Their floor is drawn from the caves' tileset and hazed as the dark is. */
+	public boolean viewsCaves(){ return altitude <= 0; }
 
 	/** The depth a fall from this cell lands on, or -1 when there is no slice under it. */
 	public int fallDepth( int cell ){
@@ -1957,7 +1965,8 @@ public class OverworldLevel extends Level {
 			//the ground below in this slice's own tileset (a pit looks down on the caves' floor)
 			for (int d = 0; d < depths; d++){
 				for (int part = 0; part < parts; part++){
-					below[d * parts + part] = new xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer( d, part, tilesTex() );
+					below[d * parts + part] = new xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer( d, part,
+							viewsCaves() ? Assets.Environment.TILES_CAVES : tilesTex() );
 				}
 			}
 			//the rims' shade: the surface's tileset holds it for every slice

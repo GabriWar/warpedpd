@@ -350,6 +350,21 @@ public final class WindowGenerator {
 						&& mouthAt( seed, wx, wy )){
 					w.terrain[cell] = Terrain.EXIT;
 					w.link[cell] = LINK_MOUTH;
+				} else if (!structured[cell] && WorldStructures.townCell( wx, wy ) == -1
+						&& WorldModel.openingDepth( seed, wx, wy ) > 0){
+					//a ravine or a sinkhole: open air down to the caves, which show through it
+					//(a road or a place keeps its ground: a bridge of rock over the drop)
+					if (w.below == null){
+						w.below = new int[WIDTH * HEIGHT];
+						w.belowDepth = new byte[WIDTH * HEIGHT];
+						w.belowTerrain = new int[WIDTH * HEIGHT];
+						w.belowFrozen = new boolean[WIDTH * HEIGHT];
+						java.util.Arrays.fill( w.below, -1 );
+					}
+					w.terrain[cell] = Terrain.CHASM;
+					w.frozen[cell] = false;
+					w.field[cell] = false;
+					pitView( seed, 0, wx, wy, w, cell );
 				}
 			}
 		}
@@ -456,6 +471,7 @@ public final class WindowGenerator {
 	//down where a chamber runs on into the slice above or below
 	private static void caves( long seed, int altitude, int ox, int oy, Window w ){
 		final byte[] bits = new byte[WIDTH * HEIGHT];   //1 open, 2 open above, 4 open below
+		final byte[] opening = new byte[WIDTH * HEIGHT]; //how deep the surface's opening is cut here
 		final boolean above = altitude + 1 < 0;
 		final boolean below = WorldLayers.exists( altitude - 1 );
 		//the view down through the pits (pitView): the floor under each
@@ -491,6 +507,7 @@ public final class WindowGenerator {
 						w.waterDepth[cell] = (byte) depth;
 					}
 					if (!cs.open) continue;
+					opening[cell] = (byte) cs.opening;
 					int b = 1;
 					if (above && WorldModel.caveOpen( seed, wx, wy, altitude + 1 )) b |= 2;
 					if (below && WorldModel.caveOpen( seed, wx, wy, altitude - 1 )) b |= 4;
@@ -503,6 +520,13 @@ public final class WindowGenerator {
 				int cell = x + y * WIDTH;
 				if ((bits[cell] & 1) == 0) continue;
 				int wx = ox + x, wy = oy + y;
+				if (opening[cell] > -altitude){
+					//the air of a ravine or a sinkhole cut deeper than this slice: its floor shows below
+					w.terrain[cell] = Terrain.CHASM;
+					pitView( seed, altitude, wx, wy, w, cell );
+					if (w.firedamp != null) w.firedamp[cell] = false;
+					continue;
+				}
 				if (altitude == -1 && mouthAt( seed, wx, wy )){
 					w.terrain[cell] = Terrain.ENTRANCE;
 					w.link[cell] = LINK_CAVE_EXIT;
@@ -550,6 +574,7 @@ public final class WindowGenerator {
 		boolean down = below && ladderHash( seed, wx, wy, altitude - 1 );
 		boolean up = above && ladderHash( seed, wx, wy, altitude );
 		boolean pit = below && pitHash( seed, wx, wy, altitude );
+		if (-altitude < WorldModel.OPENING_MAX && WorldModel.openingDepth( seed, wx, wy ) > -altitude) return true;
 		if (!mouth && !down && !up && !pit) return false;
 		if (!WorldModel.caveOpen( seed, wx, wy, altitude )) return false;
 		if (mouth && mouthAt( seed, wx, wy )) return true;
@@ -563,6 +588,8 @@ public final class WindowGenerator {
 	/** Does a pit of the slice above open over this cell (so a fall lands on it)? */
 	static boolean pitFromAbove( long seed, int altitude, int wx, int wy ){
 		int up = altitude + 1;
+		//the floor of a ravine or a sinkhole is where a fall from the surface lands
+		if (altitude < 0 && -altitude <= WorldModel.OPENING_MAX && WorldModel.openingDepth( seed, wx, wy ) == -altitude) return true;
 		return up < 0 && pitHash( seed, wx, wy, up )
 				&& WorldModel.caveOpen( seed, wx, wy, up ) && WorldModel.caveOpen( seed, wx, wy, altitude );
 	}
@@ -570,7 +597,10 @@ public final class WindowGenerator {
 	/** Is this cell a pit of the cave slice (CHASM)? The second pass of caves() for a single cell: a
 	 *  pit is open over open, its hash says so, and no cave exit or ladder took the cell first. */
 	static boolean pitAt( long seed, int altitude, int wx, int wy ){
-		if (altitude >= 0 || !WorldLayers.exists( altitude - 1 ) || !pitHash( seed, wx, wy, altitude )) return false;
+		if (altitude >= 0 || !WorldLayers.exists( altitude - 1 )) return false;
+		//the air of a ravine or a sinkhole cut deeper than this slice
+		if (-altitude < WorldModel.OPENING_MAX && WorldModel.openingDepth( seed, wx, wy ) > -altitude) return true;
+		if (!pitHash( seed, wx, wy, altitude )) return false;
 		if (!WorldModel.caveOpen( seed, wx, wy, altitude ) || !WorldModel.caveOpen( seed, wx, wy, altitude - 1 )) return false;
 		if (altitude == -1 && mouthAt( seed, wx, wy )) return false;
 		if (caveStair( seed, wx, wy, altitude - 1, true, true )) return false;
@@ -642,6 +672,8 @@ public final class WindowGenerator {
 		if (lower + 1 >= 0 || !WorldLayers.exists( lower )) return false;
 		if (!ladderHash( seed, wx, wy, lower )) return false;
 		if (!openHere || !openAbove) return false;
+		//no ladder climbs into the air or onto the floor of a ravine or a sinkhole
+		if (-(lower + 1) <= WorldModel.OPENING_MAX && WorldModel.openingDepth( seed, wx, wy ) >= -(lower + 1)) return false;
 		int under = lower - 1;
 		return !(WorldLayers.exists( under ) && ladderHash( seed, wx, wy, under )
 				&& WorldModel.caveOpen( seed, wx, wy, under ));
@@ -689,6 +721,7 @@ public final class WindowGenerator {
 	static boolean mouthCandidate( long seed, int wx, int wy ){
 		if (Math.floorMod( WorldModel.linkHash( seed ^ 0x300DL, wx, wy, 0 ), 900 ) != 0) return false;
 		if (WorldModel.townInfluence( seed, wx, wy, WorldModel.TOWN_LAND ) > 0f) return false;
+		if (WorldModel.openingDepth( seed, wx, wy ) > 0) return false;
 		if (!WorldModel.caveOpen( seed, wx, wy, -1 )) return false;
 		return plainGround( WorldModel.wildTerrain( seed, wx, wy, WorldModel.sample( seed, wx, wy, 0f, null ) ) );
 	}
@@ -929,7 +962,7 @@ public final class WindowGenerator {
 				}
 			}
 			if (!any) continue;
-			viewShores( vt, vt, out.depth[g].tiles, w.altitude < 0, out.depth[g].shores );
+			viewShores( vt, vt, out.depth[g].tiles, w.altitude <= 0, out.depth[g].shores );
 			viewBlends( seed, ox, oy, vt, w.belowFrozen, out.depth[g].blends, out.depth[g].corners );
 		}
 		return out;
@@ -1316,6 +1349,24 @@ public final class WindowGenerator {
 		return (t == Terrain.TREE_PINE || t == Terrain.TREE_OAK) && !(frozen != null && frozen[cell]);
 	}
 
+	//the ground a brink of an opening shows hanging over the drop: what the surface draws there
+	private static int rimGround( int terrain, boolean frozen ){
+		switch (terrain){
+			case Terrain.SNOW:
+				return OverworldDress.RIM_SNOW;
+			case Terrain.EMPTY_SP:
+				return OverworldDress.RIM_SAND;
+			case Terrain.DIRT_PATH: case Terrain.MUD:
+				return OverworldDress.RIM_DIRT;
+			case Terrain.GRASS: case Terrain.HIGH_GRASS: case Terrain.FURROWED_GRASS:
+			case Terrain.FLOWER_PATCH: case Terrain.SHRUB:
+				//the frozen ground draws these on snow (DungeonTerrainTilemap)
+				return frozen ? OverworldDress.RIM_SNOW : OverworldDress.RIM_GRASS;
+			default:
+				return frozen ? OverworldDress.RIM_SNOW : OverworldDress.RIM_BARE;
+		}
+	}
+
 	//the dress tile of a way between slices: the natural ones by their kind,
 	//a dug shaft (a way the generator did not make) by its direction
 	private static int linkTile( int terrain, byte link ){
@@ -1370,12 +1421,39 @@ public final class WindowGenerator {
 		//frozen ground has the winter pines). spring blossoms and autumn
 		//leaves scatter on the ground by a world hash, so every window
 		//agrees on where they lie
+		boolean brinkCorner = false;
 		for (int y = 1; y < HEIGHT-1; y++){
 			for (int x = 1; x < WIDTH-1; x++){
 				int cell = x + y * w;
 				int wx = ox + x, wy = oy + y;
 				int t = map[cell];
 				boolean frozenHere = frozen != null && frozen[cell];
+				//a ravine or a sinkhole of the surface: the rock that rims it, and the ledges
+				//where it steps deeper, over the caves it shows
+				if (t == Terrain.CHASM && base.altitude == 0 && base.below != null && base.below[cell] >= 0){
+					//the rim by all eight neighbours, so its fringe turns every corner; the ledge
+					//(on the ground layer, under it) by the four sides that are a shallower step
+					int rim = 0, ledge = 0, brink = -1;
+					for (int i = 0; i < 8; i++){
+						int n = cell + RIM_DX[i] + RIM_DY[i] * w;
+						if (map[n] != Terrain.CHASM || base.below[n] < 0){
+							rim |= 1 << i;
+							//the brink's own ground hangs over the drop: a side's before a corner's
+							if (brink == -1 || (i % 2 == 0 && brinkCorner)){
+								brink = n;
+								brinkCorner = i % 2 != 0;
+							}
+						} else if (i % 2 == 0 && base.belowDepth[n] < base.belowDepth[cell]){
+							ledge |= 1 << (i / 2);
+						}
+					}
+					if (rim != 0){
+						edges[cell] = OverworldDress.RIM + 256 * rimGround( map[brink], frozen != null && frozen[brink] ) + rim;
+					}
+					if (ledge != 0) ground[cell] = OverworldDress.LEDGE + ledge;
+					brinkCorner = false;
+					continue;
+				}
 				//trees (the town's own pines included - its art no longer
 				//paints open ground, the world dresses it)
 				//a tree or a standing rock: its body goes on the edges layer, over whatever
@@ -1529,6 +1607,27 @@ public final class WindowGenerator {
 		//the rock of the slices above and below wears its ore where its face shows (Ores): last,
 		//so it never sits on anything drawn there before it
 		if (base.altitude != 0) Ores.dressVeins( seed, ox, oy, map, base.veins, ground, canopy );
+		//the ground beside a ravine or a sinkhole is broken along its brink, whatever it is
+		//(grass, snow, sand): where nothing else is drawn on its edge already
+		if (base.altitude == 0 && base.below != null){
+			for (int y = 1; y < HEIGHT-1; y++){
+				for (int x = 1; x < WIDTH-1; x++){
+					int cell = x + y * w;
+					int t = map[cell];
+					if (edges[cell] != -1 || t == Terrain.CHASM
+							|| (Terrain.flags[t] & (Terrain.SOLID | Terrain.LIQUID)) != 0) continue;
+					int open = 0;
+					int[] side = { cell - w, cell + 1, cell + w, cell - 1 };
+					for (int i = 0; i < 4; i++){
+						if (map[side[i]] == Terrain.CHASM && base.below[side[i]] >= 0) open |= 1 << i;
+					}
+					if (open != 0){
+						edges[cell] = ((dressHash( seed, ox + x, oy + y, 0xB41CL ) & 1) == 0
+								? OverworldDress.BRINK : OverworldDress.BRINK_B) + open;
+					}
+				}
+			}
+		}
 		return new int[][]{ ground, edges, canopy };
 	}
 }

@@ -280,7 +280,8 @@ public class WorldLayersTest {
 			}
 		}
 		float openness = open / (float)(WorldLayers.MAX_BELOW * (W-2) * (H-2));
-		assertTrue( "cave openness " + openness, openness > 0.12f && openness < 0.65f );
+		//this window lies in one of the great caverns (WorldModel.cavern), which run wider
+		assertTrue( "cave openness " + openness, openness > 0.12f && openness < 0.75f );
 		assertTrue( "ladders " + ladders, ladders > 0 );
 		assertTrue( "pits " + pits, pits > 0 );
 		assertTrue( "mouths " + mouths, mouths > 0 );

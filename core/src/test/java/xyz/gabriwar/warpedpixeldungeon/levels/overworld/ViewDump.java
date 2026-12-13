@@ -59,6 +59,31 @@ public class ViewDump {
 		float summer = WorldModel.calendarShift( GameCalendar.Season.SUMMER, 0.5f );
 		new File( dir ).mkdirs();
 
+		//the surface's openings: the nearest ravine cut three slices deep and the nearest sinkhole
+		//cut two, from above and from the first cave slice
+		int[] ravine = null, sink = null;
+		int land = 0, cut = 0;
+		for (int r = 0; r < 6000 && (ravine == null || sink == null); r += 2){
+			for (int i = -r; i <= r; i += 2){
+				int[][] ring = { { i, -r }, { i, r }, { -r, i }, { r, i } };
+				for (int[] p : ring){
+					int d = WorldModel.openingDepth( seed, p[0], p[1] );
+					if (r < 1500){ land++; if (d > 0) cut++; }
+					if (d == 3 && ravine == null && WorldModel.ravine( seed, p[0], p[1] ) == 3) ravine = p;
+					if (d == 2 && sink == null && WorldModel.sinkhole( seed, p[0], p[1] ) == 2) sink = p;
+				}
+			}
+		}
+		System.out.println( "[views] openings: " + cut + " of " + land + " cells sampled within 1500" );
+		if (ravine != null){
+			write( dir, "ravine", seed, 0, ravine[0], ravine[1], summer );
+			write( dir, "ravine_cave", seed, -1, ravine[0], ravine[1], 0f );
+		}
+		if (sink != null){
+			write( dir, "sinkhole", seed, 0, sink[0], sink[1], summer );
+			write( dir, "sinkhole_cave", seed, -1, sink[0], sink[1], 0f );
+		}
+
 		int[] pit = ViewScenes.pit( seed, -2 );
 		Assume.assumeTrue( "no pit near the origin", pit != null );
 		write( dir, "pit", seed, -2, pit[0], pit[1], 0f );

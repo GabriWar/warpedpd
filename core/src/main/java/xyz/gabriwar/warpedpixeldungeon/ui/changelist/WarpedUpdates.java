@@ -128,6 +128,21 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11382, icon( Icons.STAIRS ), "Ravines and sinkholes",
+				"The surface now has ravines and sinkholes: you see the caves at the bottom from above.",
+				"A ravine is a long winding crack in open land, a sinkhole a round hole where a cave's roof fell in. Both are cut one to three cave slices deep, in ledges, with broken rock round the rim, and from the surface you see the cave floor at the bottom. There is no stair: stepping in is a fall to the floor. A road crosses a ravine on a bridge of rock. A cave mouth now shows the cave's floor inside its ring of rock too. They appear in land you have walked before as well: look before you step in places you know." ),
+		new Entry( 11382, icon( Icons.STAIRS ), "Great caverns",
+				"In some regions the cave chambers now run together into halls many screens wide.",
+				"Here and there under the world the rock is hollow on a grand scale: the chambers of such a region open wider and join into great caverns, on every cave slice." ),
+		new Entry( 11382, icon( Icons.BACKPACK ), "Pine logs build",
+				"Pine logs now pay for anything that costs logs, as their description says.",
+				"A pine log's description said it builds just as an oak log does, but walls, windows and every other piece that costs logs took oak only. They now take either." ),
+		new Entry( 11382, icon( Icons.BACKPACK ), "Unseen, you startle nothing",
+				"While you are invisible, critters no longer flee as you come near.",
+				"Butterflies, birds, frogs and the other small life of the world and the dungeon took fright when you came close, even when nothing could see you. While you are invisible they stay where they are, so you can walk right up with a net. A fight nearby still scares them." ),
+		new Entry( 11382, item( ItemSpriteSheet.FISHING_ROD ), "Fishing gives experience",
+				"Landing a fish now gives experience, more for a bigger fish and a finer grade.",
+				"Every fish you land gives experience: 1, 2 or 3 for a small, medium or large fish, times 1, 2, 3, 5 or 8 for a common, uncommon, rare, legendary or exotic one. A common minnow gives 1, an exotic large fish 24." ),
 		new Entry( 11381, icon( Icons.BACKPACK ), "Inventory crash fixed",
 				"Fixed a crash when a window closed while an item with two empowered enchantments was shown.",
 				"A slot showing an item with two empowered enchantments could be laid out again in the same frame its window closed, which crashed the game. A closed slot is now left alone." ),
