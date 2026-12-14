@@ -218,6 +218,11 @@ public class Bomb extends Item {
 						//a sealed tomb's walls and door stand any blast (levels/overworld/CaveSites)
 						if (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
 								&& ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).unbreakable( adj )) continue;
+						//a barrow's own walls, sealed to a hero without the Amulet (levels/DungeonStack)
+						if (xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.sealed( Dungeon.level, adj )){
+							xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.sealHeld = true;
+							continue;
+						}
 						if ((tile == Terrain.WALL || tile == Terrain.WALL_DECO
 								|| tile == Terrain.LOCKED_DOOR || tile == Terrain.CRYSTAL_DOOR)
 								&& !wallsToBreak.contains(adj)){
@@ -246,6 +251,8 @@ public class Bomb extends Item {
 				terrainAffected = true;
 			}
 			debris(cell, wallsToBreak);
+			//a cracked wall that fell loses its mark; a sealed one that held is told (levels/DungeonStack)
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.blasted( Dungeon.level, wallsToBreak );
 
 			for (int i : affectedCells){
 				if (Dungeon.level.heroFOV[i]) {

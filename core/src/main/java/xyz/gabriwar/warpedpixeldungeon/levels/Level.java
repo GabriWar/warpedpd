@@ -255,6 +255,7 @@ public abstract class Level implements Bundlable {
 	private static final String HEIGHT      = "height";
 	private static final String MAP			= "map";
 	private static final String VISITED		= "visited";
+	private static final String CAVE		= "stack_cave";
 	private static final String MAPPED		= "mapped";
 	private static final String TRANSITIONS	= "transitions";
 	private static final String LOCKED      = "locked";
@@ -497,6 +498,7 @@ public abstract class Level implements Bundlable {
 		map		= bundle.getIntArray( MAP );
 
 		visited	= bundle.getBooleanArray( VISITED );
+		cave = bundle.contains( CAVE ) ? bundle.getBooleanArray( CAVE ) : null;
 		mapped	= bundle.getBooleanArray( MAPPED );
 
 		transitions = new ArrayList<>();
@@ -661,6 +663,7 @@ public abstract class Level implements Bundlable {
 		bundle.put( HEIGHT, height );
 		bundle.put( MAP, map );
 		bundle.put( VISITED, visited );
+		if (cave != null) bundle.put( CAVE, cave );
 		bundle.put( MAPPED, mapped );
 		bundle.put( TRANSITIONS, transitions );
 		bundle.put( LOCKED, locked );
@@ -1477,7 +1480,7 @@ public abstract class Level implements Bundlable {
 			heap.pos = cell;
 			heap.drop(item);
 			if (map[cell] == Terrain.CHASM || (Dungeon.level != null && pit[cell])) {
-				Dungeon.dropToChasm( item );
+				Dungeon.dropToChasm( item, cell );
 				GameScene.discard( heap );
 			} else {
 				heaps.put( cell, heap );
@@ -1631,6 +1634,96 @@ public abstract class Level implements Bundlable {
 		return false;
 	}
 	
+	// ------------------------------------------------- the view down a chasm (levels/DungeonStack)
+
+	//the floors below seen through this floor's chasms: per layer its tiles and its water's shores,
+	//then the rims' shade. null on a floor that shows nothing (and on every level off the stack)
+	private xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[] stackBelow;
+	private static final String[] STACK_TILES = {
+			Assets.Environment.TILES_SEWERS, Assets.Environment.TILES_PRISON, Assets.Environment.TILES_CAVES,
+			Assets.Environment.TILES_CITY, Assets.Environment.TILES_HALLS };
+
+	/** Whether the ground below shows at this cell: a chasm there is drawn as that ground. */
+	public boolean seesBelow( int cell ){
+		xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[] below = stackBelow;
+		if (below == null) return false;
+		for (int l = 0; l < DungeonStack.LAYERS; l++){
+			if (below[l * 2].at( cell ) != -1) return true;
+		}
+		return false;
+	}
+
+	/** Dungeon.switchLevel, and a chasm opened or closed (GameScene.updateMap): what this floor's
+	 *  chasms show, worked out from the floors below. */
+	public void buildStackView(){
+		DungeonStack.View v = Dungeon.level == this ? DungeonStack.view( this, Dungeon.depth ) : null;
+		if (v == null){
+			stackBelow = null;
+			return;
+		}
+		int layers = DungeonStack.LAYERS;
+		xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[] below = new xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[layers * 2 + 1];
+		for (int l = 0; l < layers; l++){
+			String tex = STACK_TILES[DungeonStack.region( v.depth[l] == 0 ? Dungeon.depth + 1 : v.depth[l] )];
+			below[l * 2] = new xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer( l, xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer.TILES, tex );
+			below[l * 2].setData( v.tiles[l] );
+			below[l * 2 + 1] = new xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer( l, xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer.SHORES, tex );
+			below[l * 2 + 1].setData( v.shores[l] );
+		}
+		//the rims' shade: the surface's tileset holds it for every level
+		below[layers * 2] = new xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer( layers, xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer.TILES );
+		below[layers * 2].setData( v.shade );
+		for (xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer b : below) b.setRect( 0, 0, width, height );
+		stackBelow = below;
+	}
+
+	/** GameScene.create: the view down is no level tilemap the scene builds by itself. */
+	public void presentStackView(){
+		xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[] below = stackBelow;
+		if (below == null) return;
+		for (xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer b : below) GameScene.addBelow( b );
+	}
+
+	/** GameScene.updateMap: a cell's terrain changed. A chasm opened where none showed, or one
+	 *  closed, changes the view; anything else leaves it. True when the view was rebuilt (the
+	 *  terrain's tiles round the cell are then to be redrawn). */
+	/** A floor laid over its cave slice (levels/DungeonStack.embed): the cells that are the cave's,
+	 *  rock and open ground alike; null on any other level. */
+	public boolean[] cave;
+	//which of them wear the floor's own flagstones (DungeonStack.paved): looks, worked out when asked
+	public boolean[] cavePaved;
+
+	public boolean stackViewChanged( int cell ){
+		if (Dungeon.level != this || !DungeonStack.stacked( Dungeon.depth, Dungeon.branch )) return false;
+		if (cell >= 0 && cell < length && (map[cell] == Terrain.CHASM) == seesBelow( cell )) return false;
+		//a whole redraw (water flowing, a fight's flash): the view stands while the chasms do. Built
+		//anew each time it leaked its tilemaps and changed the scene from the actors' thread
+		long chasms = stackChasms();
+		if (cell < 0 && chasms == stackChasms) return false;
+		stackChasms = chasms;
+		xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[] was = stackBelow;
+		buildStackView();
+		if (was == null && stackBelow == null) return false;
+		final xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer[] old = was;
+		com.watabou.noosa.Game.runOnRenderThread( new com.watabou.utils.Callback(){
+			@Override public void call(){
+				if (Dungeon.level != Level.this) return;
+				presentStackView();
+				//(only once every part has its successor on the scene)
+				if (old != null && stackBelow != null) for (xyz.gabriwar.warpedpixeldungeon.tiles.SliceGroundLayer b : old) b.destroy();
+			}
+		} );
+		return true;
+	}
+
+	//which cells are chasm, as one number: the view down is rebuilt when it changes
+	private long stackChasms = 0;
+	private long stackChasms(){
+		long h = 0;
+		for (int i = 0; i < length; i++) if (map[i] == Terrain.CHASM) h = h * 1000003L + i + 1;
+		return h;
+	}
+
 	public int fallCell( boolean fallIntoPit ) {
 		int result;
 		do {
@@ -1642,6 +1735,7 @@ public abstract class Level implements Bundlable {
 	}
 	
 	public void occupyCell( Char ch ){
+
 		// Report the actual step before terrain effects can move the hero or
 		// remove the plant. Delayed presses and thrown items must not repeat it.
 		if (ch == Dungeon.hero && !ch.flying) {

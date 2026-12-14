@@ -117,6 +117,21 @@ public final class SkyPaint {
 		return rgb( q( r, t, step ), q( g, t, step ), q( b, t, step ) );
 	}
 
+	/** A colour stepped into flat bands a step apart, with only a narrow ordered-dither seam
+	 *  where two bands meet: a gradient that reads as painted bands, not as a mesh. */
+	public static int band( int x, int y, float r, float g, float b, float step ){
+		float t = (BAYER[(x & 3) + (y & 3) * 4] + 0.5f) / 16f;
+		return rgb( qb( r, t, step ), qb( g, t, step ), qb( b, t, step ) );
+	}
+
+	private static int qb( float v, float t, float step ){
+		float f = v / step;
+		int base = (int)Math.floor( f );
+		float frac = f - base;
+		float k = frac <= 0.3f ? 0f : frac >= 0.7f ? 1f : (frac - 0.3f) / 0.4f;
+		return Math.max( 0, Math.min( 255, Math.round( (base + (k > t ? 1 : 0)) * step ) ) );
+	}
+
 	private static int q( float v, float t, float step ){
 		return Math.round( Math.round( (v + t * step) / step ) * step );
 	}

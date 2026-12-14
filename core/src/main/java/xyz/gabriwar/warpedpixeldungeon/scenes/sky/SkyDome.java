@@ -50,8 +50,10 @@ public final class SkyDome {
 	//horizon to straight overhead. the horizon entries are the sky AWAY from the
 	//sun; the side under the sun gets its warmth from the glow terms
 	private static final float[] E  = { -1.00f,  -0.35f,  -0.20f,  -0.10f,   0.00f,   0.06f,   0.15f,   0.35f,   1.00f };
-	private static final int[]   ZEN = { 0x02050c, 0x040816, 0x0a1230, 0x152458, 0x274a8c, 0x2f5fae, 0x3272c6, 0x2e6fc8, 0x2a67c2 };
-	private static final int[]   HOR = { 0x080e1c, 0x0e1730, 0x242a54, 0x4c4470, 0x8a7aa0, 0xb0a8c0, 0xbcd0e8, 0xb0d2ee, 0xbcd8f0 };
+	private static final int[]   ZEN = { 0x02040c, 0x040716, 0x0a1030, 0x161f58, 0x243f8e, 0x2a58b0, 0x2468c8, 0x1f62c6, 0x1c5cc0 };
+	//a third of the way up: the sky is three colours deep, not two
+	private static final int[]   MID = { 0x050a18, 0x0a1228, 0x1a1c4a, 0x3c2c6c, 0x6a5aa0, 0x6c8cc8, 0x5a9ada, 0x4f96de, 0x4a92dc };
+	private static final int[]   HOR = { 0x0a1222, 0x121c38, 0x2c2c5c, 0x6a4878, 0xb08aa0, 0xc4bcc8, 0xbfe0f0, 0xb4e2f6, 0xc0e6f8 };
 
 	private static int key( int[] table, float e ){
 		int k = 0;
@@ -75,12 +77,13 @@ public final class SkyDome {
 		c.moonColor = c.lunarEclipse ? 0xC05038 : 0xC8D4F0;
 		c.sunDisc = clamp01( (0.9f - c.cloudCover) / 0.35f );
 
-		int zen = key( ZEN, e ), hor = key( HOR, e );
+		int zen = key( ZEN, e ), hor = key( HOR, e ), mid = key( MID, e );
 
 		//the moon lifts the whole night a little
 		if (c.moonUp && c.nightness > 0.4f){
 			float k = 0.22f * c.moonBright * c.nightness;
 			zen = mix( zen, 0x18244a, k );
+			mid = mix( mid, 0x1e2a52, k );
 			hor = mix( hor, 0x263258, k );
 		}
 		//cloud takes the colour out of the sky before the rain arrives
@@ -90,17 +93,21 @@ public final class SkyDome {
 			int greyLow = mix( 0xa8aeb8, 0x363c46, c.storm ? 0.75f : 0.25f + 0.5f * c.nightness );
 			zen = mix( zen, scale( greyTop, 0.35f + 0.65f * c.light ), cover * 0.85f );
 			hor = mix( hor, scale( greyLow, 0.35f + 0.65f * c.light ), cover * 0.85f );
+			mid = mix( mid, mix( zen, hor, 0.5f ), cover * 0.85f );
 		}
 		if (c.fog){
 			hor = mix( hor, scale( 0xd8dce4, 0.3f + 0.7f * c.light ), 0.6f );
 			zen = mix( zen, scale( 0xb8c0cc, 0.3f + 0.7f * c.light ), 0.3f );
+			mid = mix( mid, mix( zen, hor, 0.5f ), 0.6f );
 		}
 		if (c.solarEclipse){
 			zen = mix( zen, 0x0a0a18, 0.65f );
+			mid = mix( mid, 0x181428, 0.6f );
 			hor = mix( hor, 0x282038, 0.55f );
 		}
 		if (c.lunarEclipse && c.nightness > 0.6f){
 			zen = mix( zen, 0x1c0806, 0.4f );
+			mid = mix( mid, 0x300e0a, 0.4f );
 			hor = mix( hor, 0x481812, 0.35f );
 		}
 		c.zenith = zen;
@@ -109,7 +116,9 @@ public final class SkyDome {
 		float glowGate = 1f - 0.7f * cover;
 		//how far the warm wedge on the horizon reaches: from twilight up to a high sun
 		float wedge = clamp01( (e + 0.25f) / 0.35f ) * (0.30f + 0.70f * c.warmth) * glowGate;
-		int wedgeCol = mix( 0xffd080, 0xff6a30, c.warmth );
+		int wedgeCol = mix( 0xffd070, 0xff5a28, c.warmth );
+		//over the wedge, the rose a low sun lays across the sky
+		float rose = wedge * clamp01( (c.warmth - 0.3f) / 0.5f );
 		if (e < 0f) wedgeCol = mix( wedgeCol, 0xc03a3a, clamp01( -e / 0.2f ) );
 		//the halo round the disc: wide and orange near the horizon, tight and pale on high
 		float sigma = 0.09f + 0.24f * c.warmth + 0.12f * c.humidity;
@@ -128,7 +137,8 @@ public final class SkyDome {
 			float v = clamp01( (horizonY - y) / (float)horizonY );
 			float rr, gg, bb;
 			{
-				int base = mix( hor, zen, (float)Math.pow( v, 0.55 ) );
+				int base = v < 0.34f ? mix( hor, mid, (float)Math.pow( v / 0.34f, 0.8 ) )
+						: mix( mid, zen, (float)Math.pow( (v - 0.34f) / 0.66f, 0.85 ) );
 				rr = r( base ); gg = g( base ); bb = b( base );
 			}
 			float dy = (y - c.sunY) / c.H;
@@ -142,6 +152,11 @@ public final class SkyDome {
 					float az = (float)Math.exp( -Math.abs( dx ) / 0.42 );
 					float k = wedge * az * (float)Math.pow( 1f - v, 2.4 );
 					R += (r( wedgeCol ) - R) * k; G += (g( wedgeCol ) - G) * k; B += (b( wedgeCol ) - B) * k;
+					if (rose > 0.01f){
+						float kr = rose * (float)Math.exp( -Math.abs( dx ) / 0.7 )
+								* ((float)Math.pow( 1f - v, 1.1 ) - (float)Math.pow( 1f - v, 2.4 )) * 0.95f;
+						R += (0xe8 - R) * kr; G += (0x58 - G) * kr; B += (0x8c - B) * kr;
+					}
 				}
 				//the halo
 				if (halo > 0.01f){
@@ -167,7 +182,7 @@ public final class SkyDome {
 					float k = moonGlow * (float)Math.exp( -d / 0.16 );
 					R += (0xb4 - R) * k; G += (0xc0 - G) * k; B += (0xe4 - B) * k;
 				}
-				pm.drawPixel( x, y, rgba( dither( x, y, R, G, B, 26 ), 0xFF ) );
+				pm.drawPixel( x, y, rgba( band( x, y, R, G, B, 9f ), 0xFF ) );
 			}
 		}
 
@@ -445,46 +460,53 @@ public final class SkyDome {
 			float hz = c.haze( 0.5f );
 			lite = mix( lite, c.horizonAvg, hz * 0.5f ); base = mix( base, c.horizonAvg, hz * 0.5f ); shade = mix( shade, c.horizonAvg, hz * 0.5f );
 		}
+		//one tone above the lit one for the crowns, and a sunset's light on the underside
+		int crown = c.storm || c.light < 0.25f ? mix( lite, 0xFFFFFF, 0.12f ) : mix( lite, 0xFFFFFF, 0.6f );
+		int under = shade;
+		if (!c.storm && c.light >= 0.25f && c.warmth > 0.45f){
+			under = mix( shade, mix( c.sunColor, 0xE86A70, 0.45f ), 0.55f * clamp01( (c.warmth - 0.45f) / 0.4f ) );
+		}
 		long s = key;
-		int keel = h * 2 / 3;
-		int nPuff = 3 + hash( s, 1, 1 ) % 4;
-		for (int p = 0; p < nPuff; p++){
-			int br = h / 5 + hash( s, p, 2 ) % Math.max( 1, h / 4 );
-			int minX = br + 1, maxX = w - br - 2;
-			if (maxX <= minX){ br = h / 5; minX = br + 1; maxX = Math.max( minX + 1, w - br - 2 ); }
-			int bx = minX + hash( s, p, 3 ) % Math.max( 1, maxX - minX );
-			int by = keel - br / 2 - hash( s, p, 4 ) % Math.max( 1, br / 2 );
+		int keel = Math.round( h * 0.74f );
+		//a mound: big puffs in the middle, small ones at the ends, a few crowns on top
+		int nPuff = 5 + hash( s, 1, 1 ) % 4;
+		int nTop = 2 + hash( s, 1, 2 ) % 3;
+		for (int p = 0; p < nPuff + nTop; p++){
+			boolean topPuff = p >= nPuff;
+			float t = topPuff ? 0.25f + 0.5f * noise( s, p, 5 ) : (p + 0.5f) / nPuff + (noise( s, p, 5 ) - 0.5f) * 0.12f;
+			float swell = (float)Math.sin( Math.PI * clamp01( t ) );
+			int br = Math.max( 2, Math.round( h * (topPuff ? 0.16f + 0.10f * noise( s, p, 2 ) : 0.14f + 0.24f * swell * (0.75f + 0.5f * noise( s, p, 2 ))) ) );
+			int bx = Math.round( br + 1 + t * (w - 2 * br - 3) );
+			int by = topPuff ? keel - Math.round( h * (0.30f + 0.22f * swell) ) : keel - Math.round( br * 0.7f );
+			by = Math.max( br, by );
 			for (int y = Math.max( 0, by - br ); y <= Math.min( keel, by + br ); y++){
 				for (int x = Math.max( 0, bx - br ); x <= Math.min( w - 1, bx + br ); x++){
-					double nx = (x - bx) / (double)br, ny = (y - by) * 1.35 / br;
-					double d = Math.hypot( nx, ny );
-					if (d >= 1) continue;
-					//a ragged rim, so the puffs stop being perfect circles
-					if (d > 0.82 && (hash( s, x + 3, y + 5 ) % 5) < 2) continue;
-					//lit from the sun's side and from above, shaded below, in three steps
-					//with a dithered band between each pair so the rounding reads
-					float ex = (float)((litFromLeft ? -nx : nx) * 0.55 - ny * 0.95);
-					boolean odd = ((x + y) & 1) == 0;
+					double nx = (x - bx) / (double)br, ny = (y - by) / (double)br;
+					if (nx * nx + ny * ny >= 1) continue;
+					//lit from the sun's side and from above, in four flat tones
+					float ex = (float)((litFromLeft ? -nx : nx) * 0.5 - ny * 0.9);
 					int col;
-					if (ex > 0.45f) col = lite;
-					else if (ex > 0.2f) col = odd ? lite : base;
-					else if (ex > -0.3f) col = base;
-					else if (ex > -0.5f) col = odd ? base : shade;
-					else col = shade;
+					if (ex > 0.62f) col = crown;
+					else if (ex > 0.22f) col = lite;
+					else col = base;
 					px( pm, x, y, col );
 				}
 			}
 		}
-		//the keel itself: a soft flat base under the puffs
+		//the flat shadowed belly, and a bright rim where the light comes over the top
 		for (int x = 0; x < w; x++){
-			boolean covered = false;
+			int first = -1;
 			for (int y = 0; y <= keel; y++){
-				if ((pm.getPixel( x, y ) & 0xFF) != 0){ covered = true; break; }
+				if ((pm.getPixel( x, y ) & 0xFF) != 0){ first = y; break; }
 			}
-			if (covered){
-				px( pm, x, keel, shade );
-				blend( pm, x, keel + 1, shade, 0x99 );
+			if (first == -1) continue;
+			//the belly's shadow follows the cloud's own bulk: deeper under its tall middle
+			int depth = Math.max( 1, Math.round( (keel - first) * 0.3f ) );
+			for (int y = Math.max( first + 2, keel - depth ); y <= keel; y++){
+				boolean seam = y == keel - depth && ((x + y) & 1) == 0;
+				if (!seam) px( pm, x, y, under );
 			}
+			if (first < keel - 2) px( pm, x, first, crown );
 		}
 	}
 
@@ -507,28 +529,55 @@ public final class SkyDome {
 
 	// ----------------------------------------------------- aurora, rainbow
 
-	/** hanging curtains, green through teal to violet, painted at native size so
-	 *  every pixel of them is a real pixel */
+	/** Hanging curtains: each has a sharp bright foot that waves across the sky and rays that
+	 *  climb from it, green at the foot through teal to violet and rose at the top, fading as
+	 *  they climb. Painted at native size, its fade stepped and dithered. */
 	public static void paintAurora( Pixmap pm, int w, int h, long seed ){
-		int[] cols = { 0x40E080, 0x30C8A0, 0x50A0E0, 0x9060D8 };
-		float sx = w / 256f, sy = h / 128f;
-		for (int band = 0; band < 4; band++){
+		//the strongest curtain at each pixel, written once (a blend onto nothing darkens)
+		int[] best = new int[w * h];
+		int[] stops = { 0x7CFFA8, 0x40E890, 0x30C8B8, 0x6070E0, 0xA050C8, 0xC04888 };
+		for (int cur = 0; cur < 3; cur++){
+			long s = seed ^ (cur * 0x9E37L);
+			float phase = noise( s, 1, 1 ) * 6.28f;
 			for (int x = 0; x < w; x++){
-				float u = x / sx;
-				double wave = Math.sin( u * 0.045 + band * 2.1 ) * 10 + Math.sin( u * 0.013 + band ) * 8;
-				int yTop = Math.round( (float)((8 + band * 14 + wave) * sy) );
-				double fold = Math.sin( u * 0.08 + band * 1.7 + noise( seed, band, 0 ) * 3 );
-				int len = Math.round( (float)((26 + fold * 12) * sy) );
-				boolean ray = fold > 0.82;
-				for (int y = 0; y < len; y++){
-					int a = 190 - y * 190 / Math.max( 1, len );
-					if (ray) a = Math.min( 255, a + 55 );
-					int c = y > len * 2 / 3 ? mix( cols[band], 0xE060A0, 0.4f ) : cols[band];
-					blend( pm, x, yTop + y, c, Math.max( 0, a ) );
+				float u = x * 256f / w;
+				double wave = Math.sin( u * 0.035 + phase ) * 0.10 + Math.sin( u * 0.011 + phase * 1.7 ) * 0.08;
+				int foot = Math.round( (float)(h * (0.52 + 0.17 * cur + wave)) );
+				//the curtain's folds: where it turns toward you it stands taller and brighter
+				float fold = smooth1( s ^ 11, x, Math.max( 18f, w / 7f ) );
+				float ray = 0.35f + 0.65f * smooth1( s ^ 23, x, 2.6f );
+				float strength = (0.25f + 0.75f * fold) * ray * (cur == 1 ? 1f : 0.8f);
+				int len = Math.round( h * (0.26f + 0.24f * fold) );
+				for (int i = 0; i < len; i++){
+					int y = foot - i;
+					if (y < 0) break;
+					float up = i / (float)len;
+					float a = strength * (i < 2 ? 0.75f + 0.25f * i / 2f : (float)Math.pow( 1f - up, 1.5 ));
+					//the fade in five steps, dithered at each
+					float f = a * 5f;
+					int lvl = (int)f + ((f - (int)f) > (BAYER4[(x & 3) + (y & 3) * 4] + 0.5f) / 16f ? 1 : 0);
+					if (lvl <= 0) continue;
+					float cpos = up * (stops.length - 1);
+					int ci = Math.min( stops.length - 2, (int)cpos );
+					int col = mix( stops[ci], stops[ci + 1], cpos - ci );
+					int al = Math.min( 255, lvl * 46 );
+					if (y < h && al > (best[x + y * w] & 0xFF)) best[x + y * w] = rgba( col, al );
+				}
+				//under the foot the light spills a little way down, so it does not end on a line
+				int spill = Math.max( 3, Math.round( h * 0.07f ) );
+				for (int i = 1; i <= spill; i++){
+					int y = foot + i;
+					if (y >= h) break;
+					float f = strength * 0.7f * (float)Math.pow( 1f - i / (float)(spill + 1), 1.6 ) * 5f;
+					int lvl = (int)f + ((f - (int)f) > (BAYER4[(x & 3) + (y & 3) * 4] + 0.5f) / 16f ? 1 : 0);
+					int al = Math.min( 255, lvl * 46 );
+					if (lvl > 0 && al > (best[x + y * w] & 0xFF)) best[x + y * w] = rgba( stops[1], al );
 				}
 			}
 		}
+		for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) if (best[x + y * w] != 0) pm.drawPixel( x, y, best[x + y * w] );
 	}
+	private static final int[] BAYER4 = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
 
 	/** the bow and its fainter reversed twin, centred where the anti-solar point
 	 *  is, so it always stands opposite the sun */

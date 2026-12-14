@@ -154,6 +154,8 @@ public final class BasicsCites {
 				//your own number, no thing of its own
 				.plain( "strength" )
 				.item( PotionOfStrength.class, "Potion of Strength" ).primary()
+				.item( xyz.gabriwar.warpedpixeldungeon.items.potions.PotionOfMuscle.class, "Potion of Muscle" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.potions.exotic.PotionOfProtain.class, "Potion of Protain" )
 				.item( Rotberry.Seed.class, "Rotberry seed" )
 				.item( PotionOfMight.class, "Potion of Might" )
 				.item( WornShortsword.class, "tier 1" )

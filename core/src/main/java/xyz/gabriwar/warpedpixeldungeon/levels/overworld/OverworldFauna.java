@@ -368,7 +368,8 @@ public class OverworldFauna {
 
 	//the band a slice belongs to, or null for the surface (and anything off the stack)
 	private static Band band( int altitude ){
-		for (Band b : BANDS) if (altitude >= b.lo && altitude <= b.hi) return b;
+		int t = WorldLayers.tier( altitude );
+		for (Band b : BANDS) if (t >= b.lo && t <= b.hi) return b;
 		return null;
 	}
 

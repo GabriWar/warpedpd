@@ -87,7 +87,8 @@ public abstract class RegularPainter extends Painter {
 		//painter can be used without rooms
 		if (rooms != null) {
 			
-			int padding = padding(level);
+			//(a floor laid over its cave slice leaves the cave its room: levels/DungeonStack)
+			int padding = padding(level) + xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.margin();
 			
 			int leftMost = Integer.MAX_VALUE, topMost = Integer.MAX_VALUE;
 			

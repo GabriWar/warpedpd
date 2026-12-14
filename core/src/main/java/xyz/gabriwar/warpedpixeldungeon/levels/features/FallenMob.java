@@ -38,7 +38,8 @@ import java.util.Iterator;
 /**
  * A monster that survived a fall into a chasm, waiting for the level below to be
  * shown. On the world's slices it lands on the same world cell it fell from; in the
- * dungeon anywhere open on the floor below, like a falling hero.
+ * dungeon under where it fell, like a falling hero (levels/DungeonStack), and off the
+ * stack's floors anywhere open on the floor below.
  */
 public class FallenMob implements Bundlable {
 
@@ -46,6 +47,8 @@ public class FallenMob implements Bundlable {
 	//the world cell it fell from, when it fell off one of the world's slices
 	public boolean world;
 	public int wx, wy;
+	//...or off a floor of the dungeon's stack (levels/DungeonStack): wx, wy as above
+	public boolean stack;
 
 	public FallenMob(){}
 
@@ -66,7 +69,8 @@ public class FallenMob implements Bundlable {
 				it.remove();
 				continue;
 			}
-			int cell = level.randomRespawnCell( f.mob );
+			int cell = f.stack ? xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.mobLanding( level, f.mob, f.wx, f.wy ) : -1;
+			if (cell == -1) cell = level.randomRespawnCell( f.mob );
 			//nowhere open to land yet: it waits for the next visit
 			if (cell == -1) continue;
 			f.mob.pos = cell;
@@ -103,6 +107,7 @@ public class FallenMob implements Bundlable {
 	private static final String MOB = "mob";
 	private static final String WORLD = "world";
 	private static final String WX = "wx";
+	private static final String STACK = "stack";
 	private static final String WY = "wy";
 
 	@Override
@@ -110,6 +115,7 @@ public class FallenMob implements Bundlable {
 		bundle.put( MOB, mob );
 		bundle.put( WORLD, world );
 		bundle.put( WX, wx );
+		bundle.put( STACK, stack );
 		bundle.put( WY, wy );
 	}
 
@@ -118,6 +124,7 @@ public class FallenMob implements Bundlable {
 		mob = (Mob) bundle.get( MOB );
 		world = bundle.getBoolean( WORLD );
 		wx = bundle.getInt( WX );
+		stack = bundle.getBoolean( STACK );
 		wy = bundle.getInt( WY );
 	}
 }

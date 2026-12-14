@@ -1284,7 +1284,7 @@ public final class SurfaceCites {
 		book.page( "boss_otiluke" )
 				.mob( Otiluke.class, "golem" )
 				.item( AresSword.class, "relic weapon" )
-				.icon( Icons.ALTAR_SHRINE, "town altar" )
+				.icon( Icons.ALTAR_SHRINE, "church altar" )
 				.mob( LitTower.class, "lit tower" )
 				.mob( MineSentinel.class, "guardian" )
 				.buff( Weakness.class, "weaken" )

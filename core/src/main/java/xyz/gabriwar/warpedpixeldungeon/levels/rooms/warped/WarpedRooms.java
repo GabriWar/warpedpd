@@ -129,6 +129,7 @@ public class WarpedRooms {
 
 		addRitual( depth, rooms );
 
+
 		if (lastSlotDepth == depth && lastSlotRoom != null){
 			rooms.add( Reflection.newInstance( lastSlotRoom ) );
 			return;
@@ -146,6 +147,18 @@ public class WarpedRooms {
 			rooms.add( Reflection.newInstance( type ) );
 			return;
 		}
+	}
+
+	/** Does this floor hold a Cave Breach? About one floor in four of those a cave slice passes
+	 *  (1 to 12), by the seed alone: the same floor however often it is built, and nothing of
+	 *  the level's own dice is spent on the choice. */
+	public static boolean caveBreach( long seed, int depth ){
+		if (!xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.embeds( depth, 0 )) return false;
+		long v = seed * 0x9E3779B97F4A7C15L + depth * 0xBF58476D1CE4E5B9L + 0xCA7EB4EAL;
+		v ^= v >>> 31;
+		v *= 0x94D049BB133111EBL;
+		v ^= v >>> 29;
+		return Long.remainderUnsigned( v, 4 ) == 0;
 	}
 
 	//the ritual slot, with the same memory for a floor that is built twice

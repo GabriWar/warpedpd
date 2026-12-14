@@ -57,7 +57,6 @@ public class WorldStructures {
 	public static final int TOWN_MINE_GATE     = 899;  //the plaza staircase, down into the kupua mines
 	public static final int TOWN_DUNGEON_GATE  = 141;  //the north gate: the dungeon's front door (floor 1)
 	public static final int TOWN_TEMPLE_DOOR = 412;
-	public static final int TOWN_ALTAR      = 350;  //norn-stone altar
 	public static final int TOWN_PORTAL     = 399;  //the portal gate (Portals.TOWN): the town square, against the hay east of the campfire, off every way through it
 	//doorways into the building interiors (branch 6), indexed by interior depth 1..6
 	public static final int[] TOWN_DOORS = { -1, 296, 490, 146, 530, 440, 340 };
@@ -81,7 +80,7 @@ public class WorldStructures {
 				int c = townCell( wx + dx, wy + dy );
 				if (c == -1) continue;
 				if (c == TOWN_MINE_GATE || c == TOWN_DUNGEON_GATE || c == TOWN_TEMPLE_DOOR
-						|| c == TOWN_PLAZA || c == TOWN_ALTAR) return true;
+						|| c == TOWN_PLAZA) return true;
 				for (int d : TOWN_DOORS) if (c == d) return true;
 			}
 		}
@@ -96,7 +95,6 @@ public class WorldStructures {
 		if (cell == -1) return -1;
 		if (cell == TOWN_MINE_GATE) return Terrain.EXIT;
 		if (cell == TOWN_DUNGEON_GATE || cell == TOWN_TEMPLE_DOOR) return Terrain.DOOR;
-		if (cell == TOWN_ALTAR) return Terrain.PEDESTAL;
 		for (int d : TOWN_DOORS) if (cell == d) return Terrain.DOOR;
 		int t = xyz.gabriwar.warpedpixeldungeon.levels.TownLayouts.TOWN_LAYOUT_REMIXED[cell];
 		//snow ground in the art is the world's own snow, and the authored tree

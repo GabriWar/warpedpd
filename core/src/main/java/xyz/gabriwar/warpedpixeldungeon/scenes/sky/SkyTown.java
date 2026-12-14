@@ -196,7 +196,7 @@ public final class SkyTown {
 			float t = 0.25f + 0.7f * noise( s, i, 60 );   //how near
 			int fy = c.skyHorizon + Math.round( t * (c.groundTop + 2 - c.skyHorizon) );
 			int fx = Math.round( c.W * (0.15f + 0.7f * noise( s, i, 61 )) );
-			int size = 5 + Math.round( 6 * t );
+			int size = 7 + Math.round( 7 * t );
 			Canvas f = figure( c, s ^ (i * 31L), size, night && i == 0 );
 			hazeCanvas( f, c, fx, c.haze( 0.5f * (1f - t) ) );
 			f.blitTo( land, fx - f.w / 2, fy - f.h - top );
@@ -205,36 +205,43 @@ public final class SkyTown {
 
 	/** a villager: head, tunic, legs, and after dark a lantern in one hand */
 	private static Canvas figure( SkyContext c, long s, int h, boolean lantern ){
-		int w = Math.max( 3, h / 2 + 1 ) | 1;
-		Canvas cv = new Canvas( w + 2 + (lantern ? 2 : 0), h + 2 );
-		int cx = w / 2 + 1;
+		//slim: a two-pixel head, three-pixel shoulders, two legs; no rim round it, it would fatten it
+		Canvas cv = new Canvas( 5 + (lantern ? 2 : 0), h + 1 );
+		int cx = 2;
 		int[] tunics = { 0x4a6aa8, 0xa84a3a, 0x5a8a4a, 0x8a6a9a, 0xb89858, 0x6a6a72 };
 		int tunic = tunics[hash( s, 1, 1 ) % tunics.length];
 		int skin = hash( s, 2, 2 ) % 3 == 0 ? 0xa87a58 : 0xe8b890;
 		int hair = hash( s, 3, 3 ) % 2 == 0 ? 0x3a2a1a : 0x8a6a3a;
-		int headH = Math.max( 2, h / 4 ), legH = Math.max( 2, h / 4 ), bodyH = h - headH - legH;
+		int headH = Math.max( 2, h / 4 ), legH = Math.max( 2, h * 3 / 8 ), bodyH = Math.max( 2, h - headH - legH );
 		int lit = c.litSide();
-		//head with hair
-		for (int y = 1; y <= headH; y++) for (int x = cx - 1; x <= cx; x++) cv.set( x, y, c.lit( y == 1 ? hair : skin, 0.6f + 0.2f * (x == cx ? lit : -lit) ) );
-		//tunic, wider than the head, belted
-		int bw = Math.max( 2, w - 2 );
-		for (int y = headH + 1; y <= headH + bodyH; y++){
-			for (int x = cx - bw / 2; x <= cx - bw / 2 + bw - 1; x++){
-				float side = bw == 1 ? 0 : ((x - (cx - bw / 2)) / (float)(bw - 1) * 2 - 1) * lit;
-				int col = c.lit( tunic, 0.55f + 0.3f * side );
-				if (y == headH + bodyH - 1 && bodyH > 3) col = c.lit( 0x3a2a1a, 0.5f );   //the belt
+		boolean skirt = hash( s, 4, 4 ) % 3 == 0;
+		for (int y = 0; y < headH; y++){
+			cv.set( cx - (lit > 0 ? 1 : 0), y, c.lit( y == 0 ? hair : skin, 0.55f ) );
+			cv.set( cx + (lit > 0 ? 0 : 1), y, c.lit( y == 0 ? hair : skin, 0.9f ) );
+		}
+		for (int y = headH; y < headH + bodyH; y++){
+			boolean shoulders = y < headH + Math.max( 1, bodyH / 2 ) || h < 8;
+			for (int x = cx - 1; x <= cx + 1; x++){
+				if (!shoulders && x != cx && !skirt && h >= 8 && y == headH + bodyH - 1) continue;
+				int col = c.lit( tunic, x == cx + lit ? 0.9f : x == cx ? 0.7f : 0.5f );
+				if (y == headH + bodyH - 1 && bodyH > 3 && !skirt) col = c.lit( 0x3a2a1a, 0.5f );   //the belt
 				cv.set( x, y, col );
 			}
 		}
-		//legs
-		for (int y = headH + bodyH + 1; y <= h; y++){ cv.set( cx - 1, y, c.lit( 0x3a3038, 0.5f ) ); cv.set( cx, y, c.lit( 0x3a3038, 0.6f ) ); }
+		for (int y = headH + bodyH; y < h; y++){
+			if (skirt && y < h - 1){
+				for (int x = cx - 1; x <= cx + 1; x++) cv.set( x, y, c.lit( tunic, x == cx + lit ? 0.75f : 0.5f ) );
+			} else {
+				cv.set( cx - 1, y, c.lit( 0x3a3038, 0.5f ) ); cv.set( cx + 1, y, c.lit( 0x3a3038, 0.65f ) );
+				if (h < 8) cv.set( cx, y, c.lit( 0x3a3038, 0.55f ) );
+			}
+		}
 		if (lantern){
-			int lx = cx + bw / 2 + 2, ly = headH + bodyH / 2 + 1;
+			int lx = cx + 3, ly = headH + bodyH / 2;
 			cv.set( lx, ly - 1, c.lit( 0x3a3a44, 0.5f ) );
 			cv.set( lx, ly, 0xffc860 );
 			c.chimneys.add( new int[]{ -1, -1, 2 } );   //no glow sprite: the figure is static art
 		}
-		cv.outline( c.rim( tunic ) );
 		return cv;
 	}
 
@@ -278,82 +285,139 @@ public final class SkyTown {
 		}
 	}
 
+	//this house's windows: all shuttered or none, all with a flower box or none
+	private static boolean shutters, boxes;
+
 	private static Canvas house( SkyContext c, long s, House h, boolean night, int lit ){
 		int w = h.w, wallH = h.wallH, roofH = h.roofH;
-		int totalH = wallH + roofH + 10;
-		Canvas cv = new Canvas( w + 6, totalH );
-		int x0 = 3;
+		int totalH = wallH + roofH + 12;
+		Canvas cv = new Canvas( w + 8, totalH );
+		int x0 = 4;
 		int base = totalH - 1;
 		int wallTop = base - wallH;
+		int ridgeY = wallTop - roofH;
+		int cx = x0 + w / 2;
 		int wallCol = wallColor( h.wall ), roofCol = roofColor( h.roof );
 		int beam = 0x4a3222, frame = h.wall == Wall.TIMBER ? 0x3a2a1c : 0x6a5a48;
 		int jettyY = h.jetty ? wallTop + wallH / 2 : -1;
+		int cols = Math.max( 1, (w - 4) / h.bay );
+		float panel = (w - 2) / (float)cols;
+		int mid = wallH / 2;
+		boolean braced = false;
+		shutters = hash( s, 3, 3 ) % 3 == 0;
+		boxes = hash( s, 3, 4 ) % 2 == 0 && (c.spring() || c.summer()) && h.win >= 3;
 
-		// ---- the wall ----
-		for (int y = wallTop; y <= base; y++){
-			//the jettied upper floor stands a pixel proud on both sides
-			int ox = (h.jetty && y < jettyY) ? 1 : 0;
-			for (int x = x0 - ox; x < x0 + w + ox; x++){
-				float side = ((x - x0) / (float)(w - 1) * 2 - 1) * lit;
-				float exposure = 0.55f + 0.3f * side;
-				int col = c.lit( wallCol, exposure );
+		// ---- the chimney, behind the roof ----
+		int chX = x0 + (h.gable ? w / 2 + (hash( s, 2, 2 ) % 2 == 0 ? -w / 4 - 1 : w / 4 - 1) : w / 4 + hash( s, 2, 3 ) % Math.max( 1, w / 2 ));
+		int chTop = ridgeY + (h.gable ? roofH / 2 - 6 : -4);
+		int chW = w >= 20 ? 3 : 2;
+		for (int y = chTop; y <= chTop + 9; y++){
+			for (int k = 0; k < chW; k++){
+				float e = 0.5f + 0.25f * (k == (lit > 0 ? chW - 1 : 0) ? 1 : 0);
+				int col = c.lit( 0x8a5a4a, e );
+				if ((y - chTop) % 3 == 0) col = c.lit( 0x5a3a32, e );
+				cv.set( chX + k, y, col );
+			}
+		}
+		for (int k = -1; k <= chW; k++) cv.set( chX + k, chTop, c.lit( 0x9a9088, 0.8f ) );
+		chimneyMark = new int[]{ chX + chW / 2, chTop - 2 };
+
+		// ---- the wall, and under a gable the pointed end of it ----
+		for (int y = h.gable ? ridgeY + 2 : wallTop; y <= base; y++){
+			int left = x0, right = x0 + w - 1;
+			boolean attic = y < wallTop;
+			if (attic){
+				int half = Math.round( (y - ridgeY) / (float)roofH * (w / 2f) );
+				left = cx - half + 1; right = cx + half - 1;
+			} else if (h.jetty && y < jettyY){
+				left--; right++;
+			}
+			for (int x = left; x <= right; x++){
 				int lx = x - x0, ly = y - wallTop;
+				//flat light, and a strip of shade down the side away from the sun
+				boolean shadeSide = lit > 0 ? lx < 2 : lx >= w - 2;
+				float exposure = shadeSide ? 0.5f : 0.74f;
+				int col = c.lit( wallCol, exposure );
 				if (h.wall == Wall.STONE){
-					//blocks: a seam every third row, offset every other course
-					boolean seam = ly % 3 == 2 || ((lx + (ly / 3) * 2) % 5 == 0);
-					if (seam) col = c.lit( 0x5a5c64, exposure * 0.8f );
-					else if (noise( s, x, y ) > 0.8f) col = c.lit( 0x9a9ca4, exposure );
+					int ch = wallH >= 20 ? 4 : 3, bw = wallH >= 20 ? 7 : 5;
+					int course = Math.floorDiv( ly, ch );
+					int bx = Math.floorDiv( lx + (course & 1) * (bw / 2), bw );
+					boolean seam = Math.floorMod( ly, ch ) == 0 || Math.floorMod( lx + (course & 1) * (bw / 2), bw ) == 0;
+					int tone = hash( s, bx, course ) % 5;
+					if (seam) col = c.lit( 0x5e6068, exposure * 0.85f );
+					else if (tone == 0) col = c.lit( 0xa2a4ac, exposure );
+					else if (tone == 1) col = c.lit( 0x7c7e86, exposure );
 				} else if (h.wall == Wall.TIMBER){
-					//the frame: posts, a sill, and a cross brace or two
-					boolean post = lx <= 0 || lx >= w - 1 || lx % 7 == 3;
-					boolean sill = ly == 0 || ly == wallH / 2 || ly == wallH - 1;
-					boolean brace = (lx + ly) % 9 == 0 && lx > 2 && lx < w - 3;
-					if (post || sill || brace) col = c.lit( beam, exposure );
+					boolean post = lx <= 0 || lx >= w - 1;
+					for (int k = 1; k < cols && !post; k++) post = lx == Math.round( k * panel );
+					boolean sill = !attic && (ly == 0 || (wallH >= 10 && ly == mid));
+					if (attic){
+						//the king post and the collar beam of the gable
+						post = x == cx;
+						sill = y == wallTop - Math.max( 3, roofH * 2 / 5 );
+					}
+					if (post || sill) col = c.lit( beam, exposure );
 				} else {
-					if (noise( s, x, y ) > 0.9f) col = c.lit( wallCol, exposure - 0.12f );
+					//plaster: dressed stones up the corners, weather low on the wall
+					if (!attic && (lx < 2 || lx >= w - 2) && (ly / 2) % 2 == 0) col = c.lit( 0x9c9ca4, exposure );
+					else if (!attic && ly >= wallH - 4) col = c.lit( wallCol, exposure - 0.08f );
 				}
-				//the stone footing
-				if (y >= base - 1) col = c.lit( 0x6a6a70, exposure );
-				//the shadow under the jetty
-				if (h.jetty && y == jettyY) col = c.lit( wallCol, 0.2f );
+				if (y >= base - 1) col = c.lit( 0x6a6a72, exposure );              //the stone footing
+				if (h.jetty && y == jettyY) col = c.lit( wallCol, 0.22f );          //the shadow under the jetty
 				cv.set( x, y, col );
 			}
 		}
 		//the shadow the eaves throw on the wall
-		for (int x = x0 - 1; x <= x0 + w; x++) if (cv.solid( x, wallTop )) cv.set( x, wallTop, c.lit( wallCol, 0.22f ) );
+		if (!h.gable){
+			for (int x = x0 - 1; x <= x0 + w; x++){
+				if (cv.solid( x, wallTop )) cv.set( x, wallTop, c.lit( wallCol, 0.22f ) );
+				if (cv.solid( x, wallTop + 1 ) && ((x & 1) == 0)) cv.set( x, wallTop + 1, c.lit( wallCol, 0.4f ) );
+			}
+		}
 
-		// ---- windows and the door ----
-		int pitch = h.win + 3;
-		int rows = Math.max( 1, (wallH - 3) / pitch );
-		int cols = Math.max( 1, (w - 4) / h.bay );
-		int doorX = x0 + w / 2 - 1 + (hash( s, 1, 9 ) % 3) - 1;
+		// ---- windows and the door: one to a bay, the door in the middle one ----
+		int pitch = h.win + 5;
+		int rows = Math.max( 1, Math.min( 3, (wallH - 2) / pitch ) );
+		if (rows > 1) pitch = (wallH - 3) / rows;
+		int doorBay = cols / 2;
+		int doorX = x0 + 1 + Math.round( (doorBay + 0.5f) * panel ) - 1;
 		for (int r = 0; r < rows; r++){
 			int wy = wallTop + 2 + r * pitch;
+			if (rows == 1) wy = wallTop + Math.max( 2, (wallH - 2 - h.win) / 2 - 1 );
 			if (h.jetty && wy <= jettyY && wy + h.win + 1 >= jettyY) continue;   //not across the jetty line
+			boolean groundRow = r == rows - 1;
 			for (int k = 0; k < cols; k++){
-				int wx = x0 + 2 + k * ((w - 4) / cols) + ((w - 4) / cols) / 2 - h.win / 2;
-				boolean groundRow = r == rows - 1;
-				if (groundRow && Math.abs( wx - doorX ) < h.win + 2) continue;   //the door goes here
-				if (hash( s, k, r + 30 ) % 3 == 0) continue;                      //a blank bay now and then
+				if (groundRow && k == doorBay) continue;                          //the door goes here
+				if (braced && wy + h.win > wallTop + mid && (k == 0 || k == cols - 1)) continue;   //a braced panel
+				int wx = x0 + 1 + Math.round( (k + 0.5f) * panel ) - (h.win - 1) / 2;
 				window( c, cv, s ^ (k * 13 + r), wx, wy, h.win, night, frame );
 			}
 		}
-		door( c, cv, s, doorX, base, Math.min( 6, wallH - 2 ), night );
+		door( c, cv, s, doorX, base, Math.min( h.win >= 4 ? 8 : 6, wallH - 2 ), night );
+		if (h.gable && roofH >= 9){
+			int ws = Math.min( 3, h.win );
+			boolean sh = shutters, bx = boxes;
+			shutters = false; boxes = false;
+			window( c, cv, s ^ 77, cx - (ws - 1) / 2 + (h.wall == Wall.TIMBER ? 2 : 0), wallTop - Math.max( 3, roofH * 2 / 5 ) + 2, ws, night, frame );
+			shutters = sh; boxes = bx;
+		}
 
 		// ---- the roof ----
-		int ridgeY = wallTop - roofH;
 		if (h.gable){
-			for (int r = 0; r <= roofH; r++){
-				int half = Math.round( r * (w / 2f + 2f) / roofH );
-				int cx = x0 + w / 2;
-				for (int x = cx - half; x <= cx + half; x++){
-					cv.set( x, ridgeY + r, roofPixel( c, s, h.roof, roofCol, Math.signum( x - cx ) * lit, r, x - cx, ridgeY + r ) );
+			//seen end-on: the two slopes as thick edges over the pointed wall, out past it at the eaves
+			int th = Math.max( 2, w / 9 );
+			for (int r = 0; r <= roofH + 1; r++){
+				int half = Math.round( r * (w / 2f + 3f) / roofH );
+				for (int k = 0; k < th; k++){
+					if (half - k < 0) break;
+					float eL = 0.62f - 0.22f * lit, eR = 0.62f + 0.22f * lit;
+					if (k == 0){ eL += 0.2f; eR += 0.2f; }
+					int inner = k == th - 1 ? c.lit( beam, 0.5f ) : -1;
+					cv.set( cx - half + k, ridgeY + r, inner != -1 ? inner : c.lit( roofCol, r % 3 == 2 ? eL - 0.15f : eL ) );
+					cv.set( cx + half - k, ridgeY + r, inner != -1 ? inner : c.lit( roofCol, r % 3 == 2 ? eR - 0.15f : eR ) );
 				}
-				//the bargeboard along the edge
-				cv.set( cx - half, ridgeY + r, c.lit( 0x4a3222, 0.5f ) );
-				cv.set( cx + half, ridgeY + r, c.lit( 0x4a3222, 0.5f ) );
 			}
-			cv.set( x0 + w / 2, ridgeY, c.lit( roofCol, 1f ) );
+			cv.set( cx, ridgeY - 1, c.lit( roofCol, 1f ) );
 		} else {
 			//the long side faces us: a trapezoid with the eaves out past the wall
 			int inset = Math.max( 2, w / 5 );
@@ -361,26 +425,24 @@ public final class SkyTown {
 				float t = r / (float)roofH;
 				int left = Math.round( x0 + inset * (1 - t) - 2f * t ), right = Math.round( x0 + w - 1 - inset * (1 - t) + 2f * t );
 				for (int x = left; x <= right; x++){
-					cv.set( x, ridgeY + r, roofPixel( c, s, h.roof, roofCol, lit * (x < x0 + w / 2 ? -1 : 1) * 0.3f, r, x - x0 - w / 2, ridgeY + r ) );
+					int col = roofPixel( c, s, h.roof, roofCol, lit * (x < cx ? -1 : 1) * 0.3f, r, x - cx, ridgeY + r );
+					if (r == roofH) col = c.lit( roofCol, 0.3f );                   //the eaves' edge
+					cv.set( x, ridgeY + r, col );
 				}
 			}
-			for (int x = x0 + inset; x < x0 + w - inset; x++) cv.set( x, ridgeY, c.lit( roofCol, 1f ) );
+			for (int x = x0 + inset - 1; x <= x0 + w - inset; x++) cv.set( x, ridgeY, c.lit( mix( roofCol, 0xffffff, 0.2f ), 1f ) );
 			//a dormer on the bigger roofs
 			if (w >= 24 && roofH >= 8){
-				int dx = x0 + w / 2 + (hash( s, 7, 7 ) % 2 == 0 ? -w / 5 : w / 5);
-				for (int y = ridgeY + 2; y <= ridgeY + roofH - 1; y++) for (int xx = dx - 2; xx <= dx + 2; xx++) cv.set( xx, y, c.lit( wallCol, 0.6f ) );
-				for (int r = 0; r < 3; r++) for (int xx = dx - r; xx <= dx + r; xx++) cv.set( xx, ridgeY - 1 + r, c.lit( roofCol, 0.7f ) );
-				window( c, cv, s ^ 99, dx - 1, ridgeY + 3, 3, night, frame );
+				int dx = cx + (hash( s, 7, 7 ) % 2 == 0 ? -w / 5 : w / 5);
+				for (int y = ridgeY + 3; y <= ridgeY + roofH - 1; y++) for (int xx = dx - 2; xx <= dx + 2; xx++) cv.set( xx, y, c.lit( wallCol, 0.66f ) );
+				for (int r = 0; r < 4; r++) for (int xx = dx - r; xx <= dx + r; xx++) cv.set( xx, ridgeY - 1 + r, c.lit( roofCol, r == 3 ? 0.4f : 0.8f ) );
+				boolean sh = shutters, bx = boxes;
+				shutters = false; boxes = false;
+				window( c, cv, s ^ 99, dx - 1, ridgeY + 4, 3, night, frame );
+				shutters = sh; boxes = bx;
 			}
 		}
 		if (c.snow) snowOn( c, cv, s, wallTop );
-
-		// ---- the chimney ----
-		int chX = x0 + (h.gable ? w / 2 + (hash( s, 2, 2 ) % 2 == 0 ? -w / 4 : w / 4) : w / 4 + hash( s, 2, 3 ) % Math.max( 1, w / 2 ));
-		int chTop = ridgeY + (h.gable ? roofH / 2 - 3 : -2);
-		for (int y = chTop; y <= chTop + 6; y++){ cv.set( chX, y, c.lit( 0x5a4a44, 0.5f - 0.2f * lit ) ); cv.set( chX + 1, y, c.lit( 0x5a4a44, 0.5f + 0.2f * lit ) ); }
-		cv.set( chX - 1, chTop, c.lit( 0x6a5a54, 0.6f ) ); cv.set( chX + 2, chTop, c.lit( 0x6a5a54, 0.6f ) );
-		chimneyMark = new int[]{ chX, chTop - 2 };
 
 		cv.outline( c.rim( wallCol ) );
 		return cv;
@@ -401,17 +463,20 @@ public final class SkyTown {
 		float exposure = 0.55f + 0.3f * side;
 		switch (roof){
 			case THATCH:
-				//straw: horizontal strokes in two tones, ragged at the eaves
-				if (noise( s, dx, y ) > 0.7f) exposure -= 0.18f;
-				if ((y % 2) == 0 && noise( s, dx + 7, y ) > 0.4f) exposure += 0.1f;
+				//straw laid in thick courses, a few darker strands in each
+				if (row % 4 == 3) exposure -= 0.16f;
+				else if (row % 4 == 0) exposure += 0.08f;
+				else if (hash( s, dx, row / 2 ) % 5 == 0) exposure -= 0.08f;
 				break;
 			case SLATE:
-				if (row % 2 == 1 && (dx + row / 2) % 3 == 0) exposure -= 0.2f;
+				if (row % 2 == 1) exposure -= 0.1f;
+				if (Math.floorMod( dx + (row / 2) * 2, 5 ) == 0) exposure -= 0.14f;
 				break;
 			default:
-				//the courses of tiles
-				if (row % 3 == 2) exposure -= 0.18f;
-				else if ((dx + row) % 4 == 0) exposure -= 0.08f;
+				//courses of tiles: a lit lip, a shaded foot, the joints staggered course to course
+				if (row % 3 == 0) exposure += 0.12f;
+				else if (row % 3 == 2) exposure -= 0.2f;
+				else if (Math.floorMod( dx + (row / 3) * 2, 4 ) == 0) exposure -= 0.1f;
 		}
 		return c.lit( roofCol, exposure );
 	}
@@ -431,14 +496,18 @@ public final class SkyTown {
 		}
 		for (int yy = -1; yy <= h; yy++){ cv.set( x - 1, y + yy, c.lit( frame, 0.5f ) ); cv.set( x + w, y + yy, c.lit( frame, 0.5f ) ); }
 		for (int xx = 0; xx < w; xx++){ cv.set( x + xx, y - 1, c.lit( frame, 0.55f ) ); cv.set( x + xx, y + h, c.lit( frame, 0.4f ) ); }
-		//shutters on some, a flower box on others
-		int extra = hash( s, 3, 3 ) % 5;
-		if (extra == 0){
-			int sh = c.lit( 0x4a6a4a, 0.55f );
-			for (int yy = 0; yy < h; yy++){ cv.set( x - 2, y + yy, sh ); cv.set( x + w + 1, y + yy, sh ); }
-		} else if (extra == 1 && (c.spring() || c.summer())){
-			for (int xx = -1; xx <= w; xx++) cv.set( x + xx, y + h + 1, c.lit( 0x5a3a24, 0.5f ) );
-			for (int xx = 0; xx < w; xx++) cv.set( x + xx, y + h, c.lit( hash( s, xx, 4 ) % 2 == 0 ? 0xe04858 : 0x4a8a3a, 0.8f ) );
+		//the sill
+		for (int xx = -1; xx <= w; xx++) cv.set( x + xx, y + h, c.lit( mix( frame, 0xc8c0b0, 0.5f ), 0.75f ) );
+		if (shutters){
+			int sh = c.lit( 0x3e6a52, 0.6f ), shD = c.lit( 0x3e6a52, 0.4f );
+			for (int yy = 0; yy < h; yy++){
+				cv.set( x - 2, y + yy, yy % 2 == 0 ? sh : shD ); cv.set( x + w + 1, y + yy, yy % 2 == 0 ? sh : shD );
+				if (size >= 4){ cv.set( x - 3, y + yy, yy % 2 == 0 ? sh : shD ); cv.set( x + w + 2, y + yy, yy % 2 == 0 ? sh : shD ); }
+			}
+		}
+		if (boxes){
+			for (int xx = -1; xx <= w; xx++) cv.set( x + xx, y + h + 1, c.lit( 0x5a3a24, 0.55f ) );
+			for (int xx = -1; xx <= w; xx++) cv.set( x + xx, y + h, c.lit( (xx & 1) == 0 ? (hash( s, xx, 4 ) % 2 == 0 ? 0xe04858 : 0xf0c040) : 0x4a8a3a, 0.85f ) );
 		}
 		if (litWin){
 			//light spills onto the wall either side
@@ -610,15 +679,16 @@ public final class SkyTown {
 		for (int y = c.skyHorizon + 4; y < c.H; y++){
 			float t = clamp01( (y - (c.skyHorizon + 4)) / (float)(c.H - c.skyHorizon - 4) );
 			int cx = Math.round( toX + (from - toX) * t );
-			int half = Math.round( 2 + 15 * t * t ) + (hash( s, y, 70 ) % 3) - 1;
+			int half = Math.round( 2 + 15 * t * t );
+			int slab = t < 0.35f ? 2 : t < 0.7f ? 4 : 6;
 			for (int x = cx - half; x <= cx + half; x++){
 				if (x < 0 || x >= c.W) continue;
 				int under = get( land, x, y - top );
 				if (under == -1) continue;
-				boolean edge = Math.abs( x - cx ) >= half - 1;
-				if (edge && hash( s, x, y ) % 3 == 0) continue;   //a worn, uneven edge
-				int col = edge ? scale( under, 0.86f ) : mix( under, c.lit( 0xb4ac9a, 0.75f ), 0.45f );
-				put( x, y, col );
+				boolean edge = Math.abs( x - cx ) == half;
+				boolean joint = slab > 2 && (y % slab == 0 || Math.floorMod( x - cx + ((y / slab) & 1) * slab, slab * 2 ) == 0);
+				int flag = mix( under, c.lit( 0xc4bca8, 0.8f ), 0.55f );
+				put( x, y, edge ? scale( under, 0.8f ) : joint ? scale( flag, 0.88f ) : flag );
 			}
 		}
 	}

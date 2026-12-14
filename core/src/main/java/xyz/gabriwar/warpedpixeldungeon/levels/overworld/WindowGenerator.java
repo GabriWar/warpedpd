@@ -255,13 +255,15 @@ public final class WindowGenerator {
 		w.field = new boolean[WIDTH * HEIGHT];
 		if (altitude == 0) w.biome = new byte[WIDTH * HEIGHT];
 		if (altitude != 0) w.rock = new boolean[WIDTH * HEIGHT];
-		w.firedamp = altitude <= LayerHazards.FIREDAMP_TOP ? new boolean[WIDTH * HEIGHT] : null;
+		w.firedamp = WorldLayers.tier( altitude ) <= LayerHazards.FIREDAMP_TOP ? new boolean[WIDTH * HEIGHT] : null;
 		if (altitude == 0){
 			surface( seed, ox, oy, shift, w );
 		} else if (altitude > 0){
 			mountain( seed, altitude, ox, oy, shift, w );
 		} else {
 			caves( seed, altitude, ox, oy, w );
+			//the dungeon floor that stands in this slice overwrites it (levels/DungeonStack)
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.stamp( w, ox, oy, WIDTH, HEIGHT, false );
 		}
 		//the ring goes solid before the water is tiered: it is shore, so the
 		//water along it stays the wadeable shelf
@@ -275,6 +277,7 @@ public final class WindowGenerator {
 		if (altitude != 0){
 			w.veins = new byte[WIDTH * HEIGHT];
 			Ores.veins( seed, altitude, ox, oy, WIDTH, HEIGHT, w.rock, w.veins );
+			if (altitude < 0) xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.stamp( w, ox, oy, WIDTH, HEIGHT, true );
 			//an ore vein runs in rock: its face is stone whatever lies over it
 			if (w.earth != null){
 				for (int c = 0; c < w.earth.length; c++) if (w.veins[c] != 0) w.earth[c] = false;
@@ -563,6 +566,11 @@ public final class WindowGenerator {
 		int t = WorldModel.caveTerrain( seed, wx, wy, altitude, cs );
 		int surfaceTier = -altitude < WorldModel.WATER_TIERS ? surfaceWaterTier( seed, wx, wy ) : 0;
 		return surfaceTier > -altitude ? Terrain.WATER : t;
+	}
+
+	/** The natural ground of a cave slice on a world cell (levels/DungeonStack lays a floor over it). */
+	public static int caveGround( long seed, int altitude, int wx, int wy ){
+		return naturalCaveTerrain( seed, altitude, wx, wy );
 	}
 
 	/** Does caves() put a way between slices on this cell (a cave exit, a ladder up or down, a
@@ -1628,6 +1636,136 @@ public final class WindowGenerator {
 				}
 			}
 		}
+		//last, on what is still bare: the stretches of a border where two grounds run into each other
+		if (base.altitude >= 0) fadeBorders( seed, ox, oy, map, base, ground, edges );
 		return new int[][]{ ground, edges, canopy };
+	}
+
+	/** how many cells either side of a border a fade may reach */
+	static final int FADE_MAX = 5;
+
+	/**
+	 * How far the two grounds of a border run into each other round a world cell: 1 where they
+	 * meet on a line (the lapping edge alone, as every border was), up to FADE_MAX where the one
+	 * thins out over the other. A slow field of the world, so a border is sharp along one stretch
+	 * and loose along the next, and both sides of it agree.
+	 */
+	static int fadeReach( long seed, int wx, int wy ){
+		float n = WorldModel.fbm( seed ^ 0xFADE0L, wx / 46f + 11f, wy / 46f - 7f, 2 );
+		if (n < 0.44f) return 1;
+		if (n < 0.50f) return 2;
+		if (n < 0.56f) return 3;
+		if (n < 0.62f) return 4;
+		return FADE_MAX;
+	}
+
+	//the ground a cell shows for a fade (blendFamily: 1 bare, 2 grass, 3 sand, 4 snow), 0 for what
+	//takes no part: a road, ice, a ploughed field, the town's painted ground, a way between slices,
+	//anything that is no ground
+	private static int fadeFamily( int[] map, Window base, int cell, int wx, int wy ){
+		int t = map[cell];
+		if (t == Terrain.DIRT_PATH || t == Terrain.FURROWED_GRASS || t == Terrain.FROZEN_WATER || t == Terrain.MUD) return 0;
+		if (base.link != null && base.link[cell] != 0) return 0;
+		int f = familyOf( map, base.frozen, base.field, cell );
+		if (f <= 0) return 0;
+		if (Math.abs( wx ) < 96 && Math.abs( wy ) < 96 && WorldStructures.townCell( wx, wy ) != -1) return 0;
+		return f;
+	}
+
+	//the fade tile's material of each family: bare earth, grass, sand, snow
+	private static final int[] FADE_MATERIAL = { -1, 3, 2, 1, 0 };
+
+	/**
+	 * The loose borders: where fadeReach says so, the cells either side of a border between two
+	 * grounds wear tufts of the other ground (OverworldDress.fade), thick by the border and thin
+	 * at the reach's end - on the weaker ground from the border out to the reach, on the
+	 * stronger one a cell less. A cell's distance is counted through its own ground alone, so a
+	 * road, a wall or a river ends a fade. Drawn only where the layer is still bare (the ground
+	 * layer, or the edges where the lapping edge has the ground), so nothing laid before is lost.
+	 */
+	static void fadeBorders( long seed, int ox, int oy, int[] map, Window base, int[] ground, int[] edges ){
+		final int w = WIDTH, n = map.length;
+		byte[] fam = new byte[n], dist = new byte[n], other = new byte[n];
+		boolean any = false;
+		for (int y = 0; y < HEIGHT; y++){
+			for (int x = 0; x < w; x++){
+				int c = x + y * w;
+				fam[c] = (byte) fadeFamily( map, base, c, ox + x, oy + y );
+			}
+		}
+		final int[] side = { -w, 1, w, -1 };
+		//a border is between two patches of ground: a lone bush on the sand, or one bare cell in a
+		//meadow, is no patch (three of its eight neighbours must show its ground)
+		boolean[] patch = new boolean[n];
+		for (int y = 1; y < HEIGHT-1; y++){
+			for (int x = 1; x < w-1; x++){
+				int c = x + y * w, f = fam[c], same = 0;
+				if (f == 0) continue;
+				for (int dy = -1; dy <= 1; dy++){
+					for (int dx = -1; dx <= 1; dx++){
+						if (fam[c + dx + dy * w] == f) same++;
+					}
+				}
+				patch[c] = same >= 4;   //itself and three more
+			}
+		}
+		for (int y = 1; y < HEIGHT-1; y++){
+			for (int x = 1; x < w-1; x++){
+				int c = x + y * w, f = fam[c];
+				if (f == 0) continue;
+				//(a lone cell starts no fade, but lying by a patch of another ground it takes that
+				//ground's tufts like any other, so it melts into the fade round it)
+				for (int s : side){
+					int g = fam[c + s];
+					if (!patch[c + s]) continue;
+					if (g != 0 && g != f && g > other[c]){
+						other[c] = (byte) g;
+						dist[c] = 1;
+						any = true;
+					}
+				}
+			}
+		}
+		if (!any) return;
+		for (int k = 2; k <= FADE_MAX; k++){
+			for (int y = 1; y < HEIGHT-1; y++){
+				for (int x = 1; x < w-1; x++){
+					int c = x + y * w;
+					if (fam[c] == 0 || dist[c] != 0) continue;
+					if (!patch[c]) continue;
+					for (int s : side){
+						int m = c + s;
+						if (fam[m] == fam[c] && dist[m] == k - 1 && other[m] > other[c]) other[c] = other[m];
+					}
+					if (other[c] != 0) dist[c] = (byte) -k;   //marked, and not yet a step for this pass
+				}
+			}
+			for (int c = 0; c < n; c++) if (dist[c] == -k) dist[c] = (byte) k;
+		}
+		for (int y = 1; y < HEIGHT-1; y++){
+			for (int x = 1; x < w-1; x++){
+				int c = x + y * w, d = dist[c];
+				if (d == 0) continue;
+				int wx = ox + x, wy = oy + y;
+				int reach = fadeReach( seed, wx, wy );
+				if (reach < 2) continue;
+				boolean weaker = other[c] > fam[c];
+				float t;
+				if (weaker){
+					if (d > reach) continue;
+					t = (d - 0.5f) / reach;
+				} else {
+					if (d > reach - 1) continue;
+					t = d / (float) reach;
+				}
+				//a cell's own lean, so the bands of a fade break up instead of running in rows
+				t += ((dressHash( seed, wx, wy, 0xFADE7L ) >>> 8 & 0xFF) / 255f - 0.5f) * 0.12f;
+				int level = Math.max( 0, Math.min( OverworldDress.FADE_LEVELS - 1, (int) (t * OverworldDress.FADE_LEVELS) ) );
+				int tile = OverworldDress.fade( FADE_MATERIAL[other[c]], level,
+						(int) Math.floorMod( dressHash( seed, wx, wy, 0xFADE5L ), OverworldDress.FADE_VERSIONS ) );
+				if (ground[c] == -1) ground[c] = tile;
+				else if (edges[c] == -1 && OverworldDress.isBlend( ground[c] )) edges[c] = tile;
+			}
+		}
 	}
 }

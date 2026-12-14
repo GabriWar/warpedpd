@@ -108,4 +108,13 @@ public class SliceGroundLayer extends CustomTilemap {
 		}
 		return create( data, tileW );
 	}
+
+	/** A layer replaced by a newer one of its place (GameScene's BelowGround has let go of it). */
+	public void destroy(){
+		if (vis != null){
+			vis.killAndErase();
+			vis.destroy();
+			vis = null;
+		}
+	}
 }

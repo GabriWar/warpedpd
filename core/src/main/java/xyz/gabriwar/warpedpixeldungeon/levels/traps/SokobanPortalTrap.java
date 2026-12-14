@@ -57,7 +57,8 @@ public class SokobanPortalTrap extends Trap {
 
 		if (ch instanceof Hero && destPos != -1) {
 			// Teleport the hero to the destination cell
-			if (ScrollOfTeleportation.teleportToLocation(ch, destPos)) {
+			//across to the far side: no walk leads there, that is what the portal is for
+			if (ScrollOfTeleportation.teleportAcross(ch, destPos)) {
 				SpatialSound.play(Assets.Sounds.TELEPORT, ch);
 				CellEmitter.get(pos).burst(Speck.factory(Speck.LIGHT), 4);
 				CellEmitter.get(destPos).burst(Speck.factory(Speck.LIGHT), 4);

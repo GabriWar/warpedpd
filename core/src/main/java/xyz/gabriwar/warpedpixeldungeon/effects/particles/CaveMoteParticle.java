@@ -37,6 +37,7 @@ import xyz.gabriwar.warpedpixeldungeon.effects.WeatherSprites;
 import xyz.gabriwar.warpedpixeldungeon.levels.overworld.CaveLife;
 import xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldFauna;
 import xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel;
+import xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers;
 
 /**
  * The air of the world's caves (levels/overworld/CaveLife): a mote of dust drifting in a
@@ -97,7 +98,7 @@ public class CaveMoteParticle extends WeatherParticle {
 		switch (kind){
 			case MOTE:
 				frame( WeatherSprites.SPECK_1 );
-				color( altitude <= OverworldFauna.DEEP_CAVES ? 0xAEB8E6 : 0xC9BFA6 );
+				color( WorldLayers.tier( altitude ) <= OverworldFauna.DEEP_CAVES ? 0xAEB8E6 : 0xC9BFA6 );
 				speed.set( Random.Float( -2.5f, 2.5f ), Random.Float( -2f, 1.5f ) );
 				left = lifespan = Random.Float( 5f, 9f );
 				peak = 0.45f;

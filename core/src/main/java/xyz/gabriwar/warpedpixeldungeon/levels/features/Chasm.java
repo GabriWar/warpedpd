@@ -107,6 +107,8 @@ public class Chasm implements Hero.Doom {
 	public static void heroFall( int pos ) {
 
 		jumpConfirmed = false;
+		//the cell he falls from: off a floor of the dungeon's stack he lands under it (levels/DungeonStack)
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.fallFrom = pos;
 
 		//the hero's own fall, wherever the pit he steps into
 		SpatialSound.play( Assets.Sounds.FALLING, Dungeon.hero );
@@ -180,6 +182,17 @@ public class Chasm implements Hero.Doom {
 	public static void heroLand() {
 		
 		Hero hero = Dungeon.hero;
+
+		//a fall down the dungeon's stack (levels/DungeonStack): how many floors it went, and
+		//whether a living boss's floor ended it
+		int floors = Math.max( 1, xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.floorsFallen );
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.floorsFallen = 0;
+		if (xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.stoppedByMagic){
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.stoppedByMagic = false;
+			GLog.w( Messages.get( Chasm.class, "boss_magic" ) );
+		} else if (floors > 1){
+			GLog.w( Messages.get( Chasm.class, "fell_floors", floors ) );
+		}
 		
 		ElixirOfFeatherFall.FeatherBuff b = hero.buff(ElixirOfFeatherFall.FeatherBuff.class);
 
@@ -209,6 +222,11 @@ public class Chasm implements Hero.Doom {
 		//Hero has a 50% chance to bleed out at 66% HP, and begins to risk instant-death at 25%
 		Buff.affect( hero, Bleeding.class).set( Math.round(hero.HT / (6f + (6f*(hero.HP/(float)hero.HT))) * (1f - sure)), Chasm.class);
 		hero.damage( Math.round( Math.max( hero.HP / 2, Random.NormalIntRange( hero.HP / 2, hero.HT / 4 )) * (1f - sure) ), new Chasm() );
+		//every floor more he fell through is another such blow, which alone never kills
+		for (int i = 1; i < floors && hero.isAlive(); i++){
+			int more = Math.min( hero.HP - 1, Math.round( hero.HP / 2f * (1f - sure) ) );
+			if (more > 0) hero.damage( more, new Chasm() );
+		}
 		//a SUREFOOT line's landing: a ring and a glint at his feet
 		xyz.gabriwar.warpedpixeldungeon.effects.fx.enchant.LineLooks.landed( hero, sure );
 	}
@@ -278,6 +296,14 @@ public class Chasm implements Hero.Doom {
 			fallen.world = true;
 			fallen.wx = ow.worldX() + mob.pos % ow.width();
 			fallen.wy = ow.worldY() + mob.pos / ow.width();
+		} else {
+			//off a floor of the dungeon's stack it lands under where it fell
+			int[] at = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.worldCell( mob.pos );
+			if (at != null){
+				fallen.stack = true;
+				fallen.wx = at[0];
+				fallen.wy = at[1];
+			}
 		}
 		//the landing takes 80% of its maximum health; it had more than that, so it lives
 		mob.HP = Math.max( 1, mob.HP - Math.round( SURVIVE_HEALTH * mob.HT ) );

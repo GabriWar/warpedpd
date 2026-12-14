@@ -1698,7 +1698,7 @@ public final class DebugScenes {
 	 */
 	public static CaveSites.Site caveSite( long seed, CaveSites.Type type, int altitude ){
 		ArrayList<Integer> slices = new ArrayList<>();
-		for (int a = type.shallowest; a >= type.deepest; a--) slices.add( a );
+		for (int a = -1; WorldLayers.exists( a ); a--) if (type.at( a )) slices.add( a );
 		java.util.Collections.sort( slices, ( a, b ) -> Math.abs( a - altitude ) - Math.abs( b - altitude ) );
 		for (boolean shaft : type == CaveSites.Type.MINE ? new boolean[]{ true, false } : new boolean[]{ false }){
 			for (int a : slices){

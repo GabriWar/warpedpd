@@ -87,7 +87,10 @@ public class DisarmingTrap extends Trap{
 				int tries = 50;
 				do {
 					cell = Dungeon.level.randomRespawnCell( null );
-					if (tries-- < 0 && cell != -1) break;
+					//(with or without a cell: a floor that offers none left this loop running for good,
+					//a 20 s freeze in a player's report on 27.4.8)
+					if (tries-- < 0) break;
+					if (cell == -1) continue;
 
 					PathFinder.buildDistanceMap(pos, Dungeon.level.passable);
 				} while (cell == -1 || PathFinder.distance[cell] < 10 || PathFinder.distance[cell] > 20);

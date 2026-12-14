@@ -177,17 +177,88 @@ public class Item implements Bundlable {
 		if (action.equals( AC_DROP )) {
 
 			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
-				doDrop(hero);
+				if (asksHowMany( hero )) {
+					GameScene.show( new xyz.gabriwar.warpedpixeldungeon.windows.WndHowMany( this, "drop" ) {
+						@Override
+						protected void onPick( int amount ) {
+							dropSome( hero, amount );
+						}
+					} );
+				} else {
+					doDrop(hero);
+				}
 			}
 
 		} else if (action.equals( AC_THROW )) {
 
 			if (hero.belongings.backpack.contains(this) || isEquipped(hero)) {
-				doThrow(hero);
+				if (throwableAsStack() && asksHowMany( hero )) {
+					GameScene.show( new xyz.gabriwar.warpedpixeldungeon.windows.WndHowMany( this, "throw" ) {
+						@Override
+						protected void onPick( int amount ) {
+							curUser = hero;
+							curItem = Item.this;
+							throwing = amount;
+							doThrow(hero);
+						}
+					} );
+				} else {
+					doThrow(hero);
+				}
 			}
 
 		}
 	}
+
+	//a stack in the pack of the player at this screen asks how many: never a remote hero's
+	//(the host would open the window on its own screen), never a lone item
+	private boolean asksHowMany( Hero hero ) {
+		return stackable && quantity > 1 && hero == Dungeon.hero && !hero.isRemote && !isEquipped( hero );
+	}
+
+	/** Drops `amount` of the stack: all of it the usual way (doDrop), or a part split off and
+	 *  dropped as its own item, so what an item does on being dropped happens to that part. */
+	public void dropSome( Hero hero, int amount ) {
+		if (amount >= quantity) {
+			doDrop( hero );
+			return;
+		}
+		Item part = split( amount );
+		if (part == null) return;
+		updateQuickslot();
+		part.doDrop( hero );
+	}
+
+	/** Can a stack of this be thrown at once? Only what simply lands where it is thrown: not a
+	 *  weapon (a thrown weapon hits one by one), nor whatever does something on landing - a
+	 *  potion shatters, a seed takes root, a bomb or a stone goes off. Item.onThrow is the plain
+	 *  landing; ThrowAsStackTest fails for any item that overrides it and is not left out here. */
+	public boolean throwableAsStack() {
+		return !(this instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.Weapon
+				|| this instanceof KindOfWeapon
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.items.potions.Potion
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.plants.Plant.Seed
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.items.bombs.Bomb
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.items.bombs.FusedTomato
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.items.stones.Runestone
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.items.food.Blandfruit
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.items.spells.BeaconOfReturning
+				|| this instanceof Honeypot
+				|| this instanceof SteelHoneypot
+				|| this instanceof LiquidMetal
+				|| this instanceof OrbOfZot
+				|| this instanceof ActiveMrDestructo
+				|| this instanceof ActiveMrDestructo2
+				|| this instanceof SeekingBombItem
+				|| this instanceof SeekingClusterBombItem
+				|| this instanceof Honeypot.ShatteredPot
+				|| this instanceof SteelHoneypot.SteelShatteredPot
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.actors.mobs.Tengu.BombAbility.BombItem
+				|| this instanceof xyz.gabriwar.warpedpixeldungeon.actors.mobs.Tengu.ShockerAbility.ShockerItem);
+	}
+
+	//how many the next cast throws at once (WndHowMany); one unless a stack was asked for
+	private int throwing = 1;
 
 	//can be overridden if default action is variable
 	public String defaultAction(){
@@ -432,6 +503,16 @@ public class Item implements Bundlable {
 		}
 	}
 	
+	//`amount` of the stack out of the container: one (detach), all of it, or a part split off
+	private Item detachSome( Bag container, int amount ) {
+		if (amount <= 1) return detach( container );
+		if (amount >= quantity) return detachAll( container );
+		Item part = split( amount );
+		updateQuickslot();
+		if (part != null) part.onDetach();
+		return part;
+	}
+
 	public final Item detachAll( Bag container ) {
 		Dungeon.quickslot.clearItem( this );
 
@@ -764,7 +845,11 @@ public class Item implements Bundlable {
 	}
 	
 	public void cast( final Hero user, final int dst ) {
-		
+
+		//a stack asked for goes all at once; the next throw is one again
+		final int amount = throwing;
+		throwing = 1;
+
 		final int cell = throwPos( user, dst );
 		user.sprite.zap( cell );
 		user.busy();
@@ -785,7 +870,7 @@ public class Item implements Bundlable {
 						@Override
 						public void call() {
 							curUser = user;
-							Item i = Item.this.detach(user.belongings.backpack);
+							Item i = Item.this.detachSome(user.belongings.backpack, amount);
 							if (i != null) i.onThrow(cell);
 							if (curUser.hasTalent(Talent.IMPROVISED_PROJECTILES)
 									&& !(Item.this instanceof MissileWeapon)
@@ -813,7 +898,7 @@ public class Item implements Bundlable {
 						@Override
 						public void call() {
 							curUser = user;
-							Item i = Item.this.detach(user.belongings.backpack);
+							Item i = Item.this.detachSome(user.belongings.backpack, amount);
 							user.spend(delay);
 							if (i != null) i.onThrow(cell);
 							user.next();
@@ -842,6 +927,8 @@ public class Item implements Bundlable {
 		public void onSelect( Integer target ) {
 			if (target != null) {
 				curItem.cast( curUser, target );
+			} else if (curItem != null) {
+				curItem.throwing = 1;   //the throw was called off: a stack asked for is forgotten
 			}
 		}
 		@Override

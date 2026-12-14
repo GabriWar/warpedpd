@@ -369,7 +369,7 @@ public class TownPortalGateTest {
 				Math.abs( WorldStructures.TOWN_PORTAL % WorldStructures.TOWN_SIZE - WorldStructures.TOWN_SIZE / 2 ),
 				Math.abs( WorldStructures.TOWN_PORTAL / WorldStructures.TOWN_SIZE - WorldStructures.TOWN_SIZE / 2 ) ) <= 4 );
 		ArrayList<Integer> used = new ArrayList<>( Arrays.asList( WorldStructures.TOWN_PLAZA, WorldStructures.TOWN_MINE_GATE,
-				WorldStructures.TOWN_DUNGEON_GATE, WorldStructures.TOWN_TEMPLE_DOOR, WorldStructures.TOWN_ALTAR, Waystones.TOWN_CELL ) );
+				WorldStructures.TOWN_DUNGEON_GATE, WorldStructures.TOWN_TEMPLE_DOOR, Waystones.TOWN_CELL ) );
 		for (int d : WorldStructures.TOWN_DOORS) used.add( d );
 		for (Object[] home : ow.sleeperHomes()) used.add( (Integer) home[1] );
 		for (int c : (int[]) staticField( "TOWN_CHESTS" )) used.add( c );

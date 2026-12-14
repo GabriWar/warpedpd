@@ -43,12 +43,19 @@ public class PotionOfStrength extends Potion {
 		talentFactor = 2f;
 	}
 	
+	/** The points this drink gives, added to the hero: the first one of a run gives two. */
+	public static int strengthen( Hero hero ){
+		int gain = xyz.gabriwar.warpedpixeldungeon.Dungeon.LimitedDrops.STRENGTH_DRUNK.count++ == 0 ? 2 : 1;
+		hero.STR += gain;
+		return gain;
+	}
+
 	@Override
 	public void apply( Hero hero ) {
 		identify();
 
-		hero.STR++;
-		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
+		int gain = strengthen( hero );
+		hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, Integer.toString( gain ), FloatingText.STRENGTH);
 		ItemFx.strength( hero );
 
 		GLog.p( Messages.get(this, "msg", hero.STR()) );

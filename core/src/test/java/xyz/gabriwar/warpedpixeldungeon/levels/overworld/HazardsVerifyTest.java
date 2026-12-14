@@ -64,6 +64,13 @@ import static org.junit.Assert.assertTrue;
  */
 public class HazardsVerifyTest {
 
+	//these are the twelve slices of a run begun before the dungeon stood in the caves; a test
+	//elsewhere that starts a run (Dungeon.init) leaves the 25 on
+	@org.junit.Before
+	public void legacySlices(){
+		xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers.deep = false;
+	}
+
 	private static final long SEED = 0x5EED0F7EA7L;
 	private static final int W = WindowGenerator.WIDTH, H = WindowGenerator.HEIGHT;
 

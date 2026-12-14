@@ -459,6 +459,10 @@ public class Hero extends Char {
 			strBonus += buff.boost();
 		}
 
+		if (buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.MuscleTonic.class) != null){
+			strBonus++;
+		}
+
 		if (hasTalent(Talent.STRONGMAN)){
 			strBonus += (int)Math.floor(STR * (0.03f + 0.05f*pointsInTalent(Talent.STRONGMAN)));
 		}
@@ -1335,6 +1339,14 @@ public class Hero extends Char {
 		if (Dungeon.debugInfiniteMana) MP = MT;
 		//also catches a direct HP cost or a lethal write outside damage()
 		if (debugInfiniteHealth) HP = HT;
+
+		//across the line between a dungeon floor and the cave it stands in (levels/DungeonStack):
+		//the other level takes over, as a stair's would, and no turn goes on meanwhile
+		if (isAlive() && !isRemote && xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.handOver( this )){
+			curAction = null;
+			ready = false;
+			return false;
+		}
 
 		//the waypoint march does not stop for ANYTHING - every act while it runs,
 		//the march seats its leg RIGHT HERE on the actor thread, so this same act
@@ -3856,6 +3868,13 @@ public class Hero extends Char {
 			updateHT( true );
 			attackSkill++;
 			defenseSkill++;
+
+			//every tenth level is a point of strength
+			if (lvl % 10 == 0){
+				STR++;
+				GLog.p( Messages.get(this, "level_str", STR()) );
+				Badges.validateStrengthAttained();
+			}
 
 			// skills system: every class grows a mana pool as it levels,
 			// on top of the WndLevelUp magic choice (+2 MT each)

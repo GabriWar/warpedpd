@@ -197,7 +197,8 @@ public class CavesLevel extends RegularLevel {
 			return false;
 		}
 
-		if (transition.type == LevelTransition.Type.BRANCH_EXIT
+		//(the mines' stair only: a way out to the caves beside the floor is no part of the quest)
+		if (transition.type == LevelTransition.Type.BRANCH_EXIT && transition.destBranch == 1
 				&& (!Blacksmith.Quest.given(hero) || Blacksmith.Quest.completedBy(hero) || !Blacksmith.Quest.started())) {
 
 			Blacksmith smith = null;

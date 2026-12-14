@@ -77,6 +77,13 @@ import static org.junit.Assert.fail;
  */
 public class GuideGraphTest {
 
+	//these are the twelve slices of a run begun before the dungeon stood in the caves; a test
+	//elsewhere that starts a run (Dungeon.init) leaves the 25 on
+	@org.junit.Before
+	public void legacySlices(){
+		xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers.deep = false;
+	}
+
 	private static final String GUIDE = "src/main/assets/messages/guide/guide.properties";
 	private static final String SCENES = "src/main/assets/messages/scenes/scenes.properties";
 

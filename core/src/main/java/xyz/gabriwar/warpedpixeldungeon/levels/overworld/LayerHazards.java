@@ -88,8 +88,9 @@ public final class LayerHazards {
 
 	/** Does this 16x16 world block of a deep cave slice hold a pocket? More of them deeper. */
 	static boolean pocketBlock( long seed, int bx, int by, int altitude ){
-		if (altitude > FIREDAMP_TOP || !WorldLayers.exists( altitude )) return false;
-		int odds = Math.max( 4, 10 + (altitude - FIREDAMP_TOP) );
+		int tier = WorldLayers.tier( altitude );
+		if (tier > FIREDAMP_TOP || !WorldLayers.exists( altitude )) return false;
+		int odds = Math.max( 4, 10 + (tier - FIREDAMP_TOP) );
 		return Math.floorMod( WorldModel.linkHash( seed ^ 0xF1DA4BL, bx, by, altitude ), odds ) == 0;
 	}
 
@@ -151,7 +152,7 @@ public final class LayerHazards {
 	 * come first: most cells leave on the block hash.
 	 */
 	public static boolean gassy( long seed, int wx, int wy, int altitude, WorldModel.CaveSample cs, int t ){
-		if (altitude > FIREDAMP_TOP || !WorldLayers.exists( altitude ) || !cs.open) return false;
+		if (WorldLayers.tier( altitude ) > FIREDAMP_TOP || !WorldLayers.exists( altitude ) || !cs.open) return false;
 		if (t != Terrain.EMPTY && t != Terrain.EMPTY_DECO && t != Terrain.MUSHROOM_PATCH) return false;
 		if (!pocketBlock( seed, Math.floorDiv( wx, POCKET_BLOCK ), Math.floorDiv( wy, POCKET_BLOCK ), altitude )) return false;
 		boolean chamber = cs.chamber > WorldModel.chamberLevel( altitude );
@@ -217,7 +218,7 @@ public final class LayerHazards {
 	}
 
 	static float looseLevel( int altitude ){
-		return 0.66f - 0.012f * (-altitude - 1);
+		return 0.66f - 0.012f * (-WorldLayers.tier( altitude ) - 1);
 	}
 
 	static boolean openCell( int t ){
@@ -253,7 +254,7 @@ public final class LayerHazards {
 	/** The chance a blow of the pick brings the roof down: caves only, worse deeper, at most 60%. */
 	public static float collapseChance( boolean loose, boolean unsupported, int altitude ){
 		if (altitude >= 0) return 0f;
-		int d = -altitude - 1;
+		int d = -WorldLayers.tier( altitude ) - 1;
 		float p = (unsupported ? 0.20f + 0.02f * d : 0f) + (loose ? 0.08f + 0.015f * d : 0f);
 		return Math.min( 0.6f, p );
 	}

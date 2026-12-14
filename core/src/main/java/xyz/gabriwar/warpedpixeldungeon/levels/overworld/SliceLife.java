@@ -86,7 +86,7 @@ abstract class SliceLife {
 			case BATS: case FLITTER: case DRIP: case GLOW: case MOTE: case FISH: case SOUND:
 				return altitude < 0;
 			case SPORE: case EMBER:
-				return altitude <= OverworldFauna.DEEP_CAVES;
+				return WorldLayers.tier( altitude ) <= OverworldFauna.DEEP_CAVES;
 			case EAGLE:
 				return altitude > 0 && phase == Phase.DAY && sky != OverworldCritters.Sky.FOUL;
 			case MARMOT:

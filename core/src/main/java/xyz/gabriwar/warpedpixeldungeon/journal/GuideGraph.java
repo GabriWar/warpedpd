@@ -43,6 +43,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Zot;
 import xyz.gabriwar.warpedpixeldungeon.items.Item;
 import xyz.gabriwar.warpedpixeldungeon.items.journal.DescentPage;
 import xyz.gabriwar.warpedpixeldungeon.items.keys.Key;
+import xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers;
 import xyz.gabriwar.warpedpixeldungeon.items.wands.Wand;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.plants.Plant;
@@ -293,8 +294,11 @@ public class GuideGraph {
 			}
 			if (depth >= TOP_PEAK && depth <= FIRST_PEAK) tags.add( TAG_MOUNTAINS );
 			if (depth >= TOP_PEAK && depth <= HEIGHTS_FROM) tags.add( TAG_HEIGHTS );
-			if (depth >= FIRST_CAVE && depth <= LAST_CAVE) tags.add( TAG_CAVES );
-			if (depth >= DEEP_CAVES_FROM && depth <= LAST_CAVE) tags.add( TAG_CAVES_DEEP );
+			//a cave slice counts by the content it carries (WorldLayers.tier): a deep run has more of them
+			int cave = depth >= FIRST_CAVE && WorldLayers.isLayerDepth( depth )
+					? WorldLayers.tier( WorldLayers.altitudeOf( depth ) ) : 0;
+			if (cave < 0) tags.add( TAG_CAVES );
+			if (cave <= FIRST_CAVE - 1 - DEEP_CAVES_FROM) tags.add( TAG_CAVES_DEEP );
 		} else if (branch == TOWN_INTERIORS){
 			tags.add( TAG_TOWN_INSIDE );
 		} else if (branch == VILLAGE_HOUSE){
@@ -796,6 +800,7 @@ public class GuideGraph {
 		topics.child( page( "topic_loot", TOPIC, Icons.GOLD ).floor( 6 ) );
 		topics.child( page( "topic_rooms", TOPIC, Icons.STAIRS_SECRETS ).floor( 7 ) );
 		topics.child( page( "topic_rituals", TOPIC, Icons.SKULL ).floor( 5 ) );
+		topics.child( page( "topic_stack", TOPIC, Icons.STAIRS ).floor( 2 ) );
 		topics.child( page( "topic_bestiary", TOPIC, Icons.SKULL ).floor( 10 ) );
 		topics.child( page( "topic_endings", TOPIC, Icons.STAIRS_LARGE ).floor( 26 ) );
 		root.child( topics );

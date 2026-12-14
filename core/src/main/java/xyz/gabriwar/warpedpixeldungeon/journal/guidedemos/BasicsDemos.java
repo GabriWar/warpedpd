@@ -395,7 +395,7 @@ public final class BasicsDemos {
 	}
 
 	//Each point of strength short divides accuracy by 1.5 (Weapon.accuracyFactor); a Potion of
-	//Strength gives 1 (PotionOfStrength: STR++), and with enough strength the blow lands.
+	//Strength gives 1, the first of a run 2 (PotionOfStrength), and with enough strength the blow lands.
 	private static void strength( DemoBook book ){
 		book.demo( "basics_strength" ).under( "Each point you lack" )
 				.stage( Demo.Region.SEWERS,

@@ -105,7 +105,9 @@ public class PhantomPiranha extends Piranha {
 		ArrayList<Integer> inFOVCandidates = new ArrayList<>();
 		ArrayList<Integer> outFOVCandidates = new ArrayList<>();
 		for (int i = 0; i < Dungeon.level.length(); i++){
-			if (Dungeon.level.water[i] && Actor.findChar(i) == null){
+			//(never into the cave a floor stands in: a pool there may be shut in for good)
+			if (Dungeon.level.water[i] && Actor.findChar(i) == null
+					&& (Dungeon.level.cave == null || !Dungeon.level.cave[i])){
 				if (Dungeon.level.heroFOV[i]){
 					inFOVCandidates.add(i);
 				} else {

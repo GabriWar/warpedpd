@@ -355,6 +355,13 @@ public class GameScene extends PixelScene {
 		
 		tiles = new DungeonTerrainTilemap();
 		terrain.add( tiles );
+		//a floor that stands in its cave (levels/DungeonStack): the cave's cells in the caves' own tiles
+		boolean inCave = Dungeon.level.cave != null && !Assets.Environment.TILES_CAVES.equals( Dungeon.level.tilesTex() );
+		if (inCave){
+			Tilemap caveGround = new DungeonTerrainTilemap.CaveGround();
+			terrain.add( caveGround );
+			customTilemaps.add( caveGround );
+		}
 
 		iceFringe = new xyz.gabriwar.warpedpixeldungeon.tiles.IceFringeTilemap();
 		terrain.add( iceFringe );
@@ -440,10 +447,18 @@ public class GameScene extends PixelScene {
 		add( rockTops );
 		if (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel){
 			((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).presentSliceViews();
+		} else {
+			//a floor of the dungeon's stack: the floors below, through its chasms (levels/DungeonStack)
+			Dungeon.level.presentStackView();
 		}
 
 		walls = new DungeonWallsTilemap();
 		add(walls);
+		if (inCave){
+			Tilemap caveRock = new DungeonWallsTilemap.CaveRock();
+			add( caveRock );
+			customTilemaps.add( caveRock );
+		}
 
 		customWalls = new Group();
 		add(customWalls);
@@ -887,7 +902,9 @@ public class GameScene extends PixelScene {
 		ArrayList<Item> dropped = Dungeon.droppedItems.get( Dungeon.chasmKey( Dungeon.depth ) );
 		if (dropped != null) {
 			for (Item item : dropped) {
-				int pos = Dungeon.level.randomRespawnCell( null );
+				//under where it fell, on a floor of the dungeon's stack (levels/DungeonStack)
+				int pos = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.itemLanding( Dungeon.level, item );
+				if (pos == -1) pos = Dungeon.level.randomRespawnCell( null );
 				if (pos == -1) pos = Dungeon.level.entrance();
 				if (item instanceof Potion) {
 					((Potion) item).shatter(pos);
@@ -916,8 +933,13 @@ public class GameScene extends PixelScene {
 		}
 		Camera.main.panTo(hero.center(), 2.5f);
 
+		//a step between a dungeon floor and the cave it stands in (levels/DungeonStack) is told as nothing
+		final boolean crossed = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed;
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed = false;
 		if (InterlevelScene.mode != InterlevelScene.Mode.NONE) {
-			if (Dungeon.depth == Statistics.deepestFloor
+			if (crossed) {
+				//no arrival
+			} else if (Dungeon.depth == Statistics.deepestFloor
 					&& (InterlevelScene.mode == InterlevelScene.Mode.DESCEND || InterlevelScene.mode == InterlevelScene.Mode.FALL)) {
 				GLog.h(Messages.get(this, "descend"), arrivalPlace());
 				Sample.INSTANCE.play(Assets.Sounds.DESCEND);
@@ -967,7 +989,7 @@ public class GameScene extends PixelScene {
 			xyz.gabriwar.warpedpixeldungeon.homestead.legacy.SafeRoomMigration.tell();
 
 			//lunar flavour on arriving at a dungeon floor: the moon reaches down here
-			if (Dungeon.branch == 0 && Dungeon.depth >= 1 && Dungeon.depth <= 26) {
+			if (!crossed && Dungeon.branch == 0 && Dungeon.depth >= 1 && Dungeon.depth <= 26) {
 				if (ClimateManager.isLunarEclipse() || Dungeon.hero.buff(BloodMoonBuff.class) != null) {
 					GLog.w(Messages.get(this, "blood_moon"));
 				} else if (GameCalendar.isFullMoon()) {
@@ -1731,9 +1753,11 @@ public class GameScene extends PixelScene {
 			}
 			t.resetColor();
 			if (d < HAZE_STRENGTH.length){
-				boolean caves = Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
-						&& ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).viewsCaves();
-				boolean open = caves && ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky();
+				//a dungeon floor's chasm looks down in the dark, as a cave's pit does
+				boolean world = Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel;
+				boolean caves = !world
+						|| ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).viewsCaves();
+				boolean open = world && caves && ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky();
 				t.tint( open ? OPEN_HAZE : caves ? CAVE_HAZE : HAZE,
 						(open ? OPEN_HAZE_STRENGTH : caves ? CAVE_HAZE_STRENGTH : HAZE_STRENGTH)[d] );
 			}
@@ -2274,6 +2298,10 @@ public class GameScene extends PixelScene {
 		if (scene != null) {
 			//a whole map redrawn: taken in as it is, nothing announced
 			TerrainWatch.resync();
+			//the view down the floor's chasms first: the chasms' own tiles are chosen by it
+			if (!(Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel)){
+				Dungeon.level.stackViewChanged( -1 );
+			}
 			scene.tiles.updateMap();
 			scene.iceFringe.updateMap();
 			scene.occlusion.updateMap();
@@ -2291,6 +2319,12 @@ public class GameScene extends PixelScene {
 	public static void updateMap( int cell ) {
 		if (scene != null) {
 			TerrainWatch.changed( cell );
+			//a chasm opened or closed on a floor of the dungeon's stack: the view down it, then every
+			//chasm tile (a face is drawn by whether the ground below shows)
+			if (!(Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel)
+					&& Dungeon.level.stackViewChanged( cell )){
+				scene.tiles.updateMap();
+			}
 			scene.tiles.updateMapCell( cell );
 			scene.iceFringe.updateMapCell( cell );
 			scene.occlusion.updateMapCell( cell );

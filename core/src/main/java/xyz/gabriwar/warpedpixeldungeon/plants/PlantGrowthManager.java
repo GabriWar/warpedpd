@@ -222,6 +222,8 @@ public class PlantGrowthManager {
 		for (int tries = 0; tries < 30; tries++) {
 			int pos = Random.Int(level.length());
 			if (!level.passable[pos]) continue;
+			//(the cave a dungeon floor stands in grows nothing of the floor's: levels/DungeonStack)
+			if (level.cave != null && level.cave[pos]) continue;
 			if (!isValidTerrain(level.map[pos])) continue;
 			if (level.plants.get(pos) != null) continue;
 			if (Actor.findChar(pos) != null) continue;

@@ -499,13 +499,17 @@ public class DwarfKing extends Mob {
 			if (HP <= (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50)) {
 				HP = (Dungeon.isChallenged(Challenges.STRONGER_BOSSES) ? 100 : 50);
 				xyz.gabriwar.warpedpixeldungeon.effects.fx.combat.Blow.mark( this, xyz.gabriwar.warpedpixeldungeon.effects.FloatingText.IMMUNE );
+				//into phase 2, shield up, before the move: a blow the move itself brings (a chain
+				//mark pulling him back, SkillInteractions.onMove) came back here in phase 1 and moved
+				//him again until the stack overflowed (a report on 11261); in phase 2 without the
+				//shield it would have skipped him on to phase 3
+				phase = 2;
+				Buff.affect(this, DKBarrior.class).setShield(HT);
 				//the throne is a cell of his arena's map: on any other floor he stays where he is
 				if (Dungeon.level instanceof CityBossLevel) ScrollOfTeleportation.appear(this, CityBossLevel.throne);
 				properties.add(Property.IMMOVABLE);
-				phase = 2;
 				summonsMade = 0;
 				sprite.idle();
-				Buff.affect(this, DKBarrior.class).setShield(HT);
 				for (Summoning s : buffs(Summoning.class)) {
 					s.detach();
 				}

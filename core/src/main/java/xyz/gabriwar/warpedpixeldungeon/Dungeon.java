@@ -216,7 +216,10 @@ public class Dungeon {
 		LORE_PRISON,
 		LORE_CAVES,
 		LORE_CITY,
-		LORE_HALLS;
+		LORE_HALLS,
+
+		//no drop: how many potions of strength the hero has drunk (the first gives two points)
+		STRENGTH_DRUNK;
 
 		public int count = 0;
 
@@ -400,6 +403,7 @@ public class Dungeon {
 		depth = xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel.DEPTH;
 		branch = 0;
 		generatedLevels.clear();
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.begin();
 
 		gold = 0;
 		bullet = 0;
@@ -485,9 +489,14 @@ public class Dungeon {
 		
 		Dungeon.level = null;
 		Actor.clear();
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.standFor( depth, branch );
 		
-		Level level;
-		if (branch == 0) {
+		//a floor of the stack built ahead of the hero (levels/DungeonStack) is taken from its file
+		Level level = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.takePregenerated( depth, branch );
+		final boolean builtAhead = level != null;
+		if (builtAhead) {
+			//made already: only the arrival is left to count
+		} else if (branch == 0) {
 			switch (depth) {
 				case 1:
 				case 2:
@@ -711,7 +720,9 @@ public class Dungeon {
 		}
 
 		//dead end levels get cleared, don't count as generated
-		if (!(level instanceof DeadEndLevel)){
+		//(nor does a floor built ahead for the view down a chasm: the hero has not arrived)
+		final boolean ahead = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.pregenerating;
+		if (!(level instanceof DeadEndLevel) && !ahead){
 			//this assumes that we will never have a depth value outside the range 0 to 999
 			// or -500 to 499, etc.
 			//first time here, as opposed to a warp or a reset rebuilding a level the
@@ -737,14 +748,21 @@ public class Dungeon {
 			}
 		}
 
+		if (ahead){
+			level.create();
+			return level;
+		}
+
 		Statistics.qualifiedForBossRemainsBadge = false;
 
 		//stamp + consume the journal first-visit carrier before create()/createItems().
 		//For non-journal creation the carrier is false → identical to default behaviour.
-		level.firstVisit = nextLevelFirstVisit;
+		if (!builtAhead) level.firstVisit = nextLevelFirstVisit;
 		nextLevelFirstVisit = false;
 
-		level.create();
+		if (!builtAhead) level.create();
+		//a floor that stands in its cave slice is laid over it as it is made (levels/DungeonStack)
+		if (!builtAhead) xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.embed( level, depth );
 		//a barrow's deepest floor: its way down sealed, its guardian set
 		if (xyz.gabriwar.warpedpixeldungeon.levels.Delves.isDelve( branch )){
 			xyz.gabriwar.warpedpixeldungeon.levels.Delves.afterCreate( level );
@@ -1001,13 +1019,20 @@ public class Dungeon {
 			pos = level.getTransition(null).cell();
 		}
 		
+		//a floor of the dungeon's stack with a chasm: the floor it opens onto is built ahead, while
+		//nothing is live (a level made or loaded leaves Dungeon.level null; a reset does not come here)
+		if (Dungeon.level == null) xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.prepare( level );
+
 		PathFinder.setMapSize(level.width(), level.height());
 		
 		Dungeon.level = level;
-		PlantGrowthManager.catchUpGrowth(level);
+		level.buildStackView();
+		if (!xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed) PlantGrowthManager.catchUpGrowth(level);
 		hero.pos = pos;
 
-		if (hero.buff(AscensionChallenge.class) != null){
+		//(a step between a floor and the cave it stands in is no arrival: levels/DungeonStack)
+		final boolean crossed = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed;
+		if (!crossed && hero.buff(AscensionChallenge.class) != null){
 			hero.buff(AscensionChallenge.class).onLevelSwitch();
 		}
 
@@ -1016,7 +1041,7 @@ public class Dungeon {
 		//monsters that fell here alive from the level above
 		xyz.gabriwar.warpedpixeldungeon.levels.features.FallenMob.land( level );
 		//and the black market's collector, for a hero who has drawn too much heat
-		xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.WarpedRooms.onArrive( level );
+		if (!crossed) xyz.gabriwar.warpedpixeldungeon.levels.rooms.warped.WarpedRooms.onArrive( level );
 		//first steps somewhere new write its pages into the Descent Guide
 		xyz.gabriwar.warpedpixeldungeon.journal.GuideGraph.onArrive( depth, branch );
 
@@ -1067,6 +1092,12 @@ public class Dungeon {
 	}
 
 	public static void dropToChasm( Item item ) {
+		dropToChasm( item, -1 );
+	}
+
+	/** ...from this cell of the floor: off a floor of the dungeon's stack it lands under it (levels/DungeonStack) */
+	public static void dropToChasm( Item item, int cell ) {
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.itemFell( item, cell );
 		int depth = chasmKey( Dungeon.depth + 1 );
 		ArrayList<Item> dropped = Dungeon.droppedItems.get( depth );
 		if (dropped == null) {
@@ -1336,6 +1367,7 @@ public class Dungeon {
 			bundleArr[i] = generatedLevels.get(i);
 		}
 		bundle.put( GENERATED_LEVELS, bundleArr);
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.storeInBundle( bundle );
 		
 		Scroll.save( bundle );
 		Potion.save( bundle );
@@ -1354,6 +1386,12 @@ public class Dungeon {
 		Bundle bundle = levelBundle();
 		
 		FileUtils.bundleToFile(GamesInProgress.depthFile( save, depth, branch ), bundle);
+		//the floor as it is now is what the floor above shows through its chasms
+		//(and what its cave slice wears of it)
+		if (level != null && !level.netMirror
+				&& (xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.stacked( depth, branch ) || level.cave != null)){
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.record( level, depth, branch );
+		}
 	}
 	
 	/** The floor as saveLevel writes it. */
@@ -1454,6 +1492,7 @@ public class Dungeon {
 			for (int i : bundle.getIntArray(GENERATED_LEVELS)){
 				generatedLevels.add(i);
 			}
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.restoreFromBundle( bundle );
 
 			fallenMobs = xyz.gabriwar.warpedpixeldungeon.levels.features.FallenMob.restore( bundle );
 			droppedItems = new SparseArray<>();
@@ -1559,6 +1598,7 @@ public class Dungeon {
 		
 		Dungeon.level = null;
 		Actor.clear();
+		xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.standFor( depth, branch );
 		firstArrival = false;
 
 		Bundle bundle = FileUtils.bundleFromFile( GamesInProgress.depthFile( save, depth, branch ));

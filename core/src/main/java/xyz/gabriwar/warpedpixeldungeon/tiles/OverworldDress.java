@@ -72,6 +72,21 @@ public class OverworldDress {
 	public static final int BIOME_VARIANTS = 8, SHADE_VARIANTS = 4;
 	private static final int BIOME_VAR_BASE = 288, SHADE_VAR_BASE = 960;
 
+	//rows 161-180: the fades of a loose border - tufts of one ground lying on another
+	//(tools/biome_fade_gen.py; WindowGenerator.fadeBorders): FADE + 80*material + 16*level + version,
+	//material 0 snow, 1 sand, 2 grass, 3 bare earth; level 0 (thick) to FADE_LEVELS - 1 (a tuft or two)
+	public static final int FADE = 2576, FADE_VERSIONS = 16, FADE_LEVELS = 5, FADE_END = FADE + 320;
+	/** Is this tile a biome side edge (blend)? The one thing on the ground layer a fade shares
+	 *  a cell with, from the edges layer. */
+	public static boolean isBlend( int id ){
+		if (id >= 0 && id < 48) return true;
+		return id >= BIOME_VAR_BASE && id < SHADE_VAR_BASE && (id - BIOME_VAR_BASE) % 96 < 48;
+	}
+
+	public static int fade( int material, int level, int version ){
+		return FADE + 80 * material + 16 * level + version;
+	}
+
 	/** a biome side edge: the material's row (BLEND_SNOW/SAND/GRASS), side mask, version */
 	public static int blend( int row, int mask, int version ){
 		if (version <= 0) return row + mask;

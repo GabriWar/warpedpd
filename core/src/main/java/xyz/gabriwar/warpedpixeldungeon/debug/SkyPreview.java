@@ -125,7 +125,7 @@ public class SkyPreview {
 			int ah = Math.round( H * 0.5f );
 			Pixmap a = fresh( W, ah );
 			SkyDome.paintAurora( a, W, ah, c.seed );
-			SkyPaint.blit( sky, a, 0, Math.round( H * 0.03f ), 0.55f );
+			SkyPaint.blit( sky, a, 0, Math.round( H * 0.03f ), 0.8f );
 			a.dispose();
 		}
 		if (c.sunElev > -0.14f){
@@ -165,7 +165,7 @@ public class SkyPreview {
 		int nFar = 4 + (int)(cover * 12), nNear = 2 + (int)(cover * 9);
 		for (int i = 0; i < nFar + nNear; i++){
 			boolean far = i < nFar;
-			int w = far ? 22 + rnd.nextInt( 20 ) : 40 + rnd.nextInt( 34 );
+			int w = far ? 26 + rnd.nextInt( 29 ) : 56 + rnd.nextInt( 57 );
 			Pixmap ct = fresh( SkyPaint.nextPow2( w ), SkyPaint.nextPow2( w / 2 + 2 ) );
 			float x = -40 + rnd.nextFloat() * (W + 40);
 			SkyDome.paintCloud( c, ct, w, far, x + w / 2f < c.sunX, c.seed ^ (i * 7331L) );

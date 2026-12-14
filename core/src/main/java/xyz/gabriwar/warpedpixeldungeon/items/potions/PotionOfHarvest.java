@@ -63,9 +63,15 @@ public class PotionOfHarvest extends Potion {
         }
         for (int offset : PathFinder.NEIGHBOURS9) {
             int pos = cell + offset;
-            if (Dungeon.level.passable[pos]) {
-                Level.set(pos, SOIL_TYPES[Random.Int(SOIL_TYPES.length)]);
-                GameScene.updateMap(pos);
+            //only plain ground turns to soil: stairs, doors, wells and the like stay as they are
+            switch (Dungeon.level.map[pos]) {
+                case Terrain.EMPTY:
+                case Terrain.GRASS:
+                case Terrain.EMPTY_DECO:
+                case Terrain.EMPTY_SP:
+                    Level.set(pos, SOIL_TYPES[Random.Int(SOIL_TYPES.length)]);
+                    GameScene.updateMap(pos);
+                    break;
             }
         }
         Dungeon.observe();

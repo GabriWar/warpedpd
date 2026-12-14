@@ -66,7 +66,7 @@ public class LakeShrine extends NPC {
 
 	/** The smallest offering on a slice: dearer the deeper the pool. */
 	public static int baseOffer( int altitude ){
-		return 40 + 20 * Math.max( 1, -altitude );
+		return 40 + 20 * Math.max( 1, -WorldLayers.tier( altitude ) );
 	}
 
 	//the world day the idol last took an offering

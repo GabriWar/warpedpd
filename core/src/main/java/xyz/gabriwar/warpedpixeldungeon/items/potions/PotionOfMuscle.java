@@ -41,7 +41,10 @@ public class PotionOfMuscle extends Potion {
     @Override
     public void apply(Hero hero) {
         identify();
-        hero.STR++;
+        //a point of strength for three days, not for good: its moss grows in any garden
+        xyz.gabriwar.warpedpixeldungeon.actors.buffs.Buff.prolong( hero,
+                xyz.gabriwar.warpedpixeldungeon.actors.buffs.MuscleTonic.class,
+                xyz.gabriwar.warpedpixeldungeon.actors.buffs.MuscleTonic.DURATION );
         hero.sprite.showStatusWithIcon(CharSprite.POSITIVE, "1", FloatingText.STRENGTH);
         GLog.p(Messages.get(this, "msg", hero.STR()));
         Badges.validateStrengthAttained();

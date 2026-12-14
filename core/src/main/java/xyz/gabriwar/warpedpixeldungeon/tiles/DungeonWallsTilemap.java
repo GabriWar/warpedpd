@@ -50,6 +50,24 @@ public class DungeonWallsTilemap extends DungeonTilemap {
 		map( Dungeon.level.map, Dungeon.level.width() );
 	}
 
+	protected DungeonWallsTilemap( String tex ){
+		super( tex );
+		map( Dungeon.level.map, Dungeon.level.width() );
+	}
+
+	/** The rock of the cave a dungeon floor stands in (levels/DungeonStack.embed), over the
+	 *  floor's own walls, from the caves' sheet: only the cells that are the cave's. */
+	public static class CaveRock extends DungeonWallsTilemap {
+		public CaveRock(){
+			super( xyz.gabriwar.warpedpixeldungeon.Assets.Environment.TILES_CAVES );
+		}
+		@Override
+		protected int getTileVisual(int pos, int tile, boolean flat) {
+			boolean[] cave = Dungeon.level.cave;
+			return cave != null && pos < cave.length && cave[pos] ? super.getTileVisual( pos, tile, flat ) : -1;
+		}
+	}
+
 	private boolean wall(int cell){
 		return DungeonTileSheet.wallStitcheable(map[cell]);
 	}

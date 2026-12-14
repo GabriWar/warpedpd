@@ -342,15 +342,17 @@ public final class SkyLife {
 	// --------------------------------------------------------------- weather
 
 	private void rain(){
-		//the streak leans with the wind, and the lean is drawn, not rotated
-		float lean = c.windDir * Math.min( 3f, c.wind * 0.35f );
-		int len = 4;
+		//the streak leans with the wind, and the lean is drawn, not rotated. It leans the way the
+		//drop travels (its foot ahead of its head) and never more than a third of its length: it
+		//leaned the other way and up to flat, so in a wind the drops fell on their sides
+		final int len = 6;
+		float lean = c.windDir * Math.min( 2f, c.wind * 9f / 120f * len );
 		int w = 1 + (int)Math.ceil( Math.abs( lean ) );
-		SmartTexture t = tex( "rain", w, len );
+		SmartTexture t = tex( "rain" + w + (lean >= 0 ? "r" : "l"), w, len );   //one canvas a shape: a cached one of another width was reused
 		int col = mix( 0x9ab0d0, c.horizonAvg, 0.4f );
 		for (int y = 0; y < len; y++){
-			int x = lean >= 0 ? Math.round( lean * (len - 1 - y) / (len - 1f) ) : Math.round( -lean * y / (len - 1f) );
-			blend( t.bitmap, x, y, col, 170 );
+			int x = lean >= 0 ? Math.round( lean * y / (len - 1f) ) : Math.round( -lean * (len - 1 - y) / (len - 1f) );
+			blend( t.bitmap, x, y, col, y < 2 ? 110 : 170 );
 		}
 		t.bitmap( t.bitmap );
 		int n = 30 + (int)(c.precipRate * 70) + c.W / 8;

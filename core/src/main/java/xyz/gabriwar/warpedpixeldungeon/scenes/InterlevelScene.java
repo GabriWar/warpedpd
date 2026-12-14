@@ -200,6 +200,12 @@ public class InterlevelScene extends PixelScene {
 		if (DeviceCompat.isDebug()){
 			fadeTime = 0f;
 		}
+		//a step between a dungeon floor and the cave it stands in (levels/DungeonStack): no curtain
+		if (xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossing){
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossing = false;
+			xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed = true;
+			fadeTime = 0f;
+		}
 
 		insets = Game.platform.getSafeInsets(PlatformSupport.INSET_BLK).scale(1f/defaultZoom);
 
@@ -669,7 +675,8 @@ public class InterlevelScene extends PixelScene {
 			Level level = Dungeon.newLevel();
 			Dungeon.switchLevel( level, -1 );
 		} else {
-			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
+			if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20
+				&& !xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed) {
 				//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 				// perhaps holding allies could be a property of the transition?
 			} else {
@@ -687,7 +694,6 @@ public class InterlevelScene extends PixelScene {
 			} else {
 				level = Dungeon.newLevel();
 			}
-
 			LevelTransition destTransition = level.getTransition(curTransition.destType, fromDepth, fromBranch);
 			curTransition = null;
 			Dungeon.switchLevel( level, destTransition.cell() );
@@ -706,6 +712,15 @@ public class InterlevelScene extends PixelScene {
 		//off one of the world's slices the fall lands on the slice below
 		//(OverworldLevel.fallingFrom); everywhere else one floor down
 		int sliceBelow = xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel.takeFallDepth();
+		//off a floor of the dungeon's stack: down under where he fell, through every chasm he
+		//comes down in (levels/DungeonStack)
+		if (sliceBelow <= 0 && xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.fallsByPlace( Dungeon.depth, Dungeon.branch )){
+			Level fell = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.fall( fallIntoPit );
+			if (fell != null){
+				Dungeon.switchLevel( fell, xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.landingCell );
+				return;
+			}
+		}
 		if (Dungeon.branch == xyz.gabriwar.warpedpixeldungeon.levels.SpiderNestLevel.SPIDER_BRANCH
 				&& Dungeon.depth >= xyz.gabriwar.warpedpixeldungeon.levels.SpiderNestLevel.LAST_DEPTH) {
 			//the spider nest loops: nothing is built below its deepest floor, so a fall
@@ -728,7 +743,8 @@ public class InterlevelScene extends PixelScene {
 	}
 
 	private void ascend() throws IOException {
-		if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20) {
+		if (curTransition.destBranch != Dungeon.branch && Dungeon.depth >= 16 && Dungeon.depth <= 20
+				&& !xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.crossed) {
 			//FIXME avoids holding allies when entering city quest area, this is very sloppy though
 			// perhaps holding allies could be a property of the transition?
 		} else {
@@ -747,9 +763,12 @@ public class InterlevelScene extends PixelScene {
 			level = Dungeon.newLevel();
 		}
 
+		//in from a cave by a breach (levels/DungeonStack): out on its cell of the floor
+		int breach = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.takeArrival( level );
+
 		LevelTransition destTransition = level.getTransition(curTransition.destType, fromDepth, fromBranch);
 		curTransition = null;
-		Dungeon.switchLevel( level, destTransition.cell() );
+		Dungeon.switchLevel( level, breach != -1 ? breach : destTransition.cell() );
 	}
 	
 	private void returnTo() throws IOException {

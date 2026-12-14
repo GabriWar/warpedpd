@@ -169,23 +169,23 @@ public final class CaveLife extends SliceLife {
 
 	/** The fungus's light: green near the surface, cyan below the deep line, violet in the depths. */
 	public static int glowColour( int altitude ){
-		return altitude > OverworldFauna.DEEP_CAVES ? 0x5CFFBE : altitude > -9 ? 0x4CD8FF : 0xA27CFF;
+		return WorldLayers.tier( altitude ) > OverworldFauna.DEEP_CAVES ? 0x5CFFBE : WorldLayers.tier( altitude ) > -9 ? 0x4CD8FF : 0xA27CFF;
 	}
 
 	/** A crystal's glint, on the same bands: ice blue, deep blue, violet. */
 	static int glintColour( int altitude ){
-		return altitude > OverworldFauna.DEEP_CAVES ? 0x9CDCFF : altitude > -9 ? 0x7C9CFF : 0xD08CFF;
+		return WorldLayers.tier( altitude ) > OverworldFauna.DEEP_CAVES ? 0x9CDCFF : WorldLayers.tier( altitude ) > -9 ? 0x7C9CFF : 0xD08CFF;
 	}
 
 	/** The light on the shards a crystal cavern's floor is strewn with (HearthLight): the glint of
 	 *  the crystals they broke off, on the same bands, a little paler on the chips... */
 	public static int shardColour( int altitude ){
-		return altitude > OverworldFauna.DEEP_CAVES ? 0xBAE6FF : altitude > -9 ? 0xA3BAFF : 0xDEAEFF;
+		return WorldLayers.tier( altitude ) > OverworldFauna.DEEP_CAVES ? 0xBAE6FF : WorldLayers.tier( altitude ) > -9 ? 0xA3BAFF : 0xDEAEFF;
 	}
 
 	/** ...and deeper in the halo round them. */
 	public static int shardHaloColour( int altitude ){
-		return altitude > OverworldFauna.DEEP_CAVES ? 0x6ACAFF : altitude > -9 ? 0x3E6AFF : 0xB852FF;
+		return WorldLayers.tier( altitude ) > OverworldFauna.DEEP_CAVES ? 0x6ACAFF : WorldLayers.tier( altitude ) > -9 ? 0x3E6AFF : 0xB852FF;
 	}
 
 	/**
@@ -256,13 +256,13 @@ public final class CaveLife extends SliceLife {
 
 	/** Motes let into the air a turn: two in the deep caverns, often one above them. */
 	static int motes( int altitude, float roll ){
-		if (altitude <= OverworldFauna.DEEP_CAVES) return 2;
+		if (WorldLayers.tier( altitude ) <= OverworldFauna.DEEP_CAVES) return 2;
 		return roll < 0.6f ? 1 : 0;
 	}
 
 	/** Which far sound: drips the wetter the cave, rumbles the deeper, squeaks where the bats are. */
 	static int pickSound( float roll, float wet, int altitude, boolean bats ){
-		float drip = 2f + 4f * wet, rumble = altitude <= OverworldFauna.DEEP_CAVES ? 2f : 1f, chirp = bats ? 2f : 1f;
+		float drip = 2f + 4f * wet, rumble = WorldLayers.tier( altitude ) <= OverworldFauna.DEEP_CAVES ? 2f : 1f, chirp = bats ? 2f : 1f;
 		float r = roll * (drip + rumble + chirp);
 		if (r < drip) return SOUND_DRIP;
 		if (r < drip + rumble) return SOUND_RUMBLE;

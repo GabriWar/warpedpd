@@ -20,7 +20,7 @@ test {
     //`-Dview.dump=...` reach the test JVM
     for (String k : ['world.dump', 'world.seed', 'world.x', 'world.y',
                      'dress.dump', 'dress.seed', 'dress.x', 'dress.y', 'dress.season', 'dress.altitude',
-                     'view.dump', 'view.seed']) {
+                     'view.dump', 'view.seed', 'stack.dump', 'stack.seeds']) {
         if (System.getProperty(k) != null) systemProperty k, System.getProperty(k)
     }
     outputs.upToDateWhen { System.getProperty('world.dump') == null && System.getProperty('dress.dump') == null

@@ -102,6 +102,8 @@ public class WarpedRoomTiles {
 	//row 8
 	public static final int CANDLE          = 64;
 	public static final int SIGIL           = 65;
+	//a wall cracked through to a cave behind it, and the gap a blast leaves there (levels/DungeonStack)
+	public static final int CAVE_CRACK      = 66;
 
 	/** A single cell of furniture or floor art. {@code key} names its strings:
 	 *  tiles.warpedroomtiles.&lt;key&gt;_name and _desc. */
@@ -223,6 +225,29 @@ public class WarpedRoomTiles {
 		deco.pos( cell, level );
 		level.customTiles.add( deco );
 		return deco;
+	}
+
+	/** ...drawn over a wall (level.customWalls): a mark on its face. */
+	public static Deco placeWall( Level level, int cell, int frame, String key ){
+		Deco deco = new Deco( frame, key );
+		deco.pos( cell, level );
+		level.customWalls.add( deco );
+		return deco;
+	}
+
+	/** Takes a wall's mark away, from the level and from the screen. */
+	public static void removeWall( Level level, int cell, String key ){
+		for (CustomTilemap t : level.customWalls.toArray( new CustomTilemap[0] )){
+			if (!(t instanceof Deco) || !key.equals( ((Deco) t).key ) || t.tileX + t.tileY * level.width() != cell) continue;
+			level.customWalls.remove( t );
+			final Tilemap vis = ((Deco) t).vis;
+			if (vis != null) Game.runOnRenderThread( new Callback(){
+				@Override
+				public void call(){
+					vis.killAndErase();
+				}
+			} );
+		}
 	}
 
 	public static Switch placeSwitch( Level level, int cell, int offFrame, int onFrame, String key ){

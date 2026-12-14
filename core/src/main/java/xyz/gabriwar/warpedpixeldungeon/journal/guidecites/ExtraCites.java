@@ -781,6 +781,11 @@ public final class ExtraCites {
 				.buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.PitFavour.class, "pit's favour" )
 				.buff( BloodMoonBuff.class, "blood moon" );
 
+		book.page( "topic_stack" )
+				.plain( "Cracked wall", "Weak floor", "Pit room" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.bombs.Bomb.class, "bomb" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.potions.PotionOfLiquidFlame.class, "potion of liquid flame" );
+
 		book.page( "topic_bestiary" )
 				.mob( RatBoss.class, "rat boss" )
 				.mob( Assassin.class, "shinobi" )

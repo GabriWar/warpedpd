@@ -270,6 +270,11 @@ public final class Delves {
 		return isDelve( Dungeon.branch );
 	}
 
+	/** Every barrow and buried temple opened so far (levels/DungeonStack: those stand in the caves). */
+	public static java.util.List<Entry> opened(){
+		return new ArrayList<>( entries );
+	}
+
 	/** The barrow of a branch, or null. */
 	public static Entry byBranch( int branch ){
 		for (Entry e : entries) if (e.branch == branch) return e;

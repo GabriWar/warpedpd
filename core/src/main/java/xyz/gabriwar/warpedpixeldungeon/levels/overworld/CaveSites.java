@@ -134,7 +134,7 @@ public final class CaveSites {
 
 		public String key(){ return name().toLowerCase( Locale.ENGLISH ); }
 
-		public boolean at( int altitude ){ return altitude >= deepest && altitude <= shallowest; }
+		public boolean at( int altitude ){ int t = WorldLayers.tier( altitude ); return t >= deepest && t <= shallowest; }
 	}
 
 	/** A place's name on the world map and in the HUD: "Old mine". */
@@ -298,12 +298,16 @@ public final class CaveSites {
 	private static final Site NONE = new Site();
 	private static volatile long cachedSeed;
 	private static volatile boolean seeded = false;
+	//the world the cache was filled for had this many slices (WorldLayers.deep): the same seed
+	//lays other places in a deep run
+	private static volatile boolean cachedDeep;
 
 	//a new world forgets the old one's places (a new game, a co-op guest joining another host)
 	static synchronized void checkSeed( long seed ){
-		if (!seeded || cachedSeed != seed){
+		if (!seeded || cachedSeed != seed || cachedDeep != WorldLayers.deep){
 			CACHE.clear();
 			cachedSeed = seed;
+			cachedDeep = WorldLayers.deep;
 			seeded = true;
 		}
 	}
@@ -315,7 +319,7 @@ public final class CaveSites {
 	/** The place of a sector of a cave slice, or null. Cached; pure. */
 	public static Site site( long seed, int altitude, int sx, int sy ){
 		if (altitude >= 0 || !WorldLayers.exists( altitude )) return null;
-		if (!seeded || cachedSeed != seed) checkSeed( seed );
+		if (!seeded || cachedSeed != seed || cachedDeep != WorldLayers.deep) checkSeed( seed );
 		long k = cacheKey( altitude, sx, sy );
 		Site s = CACHE.get( k );
 		if (s == null){
@@ -368,7 +372,7 @@ public final class CaveSites {
 				case MINE:    w[t.ordinal()] = 3; break;
 				//the damp rock grows them twice as often
 				case GROTTO:  w[t.ordinal()] = WorldModel.caveDampness( seed, jitterX( h0, sx ), jitterY( h0, sy ), altitude ) < 0.45f ? 4 : 2; break;
-				case CRYSTAL: w[t.ordinal()] = altitude <= -7 ? 3 : 2; break;
+				case CRYSTAL: w[t.ordinal()] = WorldLayers.tier( altitude ) <= -7 ? 3 : 2; break;
 				default:      w[t.ordinal()] = 2; break;
 			}
 			total += w[t.ordinal()];
@@ -836,7 +840,7 @@ public final class CaveSites {
 		p.lootY = cy;
 		p.guard( cx + d[0] + qx, cy + d[1] + qy, Guard.FOSSIL );
 		p.guard( cx + 3 * d[0], cy + 3 * d[1], Guard.SKELETON );
-		if (n.altitude <= -4) p.guard( cx + 6 * d[0] - wall[0], cy + 6 * d[1] - wall[1], Guard.FOSSIL );
+		if (WorldLayers.tier( n.altitude ) <= -4) p.guard( cx + 6 * d[0] - wall[0], cy + 6 * d[1] - wall[1], Guard.FOSSIL );
 		return p;
 	}
 
@@ -934,13 +938,13 @@ public final class CaveSites {
 		p.standY = cy + st[1];
 		p.lootX = cx;
 		p.lootY = cy;
-		if (n.altitude <= -3 && !giants.isEmpty()){
+		if (WorldLayers.tier( n.altitude ) <= -3 && !giants.isEmpty()){
 			int[] g = giants.get( 0 );
 			p.guard( g[0], g[1] + 1, Guard.SENTRY );
 		}
 		int[] a = rot( r, 2, 0 );
 		p.guard( cx + a[0], cy + a[1], Guard.SPINNER );
-		if (n.altitude <= -5) p.guard( cx - a[0], cy - a[1], Guard.SPINNER );
+		if (WorldLayers.tier( n.altitude ) <= -5) p.guard( cx - a[0], cy - a[1], Guard.SPINNER );
 		return p;
 	}
 
@@ -1021,11 +1025,11 @@ public final class CaveSites {
 		for (int i = 0; i < Math.min( 3, shards.size() ); i++){
 			p.light( shards.get( i )[0], shards.get( i )[1], SettlementLights.KIND_SHARDS, 0 );
 		}
-		int wisps = n.altitude <= -9 ? 3 : n.altitude <= -6 ? 2 : 1;
+		int wisps = WorldLayers.tier( n.altitude ) <= -9 ? 3 : WorldLayers.tier( n.altitude ) <= -6 ? 2 : 1;
 		int[][] posts = { rot( r, 2, 1 ), rot( r, -2, 1 ), rot( r, 0, -2 ) };
 		for (int i = 0; i < wisps; i++) p.guard( cx + posts[i][0], cy + posts[i][1], Guard.WISP );
 		//deep down, a guardian of living crystal sleeps by the cache
-		if (n.altitude <= GUARDIAN_DEPTH){
+		if (WorldLayers.tier( n.altitude ) <= GUARDIAN_DEPTH){
 			int[] g = rot( r, 1, 1 );
 			p.guard( cx + g[0], cy + g[1], Guard.GUARDIAN );
 		}
@@ -1247,7 +1251,7 @@ public final class CaveSites {
 		int gx = cx - side * nx * 3, gy = cy - side * ny * 3;
 		p.guard( gx + a[0], gy + a[1], Guard.ELEMENTAL );
 		p.guard( gx - a[0], gy - a[1], Guard.ELEMENTAL );
-		if (n.altitude <= -9) p.guard( gx, gy, Guard.ELEMENTAL );
+		if (WorldLayers.tier( n.altitude ) <= -9) p.guard( gx, gy, Guard.ELEMENTAL );
 		return p;
 	}
 
@@ -1691,7 +1695,7 @@ public final class CaveSites {
 
 	private static Item[] mineCache( Site s ){
 		ArrayList<Item> out = new ArrayList<>();
-		out.add( Ores.lumps( Ores.commonKind( s.altitude ), 3 + (-s.altitude) / 2 ) );
+		out.add( Ores.lumps( Ores.commonKind( s.altitude ), 3 + (-WorldLayers.tier( s.altitude )) / 2 ) );
 		if (Math.floorMod( OverworldLevel.structHash( s.key, 7 ), 3 ) == 0) out.add( new Torch().quantity( 2 ) );
 		if (Math.floorMod( OverworldLevel.structHash( s.key, 8 ), 4 ) == 0){
 			//a pick for a hero who has none (it is unique); a hero who has one finds torches
@@ -1711,18 +1715,18 @@ public final class CaveSites {
 		Class<?>[] caps = { BlueMilk.class, DeathCap.class, Earthstar.class, GoldenJelly.class, JackOLantern.class, PixieParasol.class };
 		for (int i = 0; i < 3; i++) out.add( (Item) Reflection.newInstance( (Class<?>) Random.element( caps ) ) );
 		out.add( Generator.randomUsingDefaults( Generator.Category.SEED ) );
-		if (s.altitude <= -5) out.add( Generator.randomUsingDefaults( Generator.Category.SEED ) );
+		if (WorldLayers.tier( s.altitude ) <= -5) out.add( Generator.randomUsingDefaults( Generator.Category.SEED ) );
 		return out.toArray( new Item[0] );
 	}
 
 	private static Item[] crystalCache( Site s ){
 		ArrayList<Item> out = new ArrayList<>();
-		int gems = 2 + (-s.altitude) / 3;
+		int gems = 2 + (-WorldLayers.tier( s.altitude )) / 3;
 		for (int i = 0; i < gems; i++){
 			Item gem = Reflection.newInstance( Ores.rollGem( s.altitude, Random.Int( 100 ) ).item );
 			if (gem != null) out.add( gem );
 		}
-		out.add( new EnergyCrystal( 4 + (-s.altitude) / 2 ) );
+		out.add( new EnergyCrystal( 4 + (-WorldLayers.tier( s.altitude )) / 2 ) );
 		return out.toArray( new Item[0] );
 	}
 
@@ -1731,7 +1735,7 @@ public final class CaveSites {
 		Item relic = Generator.randomArtifact();
 		out.add( relic != null ? relic : Generator.random( Generator.Category.RING ) );
 		if (Random.Int( 2 ) == 0) out.add( Generator.random( Generator.Category.WAND ) );
-		out.add( new Gold( 300 + 60 * (-s.altitude) ) );
+		out.add( new Gold( 300 + 60 * (-WorldLayers.tier( s.altitude )) ) );
 		out.add( Ores.lumps( Ores.richestKind( s.altitude ), 3 ) );
 		return out.toArray( new Item[0] );
 	}

@@ -969,6 +969,11 @@ public class OverworldLevel extends Level {
 
 	public static boolean hasPendingArrival(){ return pendingArrival; }
 
+	/** The world cell the hero is about to come out on, or null (levels/DungeonStack.standFor). */
+	public static int[] pendingArrivalCell(){
+		return pendingArrival ? new int[]{ pendingWX, pendingWY } : null;
+	}
+
 	//the depth the next FALL lands on, set by fallingFrom; -1 when the fall is
 	//not off a slice (InterlevelScene then takes the floor below as always)
 	private static int pendingFallDepth = -1;
@@ -1562,7 +1567,7 @@ public class OverworldLevel extends Level {
 			arriveAt( worldX + transition.cell() % width(), worldY + transition.cell() / width() );
 		}
 		//down the town's gate into the dungeon: floor 1's climb comes back out here
-		if (transition.destBranch == 0 && transition.destDepth == 1){
+		if (altitude == 0 && transition.destBranch == 0 && transition.destDepth == 1){
 			xyz.gabriwar.warpedpixeldungeon.levels.Delves.enteredMainDungeonByTheGate();
 		}
 		return super.activateTransition( hero, transition );
@@ -2494,17 +2499,9 @@ public class OverworldLevel extends Level {
 					xyz.gabriwar.warpedpixeldungeon.journal.GuideGraph.BASICS_INTRO );
 		}
 
-		//the norn-stone altar: a blob, re-seeded whenever its cell is back in
-		//the window (sliding out of the window empties it)
-		int altar = localTownCell( WorldStructures.TOWN_ALTAR );
-		if (altar != -1){
-			Alter alter = (Alter) blobs.get( Alter.class );
-			if (alter == null || alter.volume == 0){
-				alter = new Alter();
-				alter.seed( this, altar, 1 );
-				blobs.put( Alter.class, alter );
-			}
-		}
+		//the norn-stone altar stands in the church now (TownChurchLevel); older saves
+		//still carry the blob of the one that stood on the town's east side
+		blobs.remove( Alter.class );
 
 		//the mines stay open for the whole run. Freeing Otiluke once laid a memorial stone over
 		//the stairwell for good, and a word with him anywhere freed him: with the bed the inn
@@ -2790,16 +2787,6 @@ public class OverworldLevel extends Level {
 		com.watabou.noosa.Game.runOnRenderThread( () ->
 				xyz.gabriwar.warpedpixeldungeon.scenes.GameScene.show(
 						new xyz.gabriwar.warpedpixeldungeon.windows.WndMessage( text ) ) );
-	}
-
-	//the norn-stone altar forges relic weapons from three stones dropped on it
-	@Override
-	public void pressCell( int cell ){
-		if (map[cell] == Terrain.PEDESTAL
-				&& WorldStructures.townCell( worldX + cell % width(), worldY + cell / width() ) == WorldStructures.TOWN_ALTAR){
-			Alter.transmute( cell );
-		}
-		super.pressCell( cell );
 	}
 
 	/** Clears the waypoint and stops the hero's walk toward it. */

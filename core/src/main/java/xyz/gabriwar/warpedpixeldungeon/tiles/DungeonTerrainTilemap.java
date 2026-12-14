@@ -39,6 +39,28 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 		instance = this;
 	}
 
+	//the same tiles from another region's sheet (CaveGround below)
+	protected DungeonTerrainTilemap( String tex ){
+		super( tex );
+		map( Dungeon.level.map, Dungeon.level.width() );
+	}
+
+	/** The cave a dungeon floor stands in (levels/DungeonStack.embed), drawn over the floor's own
+	 *  ground tiles from the caves' sheet: only the cells that are the cave's. */
+	public static class CaveGround extends DungeonTerrainTilemap {
+		public CaveGround(){
+			super( xyz.gabriwar.warpedpixeldungeon.Assets.Environment.TILES_CAVES );
+		}
+		@Override
+		protected int getTileVisual(int pos, int tile, boolean flat) {
+			boolean[] cave = Dungeon.level.cave;
+			if (cave == null || pos >= cave.length || !cave[pos]) return -1;
+			//the floor's flagstones run out a little way into the cave's ground
+			if (xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.paved( Dungeon.level, pos )) return -1;
+			return super.getTileVisual( pos, tile, flat );
+		}
+	}
+
 	@Override
 	protected int getTileVisual(int pos, int tile, boolean flat) {
 		//the homesteads' walls, doors, grounds and the ground under their standing pieces
@@ -149,11 +171,12 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 
 		} else if (tile == Terrain.CHASM) {
 			int chasm = DungeonTileSheet.stitchChasmTile( pos > mapWidth ? map[pos - mapWidth] : -1);
-			if (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
-					&& ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).seesBelow( pos )){
+			//(a floor of the dungeon's stack shows the floor below the same way, levels/DungeonStack)
+			if (Dungeon.level.seesBelow( pos )){
 				//a mountain's drop that shows the ground far below (tiles/SliceGroundLayer) draws no
 				//edge of its own: the plain chasm, which needsRender skips
-				if (((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky()){
+				if (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
+						&& ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky()){
 					return DungeonTileSheet.CHASM;
 				}
 				//a cave's pit keeps the face of what drops away into it, the floor below showing where
@@ -292,7 +315,6 @@ public class DungeonTerrainTilemap extends DungeonTilemap {
 				//a mountain's drop shows the ground below it (tiles/SliceGroundLayer), not the void, and so does
 				//a cave's pit with no face of its own (DungeonTileSheet.pitFace)
 				&& !(data[pos] == DungeonTileSheet.CHASM
-					&& Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
-					&& ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).seesBelow( pos ));
+					&& Dungeon.level.seesBelow( pos ));
 	}
 }

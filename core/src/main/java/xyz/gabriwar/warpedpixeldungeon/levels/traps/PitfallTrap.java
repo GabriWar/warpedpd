@@ -120,7 +120,7 @@ public class PitfallTrap extends Trap {
 							&& heap.type != Heap.Type.LOCKED_CHEST
 							&& heap.type != Heap.Type.CRYSTAL_CHEST) {
 						for (Item item : heap.items) {
-							Dungeon.dropToChasm(item);
+							Dungeon.dropToChasm(item, cell);
 						}
 						heap.sprite.kill();
 						GameScene.discard(heap);

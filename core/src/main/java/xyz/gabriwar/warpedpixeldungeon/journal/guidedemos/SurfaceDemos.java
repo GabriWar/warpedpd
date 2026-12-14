@@ -412,7 +412,7 @@ public final class SurfaceDemos {
 	//A relic's blow reaches the golem whole (RelicMeleeWeapon.isRelicHit), and a relic melee weapon
 	//strikes it again for 1 to 2 times that (RelicMeleeWeapon.proc: Random.Int( damage, damage * 2 )).
 	private static void otilukeRelic( DemoBook book ){
-		book.demo( "boss_otiluke" ).under( "Forge a relic at the town altar first" )
+		book.demo( "boss_otiluke" ).under( "Forge a relic at the church altar first" )
 				.stage( Demo.Region.PRISON,
 						"######",
 						"......",

@@ -121,7 +121,7 @@ public class SkyScene extends PixelScene {
 			SmartTexture at = tex( "aurora", SkyPaint.nextPow2( W ), SkyPaint.nextPow2( ah ) );
 			SkyDome.paintAurora( at.bitmap, W, ah, c.seed );
 			aurora = place( at, W, ah, 0, Math.round( H * 0.03f ) );
-			aurora.am = 0.55f;
+			aurora.am = 0.8f;
 		}
 
 		// ---- 4. the sun, its glow, the moon ----
@@ -185,7 +185,7 @@ public class SkyScene extends PixelScene {
 		int k = 0;
 		for (int i = 0; i < nFar + nNear; i++, k++){
 			boolean far = i < nFar;
-			int w = far ? 22 + Random.Int( 20 ) : 40 + Random.Int( 34 );
+			int w = far ? 26 + Random.Int( 29 ) : 56 + Random.Int( 57 );
 			//fixed canvases keyed by slot, so a revisit repaints rather than allocates
 			int tw = far ? 64 : 128, th = far ? 32 : 64;
 			SmartTexture ct = tex( "cloud" + i, tw, th );

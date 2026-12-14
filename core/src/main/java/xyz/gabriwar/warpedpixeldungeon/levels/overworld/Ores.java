@@ -230,7 +230,7 @@ public final class Ores {
 	 *  the surface, and none on the top slice: nothing rises above +10, so it has no rock. */
 	public static int density( int altitude ){
 		if (altitude == 0 || !WorldLayers.exists( altitude ) || altitude >= WorldLayers.MAX_ABOVE) return 0;
-		return 600 + 20 * (Math.abs( altitude ) - 1);
+		return 600 + 20 * (Math.abs( WorldLayers.tier( altitude ) ) - 1);
 	}
 
 	/** The share (in %) of this metal among the veins of the caves at this depth, or of the
@@ -246,7 +246,7 @@ public final class Ores {
 	}
 
 	private static int[] row( int altitude ){
-		if (altitude < 0 && altitude >= -WorldLayers.MAX_BELOW) return CAVE_TIERS[-altitude];
+		if (altitude < 0 && WorldLayers.exists( altitude )) return CAVE_TIERS[-WorldLayers.tier( altitude )];
 		if (altitude > 0 && altitude <= WorldLayers.MAX_ABOVE) return PEAK_TIERS[altitude];
 		return null;
 	}
@@ -442,7 +442,7 @@ public final class Ores {
 	/** The lumps one strike prises out of a vein cell: one, or two now and then where the rock
 	 *  is rich - from -6 down (3% there, 20% at -12) and in the rock of band 6 and up on the peaks. */
 	public static int yield( long seed, int altitude, int wx, int wy ){
-		int a = Math.abs( altitude );
+		int a = Math.abs( WorldLayers.tier( altitude ) );
 		if (altitude > 0) a = Math.max( altitude + 1, WorldLayers.band( WorldModel.elevation( seed, wx, wy ) ) );
 		int extra = Math.max( 0, Math.min( 20, 3 * (a - 5) ) );
 		return Math.floorMod( WindowGenerator.dressHash( seed, wx, wy, YIELD_SALT ^ altitude ), 100 ) < extra ? 2 : 1;
@@ -454,7 +454,7 @@ public final class Ores {
 	 *  finer stones deeper down. None above the caves. */
 	public static GemKind gemAt( long seed, int altitude, int wx, int wy ){
 		if (altitude >= 0 || !WorldLayers.exists( altitude )) return null;
-		int d = -altitude;
+		int d = -WorldLayers.tier( altitude );
 		if (Math.floorMod( WindowGenerator.dressHash( seed, wx, wy, GEM_SALT ^ (altitude * 0x9E37L) ), 1000 ) >= 60 + 10 * (d - 1)){
 			return null;
 		}
@@ -491,7 +491,7 @@ public final class Ores {
 	/** A gem of this cave slice's mix (the one a mined crystal's gem is drawn from, gemAt) for a
 	 *  roll in 0..99: what a crystal cavern's cache holds (CaveSites). */
 	public static GemKind rollGem( int altitude, int roll100 ){
-		int d = Math.max( 1, Math.min( WorldLayers.MAX_BELOW, -altitude ) );
+		int d = Math.max( 1, Math.min( WorldLayers.MAX_BELOW, -WorldLayers.tier( altitude ) ) );
 		int[] mix = GEMS[(d - 1) / 3];
 		int roll = Math.floorMod( roll100, 100 );
 		for (int i = 0; i < mix.length; i++){

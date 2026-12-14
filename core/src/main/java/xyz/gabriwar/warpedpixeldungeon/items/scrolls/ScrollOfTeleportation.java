@@ -72,15 +72,28 @@ public class ScrollOfTeleportation extends Scroll {
 	
 	public static boolean teleportToLocation(Char ch, int pos){
 		PathFinder.buildDistanceMap(pos, BArray.or(Dungeon.level.passable, Dungeon.level.avoid, null));
-		if (PathFinder.distance[ch.pos] == Integer.MAX_VALUE
-				|| (!Dungeon.level.passable[pos] && !Dungeon.level.avoid[pos])
+		if (PathFinder.distance[ch.pos] == Integer.MAX_VALUE){
+			if (ch == Dungeon.hero){
+				GLog.w( Messages.get(ScrollOfTeleportation.class, "cant_reach") );
+			}
+			return false;
+		}
+		return teleportAcross( ch, pos );
+	}
+
+	/** To a cell whether a walk could reach it or not - a portal's far side, in a part of the
+	 *  floor sealed off from this one (levels/traps/SokobanPortalTrap): only the cell itself
+	 *  must take him. Through teleportToLocation every Sokoban portal refused, "can't reach",
+	 *  and its puzzle could not be finished (a player's report). */
+	public static boolean teleportAcross(Char ch, int pos){
+		if ((!Dungeon.level.passable[pos] && !Dungeon.level.avoid[pos])
 				|| (Actor.findChar(pos) != null && Actor.findChar(pos) != ch)){
 			if (ch == Dungeon.hero){
 				GLog.w( Messages.get(ScrollOfTeleportation.class, "cant_reach") );
 			}
 			return false;
 		}
-		
+
 		teleportAppear( ch, pos );
 		Dungeon.level.occupyCell( ch );
 		Buff.detach(ch, Roots.class);

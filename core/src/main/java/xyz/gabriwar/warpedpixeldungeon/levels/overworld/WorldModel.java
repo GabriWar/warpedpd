@@ -778,7 +778,7 @@ public class WorldModel {
 
 	//chambers grow with depth: the deep slices are the great caverns
 	static float chamberLevel( int altitude ){
-		return 0.565f - 0.008f * Math.min( 8, -altitude );
+		return 0.565f - 0.008f * Math.min( 8, -WorldLayers.tier( altitude ) );
 	}
 
 	/** Is this cave cell open (a chamber or a tunnel)? The cheap test the links use. */

@@ -47,7 +47,7 @@ public class ShrinePiranha extends AlbinoPiranha {
 	//how deep the slice is (1 at -1), or 1 off the slices
 	private static int k(){
 		int a = WorldLayers.altitudeOf( Dungeon.depth );
-		return a != Integer.MIN_VALUE && a < 0 ? -a : 1;
+		return a != Integer.MIN_VALUE && a < 0 ? -WorldLayers.tier( a ) : 1;
 	}
 
 	@Override

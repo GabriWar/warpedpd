@@ -43,6 +43,28 @@ public final class WorldLayers {
 	public static final int MAX_ABOVE = 10;
 	public static final int MAX_BELOW = 12;
 
+	//a run begun with the deep world has DEEP_BELOW cave slices, one beside each floor of the
+	//dungeon, each as dangerous as its floor; MAX_BELOW stays what a run begun before it has.
+	//Per run: Dungeon sets and saves it
+	public static boolean deep = false;
+	public static final int DEEP_BELOW = 25;
+
+	/** How many cave slices this run's world has. */
+	public static int maxBelow(){
+		return deep ? DEEP_BELOW : MAX_BELOW;
+	}
+
+	/**
+	 * The slice whose CONTENT a slice carries (ore rows, fauna bands, cave sites and their depth
+	 * gates, colours, hazards): itself, except that a deep run spreads the twelve content steps of
+	 * the caves over its twenty-five slices (-1 stays -1, -25 is -12). Never the shape of a slice
+	 * nor its links: those read the altitude itself.
+	 */
+	public static int tier( int altitude ){
+		if (altitude >= 0 || !deep) return altitude;
+		return -(int)Math.ceil( -altitude * MAX_BELOW / (double)DEEP_BELOW );
+	}
+
 	//the elevation of the mountain line (the surface's MOUNTAIN biome starts
 	//here) and the elevation each mountain slice climbs above it
 	public static final float BASE = 0.700f;
@@ -60,7 +82,7 @@ public final class WorldLayers {
 	public static int altitudeOf( int depth ){
 		if (depth == SURFACE_DEPTH) return 0;
 		if (depth < SURFACE_DEPTH && depth >= SURFACE_DEPTH - MAX_ABOVE) return SURFACE_DEPTH - depth;
-		if (depth > 100 && depth <= 100 + MAX_BELOW) return 100 - depth;
+		if (depth > 100 && depth <= 100 + maxBelow()) return 100 - depth;
 		return Integer.MIN_VALUE;
 	}
 
@@ -71,6 +93,8 @@ public final class WorldLayers {
 		if (altitude == 0) return -1;
 		if (altitude < 0){
 			int d = -altitude;
+			//a deep run's slice lies beside the dungeon floor of its own number
+			if (deep) return d;
 			return d <= 3 ? 14 : d <= 6 ? 19 : d <= 9 ? 24 : 30;
 		}
 		return altitude <= 3 ? 14 : altitude <= 7 ? 20 : 28;
@@ -82,7 +106,7 @@ public final class WorldLayers {
 
 	/** Is there a slice this many steps up or down from here? */
 	public static boolean exists( int altitude ){
-		return altitude >= -MAX_BELOW && altitude <= MAX_ABOVE;
+		return altitude >= -maxBelow() && altitude <= MAX_ABOVE;
 	}
 
 	/** Sky overhead: the surface and the mountains; the caves have rock. */

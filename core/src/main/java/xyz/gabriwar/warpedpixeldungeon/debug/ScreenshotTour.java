@@ -105,6 +105,12 @@ public class ScreenshotTour {
 		this.height = height;
 		DeviceCompat.offscreenRender = true;
 
+		//-Dwpd.screenshots.tour=stack: the dungeon's floors and their chasms instead (stackTour)
+		if ("stack".equals( System.getProperty( "wpd.screenshots.tour" ) ) || "gate".equals( System.getProperty( "wpd.screenshots.tour" ) )){
+			stackTour();
+			return;
+		}
+
 		act( () -> {
 			WPDSettings.version( Game.versionCode );
 			WPDSettings.updates( false );
@@ -364,6 +370,303 @@ public class ScreenshotTour {
 		until( () -> Game.scene() instanceof SkyScene );
 		delay( 2f );
 		shot( name );
+	}
+
+	// ------------------------------------------------------------------ the dungeon's stack
+
+	//A run walked down the dungeon by its stairs; on every floor with a chasm that shows the floor
+	//below (levels/DungeonStack) the chasm is framed and shot, the hero is dropped down it, and where
+	//he lands is shot. A check of the real thing: the floors built ahead, the view, the fall.
+	private int stackShots, stackPhase, stackFrom = -1;
+	private float stackWait, stackTrace;
+
+	private void stackTour(){
+		act( () -> {
+			WPDSettings.version( Game.versionCode );
+			WPDSettings.updates( false );
+			WPDSettings.news( false );
+			WPDSettings.intro( false );
+			Gdx.input.setCursorPosition( 0, Gdx.graphics.getHeight() - 1 );
+			GamesInProgress.selectedClass = HeroClass.WARRIOR;
+			GamesInProgress.curSlot = 1;
+			Dungeon.hero = null;
+			Dungeon.daily = Dungeon.dailyReplay = false;
+			Dungeon.initSeed();
+			Dungeon.seed = Long.getLong( "wpd.screenshots.seed", 20261212L );
+			ActionIndicator.clearAction();
+			InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+			Game.switchScene( InterlevelScene.class );
+		} );
+		until( () -> Game.scene() instanceof GameScene );
+		delay( 2f );
+		steps.add( "gate".equals( System.getProperty( "wpd.screenshots.tour" ) ) ? this::gateStep : this::stackStep );
+		act( () -> Gdx.app.exit() );
+	}
+
+	//-Dwpd.screenshots.tour=gate: down by the stairs to the first floor with a cracked wall
+	//(levels/DungeonStack), a bomb at it, out to the cave through the gap and back in
+	private int gatePhase, gateCrack = -1;
+	private final java.util.ArrayList<Integer> waterShots = new java.util.ArrayList<>();
+	private int waterAt = -1;
+	private boolean gateStep(){
+		waited = 0;
+		if (!(Game.scene() instanceof GameScene) || Game.switchingScene() || Dungeon.level == null || Dungeon.hero == null){
+			stackWait = 0;
+			return false;
+		}
+		stackWait += Gdx.graphics.getDeltaTime();
+		if (stackWait < 1.5f) return false;
+		stackWait = 0;
+		Level level = Dungeon.level;
+		closeWindows();
+		Dungeon.hero.HP = Dungeon.hero.HT;
+		switch (gatePhase){
+			case 0: {
+				xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition down = null;
+				if (level instanceof OverworldLevel){
+					for (xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition t : level.transitions){
+						if (t.destDepth == 1 && t.destBranch == 0) down = t;
+					}
+				} else {
+					//-Dwpd.screenshots.water: no crack; a picture of each floor's water, the cave's and a room's
+					if (System.getProperty( "wpd.screenshots.water" ) != null){
+						Dungeon.debugNoFog = true;
+						Dungeon.observe();
+						GameScene.updateFog();
+						Camera.main.zoom( Math.max( PixelScene.minZoom, (float) Math.floor( Math.min( width, height ) / (float) (16 * DungeonTilemap.SIZE) ) ) );
+						int shots = 0;
+						for (int pass = 0; pass < 2 && level.cave != null; pass++){
+							int last = -1000;
+							for (int c = level.width(); c < level.length() - level.width() && shots < 3 * (pass + 1); c++){
+								if (level.map[c] != xyz.gabriwar.warpedpixeldungeon.levels.Terrain.WATER || level.cave[c] != (pass == 0)) continue;
+								//the cave's water by the floor's own walls; a room's water anywhere
+								boolean near = pass == 1;
+								for (int n : com.watabou.utils.PathFinder.NEIGHBOURS8) if (!level.cave[c + n]) near = true;
+								if (!near || level.distance( c, last ) < 12) continue;
+								last = c;
+								Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( c ) );
+								System.out.println( "water tour: floor " + Dungeon.depth + (pass == 0 ? " cave" : " room") + " water at " + c );
+								waterShots.add( c );
+								shots++;
+							}
+						}
+						gatePhase = 9;
+						return false;
+					}
+					java.util.ArrayList<Integer> cracks = xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.cracks( level );
+					System.out.println( "gate tour: floor " + Dungeon.depth + ", cracks " + cracks );
+					if (!cracks.isEmpty()){
+						gateCrack = cracks.get( 0 );
+						Dungeon.debugNoFog = true;
+						Dungeon.observe();
+						GameScene.updateFog();
+						Camera.main.zoom( Math.max( PixelScene.minZoom, (float) Math.floor( Math.min( width, height ) / (float) (12 * DungeonTilemap.SIZE) ) ) );
+						Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( gateCrack ) );
+						clearLog();
+						gatePhase = 1;
+						return false;
+					}
+					down = level.getTransition( xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition.Type.REGULAR_EXIT );
+				}
+				if (down == null || Dungeon.depth == 4) return true;
+				descendBy( down );
+				return false;
+			}
+			case 9: {
+				//one picture a step: the camera has to have settled on the cell
+				if (waterAt >= 0) capture( String.format( Locale.ROOT, "water_f%02d_%05d", Dungeon.depth, waterAt ) );
+				if (!waterShots.isEmpty()){
+					waterAt = waterShots.remove( 0 );
+					Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( waterAt ) );
+					return false;
+				}
+				waterAt = -1;
+				gatePhase = 0;
+				xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition next = level.getTransition( xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition.Type.REGULAR_EXIT );
+				if (next == null || Dungeon.depth >= Integer.getInteger( "wpd.screenshots.water", 7 )) return true;
+				descendBy( next );
+				return false;
+			}
+			case 1: {
+				capture( "gate_01_crack" );
+				//the bomb lies on the floor's side of the wall
+				int w = level.width(), at = gateCrack;
+				for (int n : new int[]{ -w, 1, w, -1 }){
+					if (!level.cave[gateCrack + n] && level.passable[gateCrack + n]) at = gateCrack + n;
+				}
+				new xyz.gabriwar.warpedpixeldungeon.items.bombs.Bomb().explode( at );
+				gatePhase = 2;
+				return false;
+			}
+			case 2: {
+				capture( "gate_02_gap" );
+				Dungeon.debugNoFog = false;
+				System.out.println( "gate tour: the cracked wall is now terrain " + level.map[gateCrack] + ", cracks left "
+						+ xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.cracks( level ).size() );
+				//through the gap, onto the cave's ground beside it
+				int out = -1;
+				for (int n : PathFinder.NEIGHBOURS8){
+					if (level.cave[gateCrack + n] && level.passable[gateCrack + n]) out = gateCrack + n;
+				}
+				System.out.println( "gate tour: cave ground beyond the gap: " + out );
+				if (out == -1) return true;
+				gatePut( out );
+				gatePhase = 3;
+				return false;
+			}
+			case 3: {
+				Camera.main.zoom( Math.max( PixelScene.minZoom, (float) Math.floor( Math.min( width, height ) / (float) (16 * DungeonTilemap.SIZE) ) ) );
+				Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( Dungeon.hero.pos ) );
+				capture( "gate_03_outside" );
+				//on to where the floor's level ends: the cave slice's own level takes over
+				int edge = -1;
+				for (int c = 0; c < level.length(); c++){
+					if (!level.passable[c] || !xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.edge( level, c )) continue;
+					if (edge == -1 || level.trueDistance( c, Dungeon.hero.pos ) < level.trueDistance( edge, Dungeon.hero.pos )) edge = c;
+				}
+				System.out.println( "gate tour: nearest ground at the floor's end: " + edge );
+				if (edge == -1) return true;
+				gateFloor = Dungeon.depth;
+				gatePut( edge );
+				System.out.println( "gate tour: handed to the slice: " + xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.handOver( Dungeon.hero ) );
+				gatePhase = 4;
+				return false;
+			}
+			case 4: {
+				if (!(level instanceof OverworldLevel)){
+					System.out.println( "gate tour: still on floor " + Dungeon.depth );
+					return true;
+				}
+				OverworldLevel ow = (OverworldLevel) level;
+				System.out.println( "gate tour: cave depth " + Dungeon.depth + ", hero at " + (ow.worldX() + Dungeon.hero.pos % ow.width()) + ","
+						+ (ow.worldY() + Dungeon.hero.pos / ow.width()) + ", terrain " + ow.map[Dungeon.hero.pos] );
+				Camera.main.zoom( Math.max( PixelScene.minZoom, (float) Math.floor( Math.min( width, height ) / (float) (16 * DungeonTilemap.SIZE) ) ) );
+				Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( Dungeon.hero.pos ) );
+				capture( "gate_04_slice" );
+				//and back onto the floor's ground
+				int in = -1;
+				for (int c = 0; c < ow.length(); c++){
+					if (!ow.passable[c] || xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.floorAt( -gateFloor,
+							ow.worldX() + c % ow.width(), ow.worldY() + c / ow.width() ) == 0) continue;
+					if (in == -1 || ow.trueDistance( c, Dungeon.hero.pos ) < ow.trueDistance( in, Dungeon.hero.pos )) in = c;
+				}
+				System.out.println( "gate tour: nearest ground of the floor on the slice: " + in );
+				if (in == -1) return true;
+				gatePut( in );
+				System.out.println( "gate tour: handed to the floor: " + xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.handOver( Dungeon.hero ) );
+				gatePhase = 5;
+				return false;
+			}
+			default:
+				System.out.println( "gate tour: floor " + Dungeon.depth + ", hero at " + Dungeon.hero.pos
+						+ (level.cave != null && level.cave[Dungeon.hero.pos] ? " on the cave's ground" : " NOT on the cave's ground") );
+				Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( Dungeon.hero.pos ) );
+				capture( "gate_05_back" );
+				return true;
+		}
+	}
+
+	private int gateFloor;
+	private void gatePut( int cell ){
+		Dungeon.hero.pos = cell;
+		Dungeon.hero.sprite.place( cell );
+		Dungeon.observe();
+		GameScene.updateFog();
+	}
+
+	private void descendBy( xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition t ){
+		xyz.gabriwar.warpedpixeldungeon.levels.Level.beforeTransition();
+		//a region's story, shown on the way into a floor deeper than any before, waits for a tap
+		xyz.gabriwar.warpedpixeldungeon.Statistics.deepestFloor = Math.max( xyz.gabriwar.warpedpixeldungeon.Statistics.deepestFloor, t.destDepth );
+		InterlevelScene.curTransition = t;
+		InterlevelScene.mode = InterlevelScene.Mode.DESCEND;
+		Game.switchScene( InterlevelScene.class );
+	}
+
+	private boolean stackStep(){
+		//the tour's own clock: this one step runs for the whole descent
+		waited = 0;
+		if (System.getProperty( "wpd.screenshots.trace" ) != null && (stackTrace += Gdx.graphics.getDeltaTime()) > 2f){
+			stackTrace = 0;
+			System.out.println( "stack tour: scene " + Game.scene().getClass().getSimpleName() + " switching " + Game.switchingScene()
+					+ " depth " + Dungeon.depth + " phase " + stackPhase + " wait " + stackWait );
+		}
+		if (!(Game.scene() instanceof GameScene) || Game.switchingScene() || Dungeon.level == null || Dungeon.hero == null){
+			stackWait = 0;
+			return false;
+		}
+		stackWait += Gdx.graphics.getDeltaTime();
+		if (stackWait < 1.5f) return false;
+		Dungeon.hero.HP = Dungeon.hero.HT;
+		Level level = Dungeon.level;
+		switch (stackPhase){
+			case 0: {
+				//arrived: off the surface by the dungeon's gate, off a floor by its chasm or its stairs
+				closeWindows();
+				if (level instanceof OverworldLevel){
+					for (xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition t : level.transitions){
+						if (t.destDepth == 1 && t.destBranch == 0){
+							descendBy( t );
+							return false;
+						}
+					}
+					System.err.println( "stack tour: no way down from the surface" );
+					return true;
+				}
+				System.out.println( "stack tour: floor " + Dungeon.depth + ", built ahead: "
+						+ xyz.gabriwar.warpedpixeldungeon.levels.DungeonStack.pregenerated );
+				if (stackShots >= Integer.getInteger( "wpd.screenshots.max", 8 ) || Dungeon.depth >= 24) return true;
+				//the chasm cell with the most of the floor below showing round it
+				int best = -1, bestSeen = 0;
+				for (int c = 0; c < level.length(); c++){
+					if (!level.seesBelow( c )) continue;
+					int seen = 0;
+					for (int d : PathFinder.NEIGHBOURS9){
+						if (c + d >= 0 && c + d < level.length() && level.seesBelow( c + d )) seen++;
+					}
+					if (seen > bestSeen){
+						bestSeen = seen;
+						best = c;
+					}
+				}
+				if (best == -1 || Dungeon.bossLevel()){
+					xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition t
+							= level.getTransition( xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition.Type.REGULAR_EXIT );
+					if (t == null) return true;
+					descendBy( t );
+					return false;
+				}
+				stackFrom = best;
+				Dungeon.debugNoFog = true;
+				Dungeon.observe();
+				GameScene.updateFog();
+				Camera.main.zoom( Math.max( PixelScene.minZoom, (float) Math.floor( Math.min( width, height ) / (float) (14 * DungeonTilemap.SIZE) ) ) );
+				Camera.main.panTo( DungeonTilemap.tileCenterToWorld( best ), 0 );
+				Camera.main.snapTo( DungeonTilemap.tileCenterToWorld( best ) );
+				clearLog();
+				stackPhase = 1;
+				stackWait = 0.8f;
+				return false;
+			}
+			case 1: {
+				capture( String.format( Locale.ROOT, "stack_%02d_floor%02d_chasm", stackShots, Dungeon.depth ) );
+				Dungeon.debugNoFog = false;
+				//down it, the way a step into it goes
+				xyz.gabriwar.warpedpixeldungeon.levels.features.Chasm.heroFall( stackFrom );
+				stackPhase = 2;
+				stackWait = 0;
+				return false;
+			}
+			default: {
+				System.out.println( "stack tour: landed on floor " + Dungeon.depth + " at " + Dungeon.hero.pos
+						+ ", HP " + Dungeon.hero.HP + "/" + Dungeon.hero.HT );
+				capture( String.format( Locale.ROOT, "stack_%02d_floor%02d_landed", stackShots, Dungeon.depth ) );
+				stackShots++;
+				stackPhase = 0;
+				stackWait = 0;
+				return false;
+			}
+		}
 	}
 
 	//called once per frame from WarpedPixelDungeon.update(), after the scene updated

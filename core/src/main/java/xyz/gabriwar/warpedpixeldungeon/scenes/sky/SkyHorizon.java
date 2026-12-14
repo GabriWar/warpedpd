@@ -208,14 +208,43 @@ public final class SkyHorizon {
 		if (c.biome == Biome.MOUNTAIN || c.biome == Biome.FOOTHILLS) base = mix( base, 0x4a7a3c, c.snow ? 0f : 0.45f );
 		long s = c.seed ^ 0xF1E1DL;
 		int span = fieldBottom - fieldTop;
-		for (int y = fieldTop; y <= fieldBottom; y++){
+		//open country rolls: a few long swells one behind the other, each with its lit crest and
+		//its shaded hollow, paler and flatter the farther off it lies
+		if (!c.town){
+			int hills = 5;
+			int[] crest = new int[c.W];
+			for (int i = 0; i < hills; i++){
+				float t0 = (float)Math.pow( i / (float)hills, 1.35 );
+				float t1 = (float)Math.pow( (i + 1) / (float)hills, 1.35 );
+				float amp = Math.max( 1f, span * (0.02f + 0.07f * t1) );
+				float wl = c.W * (0.35f + 0.5f * t1);
+				for (int x = 0; x < c.W; x++){
+					crest[x] = i == 0 ? fieldTop : fieldTop + Math.round( span * t0 + (smooth1( s ^ (i * 77L), x, wl ) - 0.5f) * 2f * amp
+							+ (smooth1( s ^ (i * 131L), x, wl / 3f ) - 0.5f) * amp * 0.6f );
+				}
+				float hz = c.haze( 0.9f * (float)Math.pow( 1f - (t0 + t1) / 2f, 1.6 ) );
+				int tone = (i & 1) == 0 ? base : mix( base, scale( base, 0.86f ), 0.7f );
+				float depthBand = Math.max( 4f, span * (t1 - t0) * 1.6f );
+				for (int x = 0; x < c.W; x++){
+					int skyCol = c.horizonColorAt( x );
+					for (int y = Math.max( fieldTop, crest[x] ); y <= fieldBottom; y++){
+						float down = clamp01( (y - crest[x]) / depthBand );
+						int col = c.lit( tone, 0.86f - 0.42f * down + 0.1f * t1 );
+						if (y - crest[x] < 1 + Math.round( 1.5f * t1 )) col = c.lit( mix( tone, 0xf4f0b0, 0.18f ), 0.98f );
+						col = mix( col, skyCol, hz );
+						put( x, y, band( x, y, r( col ), g( col ), b( col ), 7f ) );
+					}
+				}
+			}
+		}
+		for (int y = fieldTop; c.town && y <= fieldBottom; y++){
 			float t = (y - fieldTop) / (float)span;
 			float hz = c.haze( 0.9f * (float)Math.pow( 1f - t, 1.6 ) );
 			int rowStep = Math.max( 3, Math.round( 3 + 7 * t ) );
 			boolean furrow = !c.town && ((y - fieldTop) % rowStep) == 0;
 			for (int x = 0; x < c.W; x++){
 				int col = c.lit( base, 0.55f + 0.3f * t );
-				float grain = (noise( s, x, y ) - 0.5f) * (6f + 10f * t);
+				float grain = c.town ? 0f : (noise( s, x, y ) - 0.5f) * (6f + 10f * t);
 				col = rgb( r( col ) + (int)grain, g( col ) + (int)grain, b( col ) + (int)grain );
 				if (furrow) col = scale( col, 0.94f );
 				if (c.town) col = cobble( c, s, x, y, t, col );
@@ -256,6 +285,7 @@ public final class SkyHorizon {
 			if (cv != null){
 				int skyCol = c.horizonColorAt( x );
 				for (int k = 0; k < cv.px.length; k++) if (cv.px[k] != -1) cv.px[k] = mix( cv.px[k], skyCol, hz );
+				footShade( c, x, y - 1, cv.w * 2 / 3, Math.round( 50 * (1f - hz) ) );
 				cv.blitTo( land, x - cv.w / 2, y - cv.h - top );
 			}
 		}
@@ -340,15 +370,40 @@ public final class SkyHorizon {
 			for (int x = 0; x < c.W; x++){
 				int col = c.lit( base, 0.7f - 0.35f * t );
 				col = mix( col, c.rim( base ), 0.4f * t );
-				float grain = (noise( s, x, y ) - 0.5f) * 14f;
-				col = rgb( r( col ) + (int)grain, g( col ) + (int)grain, b( col ) + (int)grain );
-				if (c.town) col = cobble( c, s, x, y, 1f, col );
-				put( x, y, dither( x, y, r( col ), g( col ), b( col ), 30 ) );
+				if (c.town){
+					col = cobble( c, s, x, y, 1f, col );
+					put( x, y, col );
+				} else {
+					put( x, y, band( x, y, r( col ), g( col ), b( col ), 8f ) );
+				}
 			}
 		}
 		//the edge of the ground against what stands behind it
 		int edge = c.lit( base, 0.95f );
 		for (int x = 0; x < c.W; x++) if (hash( s, x, 3 ) % 3 != 0) put( x, c.groundTop, edge );
+		if (!c.town){
+			boolean grassy = !c.snow && c.biome != Biome.DESERT && c.biome != Biome.BEACH;
+			//the near edge stands up in blades, and the ground carries strokes instead of grain
+			if (grassy){
+				for (int x = 0; x < c.W; x++){
+					int tall = hash( s, x, 5 ) % 4;
+					for (int k = 1; k <= tall; k++) put( x, c.groundTop - k, k == tall ? edge : c.lit( base, 0.8f ) );
+				}
+			}
+			int marks = c.W * span / 26;
+			for (int i = 0; i < marks; i++){
+				int x = hash( s, i, 7 ) % c.W, y = c.groundTop + 2 + hash( s, i, 8 ) % Math.max( 1, span - 3 );
+				float t = (y - c.groundTop) / (float)span;
+				boolean light = hash( s, i, 9 ) % 3 == 0;
+				int col = light ? c.lit( base, 0.95f - 0.3f * t ) : mix( c.lit( base, 0.45f - 0.3f * t ), c.rim( base ), 0.4f * t );
+				if (grassy){
+					put( x, y, col ); put( x, y - 1, col );
+					if (hash( s, i, 10 ) % 2 == 0) put( x + 1, y - 2, col ); else put( x - 1, y - 2, col );
+				} else {
+					put( x, y, col ); put( x + 1, y, col );
+				}
+			}
+		}
 
 		// ---- dressing ----
 		int n = Math.max( 6, c.W / 7 );
@@ -403,24 +458,21 @@ public final class SkyHorizon {
 	/** rounded paving stones, each its own tone, in courses that flatten with
 	 *  distance; far enough back the stones blur into grain */
 	static int cobble( SkyContext c, long s, int x, int y, float t, int col ){
-		//stones lie flat, so they are wider than they are tall, and the rows squash
-		//together with distance until only their grain is left
-		int ch = t < 0.3f ? 1 : 2, cw = t < 0.3f ? 3 : t < 0.65f ? 4 : 5;
-		int row = y / ch;
+		//stones lie flat, wider than tall, in staggered courses that grow as they come near;
+		//far off only the courses show
+		if (t < 0.3f) return (y & 1) == 0 ? col : scale( col, 0.96f );
+		int ch = t < 0.6f ? 2 : 3, cw = t < 0.6f ? 5 : t < 0.85f ? 7 : 9;
+		int row = Math.floorDiv( y, ch );
 		int shift = (row & 1) == 0 ? 0 : cw / 2;
-		int cellX = Math.floorDiv( x + shift, cw ), cellY = row;
-		int h = hash( s ^ 0xC0BBL, cellX, cellY );
-		int tone = h % 9 - 4;
-		int stone = rgb( r( col ) + tone * 4, g( col ) + tone * 4, b( col ) + tone * 3 );
-		//worn stones, warm stones, and moss in some of the cracks
-		if (h % 7 == 0) stone = mix( stone, 0xb0a494, 0.35f );
-		if (h % 11 == 0) stone = mix( stone, 0x8a7a68, 0.3f );
-		if (h % 19 == 0) stone = mix( stone, 0x5a7a3c, 0.4f );
-		if (ch == 1) return stone;
-		boolean joint = ((x + shift) % cw == 0) || (y % ch == 0 && ((x + shift) % cw) != 2);
-		if (joint) return scale( stone, 0.82f );
-		//a highlight on the near stones' tops
-		if (t > 0.6f && y % ch == 1 && (x + shift) % cw == 2) return mix( stone, 0xffffff, 0.10f * c.light );
+		int h = hash( s ^ 0xC0BBL, Math.floorDiv( x + shift, cw ), row );
+		int stone = col;
+		int tone = h % 6;
+		if (tone == 0) stone = scale( col, 1.05f );
+		else if (tone == 1) stone = scale( col, 0.95f );
+		else if (tone == 2) stone = mix( col, 0xa89880, 0.18f );
+		//the courses run unbroken; the joints between stones are short and faint
+		if (Math.floorMod( y, ch ) == 0) return scale( col, 0.88f );
+		if (Math.floorMod( x + shift, cw ) == 0) return scale( stone, 0.93f );
 		return stone;
 	}
 
@@ -497,6 +549,16 @@ public final class SkyHorizon {
 		}
 	}
 
+	/** the patch of shade a standing thing throws at its foot: what keeps it on the ground */
+	private static void footShade( SkyContext c, int cxp, int baseY, int w, int alpha ){
+		int half = Math.max( 1, w / 2 );
+		for (int dx = -half; dx <= half; dx++){
+			mixIn( cxp + dx, baseY, 0x0a1410, alpha );
+			if (Math.abs( dx ) < half - 1) mixIn( cxp + dx, baseY + 1, 0x0a1410, alpha * 2 / 3 );
+			if (Math.abs( dx ) < half - 1 && half > 3) mixIn( cxp + dx, baseY - 1, 0x0a1410, alpha / 2 );
+		}
+	}
+
 	private static void paintNearTrees( SkyContext c ){
 		long s = c.seed ^ 0x7BEE5L;
 		int lit = c.litSide();
@@ -513,6 +575,7 @@ public final class SkyHorizon {
 			if (cv == null) continue;
 			int x = Math.round( (i + 0.5f) * c.W / n + (noise( s, i, 2 ) - 0.5f) * (c.W / n) * 0.9f ) - cv.w / 2;
 			int baseY = c.groundTop + 2 + hash( s, i, 3 ) % Math.max( 1, (c.H - c.groundTop) / 3 );
+			footShade( c, x + cv.w / 2, baseY - 1, cv.w * 2 / 3, 70 );
 			cv.blitTo( land, x, baseY - cv.h - top );
 		}
 	}
@@ -543,7 +606,9 @@ public final class SkyHorizon {
 			//standing far off: faded into the sky like the ground they stand on
 			int skyCol = c.horizonColorAt( x + cv.w / 2 );
 			for (int k = 0; k < cv.px.length; k++) if (cv.px[k] != -1) cv.px[k] = mix( cv.px[k], skyCol, hz );
-			cv.blitTo( land, x, baseY + hash( s, i, 3 ) % 3 - cv.h - top );
+			int by = baseY + hash( s, i, 3 ) % 3;
+			footShade( c, x + cv.w / 2, by - 1, cv.w * 2 / 3, Math.round( 60 * (1f - hz) ) );
+			cv.blitTo( land, x, by - cv.h - top );
 		}
 	}
 
@@ -721,37 +786,55 @@ public final class SkyHorizon {
 
 	/** a palm: a leaning ringed trunk with a crown of drooping fronds */
 	static Canvas palm( SkyContext c, long s, int h, int lit ){
-		int w = Math.max( 13, (int)(h * 0.9f) ) | 1;
-		Canvas cv = new Canvas( w + 2, h + 2 );
-		int lean = (hash( s, 1, 1 ) % 2 == 0 ? 1 : -1) * Math.max( 2, w / 6 );
-		int x0 = w / 2 + 1 - lean / 2;
-		int crownY = 1 + h / 4;
-		int trunk = 0x8a6a44;
+		int w = Math.max( 17, (int)(h * 1.15f) ) | 1;
+		Canvas cv = new Canvas( w + 2, h + 3 );
+		int dir = hash( s, 1, 1 ) % 2 == 0 ? 1 : -1;
+		int lean = dir * Math.max( 2, h / 6 );
+		int x0 = w / 2 + 1 - lean;
+		int crownY = 2 + h / 3;
+		int trunk = 0x9a7648, ring = 0x6a4a2c;
 		int tx = x0, ty = crownY;
-		for (float t = 0; t <= 1f; t += 0.02f){
-			int x = Math.round( x0 + lean * t * t ), y = Math.round( h + 1 - t * (h - crownY) );
-			cv.set( x, y, c.lit( trunk, 0.5f + 0.4f * lit ) );
-			cv.set( x - 1, y, c.lit( trunk, 0.5f - 0.35f * lit ) );
-			if (y % 3 == 0) cv.set( x - 1, y, c.lit( 0x5a4028, 0.5f ) );
+		//a trunk that sweeps up in a curve, thick at the foot, ringed all the way
+		for (int y = h + 1; y >= crownY; y--){
+			float t = (h + 1 - y) / (float)(h + 1 - crownY);
+			int x = Math.round( x0 + lean * (float)Math.sin( t * Math.PI / 2 ) );
+			int thick = t < 0.15f ? 3 : 2;
+			for (int k = 0; k < thick; k++){
+				int px = x - thick / 2 + k;
+				boolean litPx = lit > 0 ? k == thick - 1 : k == 0;
+				cv.set( px, y, c.lit( (y % 3) == 0 ? ring : trunk, litPx ? 0.9f : 0.5f ) );
+			}
 			tx = x; ty = y;
 		}
-		int leaf = 0x3e8a4a;
-		int fronds = 6 + hash( s, 2, 2 ) % 2;
-		int len = Math.max( 5, w / 2 - 1 );
-		for (int i = 0; i < fronds; i++){
-			float a = (float)(-Math.PI * 0.92 + i * (Math.PI * 0.84) / (fronds - 1)) + (noise( s, i, 3 ) - 0.5f) * 0.3f;
-			float droop = 0.55f + 0.5f * noise( s, i, 4 );
-			for (float t = 0; t <= 1f; t += 0.05f){
-				int x = Math.round( tx + (float)Math.cos( a ) * len * t );
-				int y = Math.round( ty + (float)Math.sin( a ) * len * t * 0.55f + droop * len * t * t );
+		//the crown: long fronds that arch out and hang, each with its leaflets under the rib
+		int leaf = 0x3c9050, dark = 0x24663a;
+		float[] angles = { -2.95f, -2.45f, -1.95f, -1.57f, -1.2f, -0.7f, -0.2f };
+		int len = Math.max( 7, w / 2 - 1 );
+		for (int i = 0; i < angles.length; i++){
+			float a = angles[i] + (noise( s, i, 3 ) - 0.5f) * 0.25f;
+			float reach = len * (0.8f + 0.25f * noise( s, i, 5 ));
+			float droop = 0.5f + 0.5f * Math.abs( (float)Math.cos( a ) ) + 0.3f * noise( s, i, 4 );
+			int lastX = Integer.MIN_VALUE;
+			for (float t = 0; t <= 1f; t += 0.03f){
+				int x = Math.round( tx + (float)Math.cos( a ) * reach * t );
+				int y = Math.round( ty + (float)Math.sin( a ) * reach * t * 0.7f + droop * reach * 0.55f * t * t );
 				float side = Math.signum( x - tx ) * lit;
-				int col = c.lit( leaf, 0.45f + 0.35f * side + 0.2f * (1 - t) );
-				cv.set( x, y, col );
-				if (t < 0.7f) cv.set( x, y + 1, c.lit( leaf, 0.3f + 0.2f * side ) );
+				cv.set( x, y, c.lit( leaf, 0.7f + 0.25f * side ) );
+				if (x != lastX && t > 0.12f){
+					//leaflets hang from the rib, shorter toward the tip
+					int drop = t < 0.75f ? 2 : 1;
+					for (int k = 1; k <= drop; k++){
+						if (((x + k) & 1) == 0 || k == 1) cv.set( x, y + k, c.lit( k == 1 ? leaf : dark, 0.45f + 0.2f * side ) );
+					}
+					lastX = x;
+				}
 			}
 		}
-		for (int i = 0; i < 3; i++) cv.set( tx - 1 + i, ty + 1, c.lit( 0x6a4a2a, 0.6f ) );
-		cv.outline( c.rim( leaf ) );
+		//the heart of the crown and its coconuts
+		for (int dx = -1; dx <= 1; dx++) cv.set( tx + dx, ty, c.lit( dark, 0.5f ) );
+		cv.set( tx - 1, ty + 1, c.lit( 0x6a4426, 0.8f ) ); cv.set( tx + 1, ty + 2, c.lit( 0x6a4426, 0.6f ) );
+		cv.set( tx + 1, ty + 1, c.lit( 0x7a5230, 0.9f ) );
+		cv.outline( c.rim( dark ) );
 		return cv;
 	}
 
@@ -837,7 +920,7 @@ public final class SkyHorizon {
 				cv.set( x, y, c.lit( leaf, exposure ) );
 			}
 		}
-		cv.outline( c.rim( leaf ) );
+		if (h >= 6) cv.outline( c.rim( leaf ) );
 		return cv;
 	}
 
