@@ -63,6 +63,8 @@ public class Assets {
 		public static final String OCCLUSION_SHADOWS    = "environment/occlusion_shadows.png";
 
 		public static final String TILES_SEWERS = "environment/tiles_sewers.png";
+	//a 1x1 white sheet used as a full-screen wash (the rat king boss paints the arena with it)
+	public static final String TINT = "effects/tint.png";
 		public static final String TILES_PRISON = "environment/tiles_prison.png";
 		public static final String TILES_CAVES  = "environment/tiles_caves.png";
 
@@ -619,6 +621,11 @@ public class Assets {
 		public static final String BROWN_BAT       = "sprites/brownbat.png";
 		public static final String STEEL_BEE       = "sprites/steelbee.png";
 		public static final String RAT_BOSS        = "sprites/ratboss.png";
+		//Rat King Adventure art: the five-form boss sheet (16x17 frames, five rows)
+		public static final String RATKINGBOSS     = "sprites/ratkingboss.png";
+		//Rat King Adventure art: the rat king's cavalry
+		public static final String THREADRIPPER    = "sprites/threadripper.png";
+		public static final String RATKINGHERO     = "sprites/ratkinghero.png";
 		public static final String BANDIT_KING     = "sprites/banditking.png";
 		public static final String THIEF_KING      = "sprites/thiefking.png";
 		public static final String KUPUA           = "sprites/kupua.png";

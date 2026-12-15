@@ -188,6 +188,42 @@ public class GameScene extends PixelScene {
 
 	static GameScene scene;
 
+	//a wash of colour over the whole arena, for a boss that paints the battlefield with its state
+	//(Rat King Adventure's GameScene.Tint): added last, so it draws over everything, in the UI camera
+	public static class Tint extends SkinnedBlock {
+		public Tint(){
+			super(PixelScene.uiCamera.width, PixelScene.uiCamera.height, Assets.Environment.TINT);
+		}
+
+		int hexColor = 0x000000;
+
+		@Override
+		public void update() {
+			super.update();
+			resetColor();
+			hardlight(hexColor);
+		}
+
+		public void changeColor(int color){
+			hexColor = color;
+			visible = color != 0x000000;
+		}
+	}
+
+	private static Tint tint;
+
+	/** Washes the whole scene with `color` (0 clears it). */
+	public static void tint(int color){
+		if (scene == null || PixelScene.uiCamera == null) return;
+		if (tint == null){
+			tint = new Tint();
+			tint.camera = PixelScene.uiCamera;
+			tint.autoAdjust = true;
+			scene.add(tint);
+		}
+		tint.changeColor(color);
+	}
+
 	//a game scene built and on screen: the only time its turn loop may take a turn (Actor.process).
 	//That thread outlives the scene, waiting, and a co-op player's input wakes it from the network
 	//(NetManager.wakeActorThread) whatever the host is looking at
@@ -290,6 +326,9 @@ public class GameScene extends PixelScene {
 		xyz.gabriwar.warpedpixeldungeon.debug.FreezeWatchdog.inGame( true );
 
 		WPDSettings.lastClass(Dungeon.hero.heroClass.ordinal());
+
+		//a new scene starts without the old one's wash
+		tint = null;
 		
 		super.create();
 		Camera.main.zoom( GameMath.gate(minZoom, defaultZoom + WPDSettings.zoom(), maxZoom));

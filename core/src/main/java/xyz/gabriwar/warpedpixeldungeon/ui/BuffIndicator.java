@@ -190,6 +190,8 @@ public class BuffIndicator extends Component {
 	public static final int ACCURACY_MARK   = 120;
 	//Crusader's Zeal's flames: a gold cross pattee (it wore Burning's flame tinted gold before)
 	public static final int ZEAL            = 121;
+	//rat king boss: the last stand (reuses ZEAL's frame, the sheet has no free slot)
+	public static final int LASTSTAND       = 121;
 	//the sea (sea/Afloat, sea/Swimming): a hull afloat, a swimmer's head in the waves
 	//(tools/assets/sea_art.py draws both)
 	public static final int SWIMMING        = 125;

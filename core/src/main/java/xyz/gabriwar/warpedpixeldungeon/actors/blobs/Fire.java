@@ -38,6 +38,9 @@ import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
 
 public class Fire extends Blob {
 
+	//which burning a stray flame leaves behind: the subclass asks for its own
+	protected Class<? extends Burning> fireClass = Burning.class;
+
 	@Override
 	protected void evolve() {
 
@@ -61,7 +64,7 @@ public class Fire extends Blob {
 					}
 
 					TileTemperature.applyFireHeat(cell);
-					burn( cell );
+					burn( cell, fireClass );
 
 					fire = cur[cell] - 1;
 					//a homestead's wooden piece burns a turn at a time: the flames stay on it while it stands
@@ -108,7 +111,7 @@ public class Fire extends Blob {
 							&& (!(Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel)
 									|| com.watabou.utils.Random.Int(8) == 0)) {
 						fire = 4;
-						burn( cell );
+						burn( cell, fireClass );
 						area.union(i, j);
 					} else {
 						fire = 0;
@@ -128,9 +131,13 @@ public class Fire extends Blob {
 	}
 	
 	public static void burn( int pos ) {
+		burn( pos, Burning.class );
+	}
+
+	public static void burn( int pos, Class<? extends Burning> fireClass ) {
 		Char ch = Actor.findChar( pos );
-		if (ch != null && !ch.isImmune(Fire.class)) {
-			Buff.affect( ch, Burning.class ).reignite( ch );
+		if (ch != null && !ch.isImmune(fireClass)) {
+			Buff.affect( ch, fireClass ).reignite( ch );
 		}
 		
 		Heap heap = Dungeon.level.heaps.get( pos );
