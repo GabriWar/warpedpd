@@ -1576,4 +1576,9 @@ public class Badges {
 
 		return null;
 	}
+
+	//The rat king's badge lives in Rat King Adventure; warpedpd has no such badge yet, so the
+	//rat king boss's victory call lands here and does nothing (the hook stays for when it does)
+	public static void validateRatKing() {
+	}
 }

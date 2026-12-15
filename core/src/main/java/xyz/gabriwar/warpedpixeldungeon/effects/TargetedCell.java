@@ -58,6 +58,11 @@ public class TargetedCell extends Image implements Bundlable {
 	public static SparseArray<TargetedCell> cells = new SparseArray<>();
 
 	public void reset( int pos, float time ){
+		reset( pos, time, 0xFF0000 );
+	}
+
+	//the colour says what is coming: RKA paints its bolts each their own
+	public void reset( int pos, float time, int color ){
 		copy(Icons.get(Icons.TARGET));
 		origin.set( width/2f );
 		camera = null;
@@ -65,7 +70,7 @@ public class TargetedCell extends Image implements Bundlable {
 		this.pos = pos;
 		point( DungeonTilemap.tileToWorld( pos ) );
 
-		hardlight(0xFF0000);
+		hardlight(color);
 
 		alpha = 1f;
 		this.time = time;

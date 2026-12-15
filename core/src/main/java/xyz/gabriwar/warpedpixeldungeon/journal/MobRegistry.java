@@ -361,6 +361,13 @@ final class MobRegistry {
         xyz.gabriwar.warpedpixeldungeon.levels.traps.GuardianTrap.Guardian.class,
         xyz.gabriwar.warpedpixeldungeon.net.SpectatorReceiver.NetHeroMob.class,
         xyz.gabriwar.warpedpixeldungeon.net.SpectatorReceiver.SpectatorMob.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.Ratmogrify.SummonedAlbino.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.Ratmogrify.SummonedRat.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss.EmperorAlbinoRat.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss.EmperorRat.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.ThreadRipper.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.RatKingArenaExit.class,
     };
     private MobRegistry() {}
 }
