@@ -59,7 +59,7 @@ public class BuildersSatchel extends Bag {
 	@Override
 	public int capacity(){
 		//a stack of each material, and room beside them for what the rock gives
-		return 30;
+		return 30 + level * SLOTS_PER_LEVEL;
 	}
 
 	@Override

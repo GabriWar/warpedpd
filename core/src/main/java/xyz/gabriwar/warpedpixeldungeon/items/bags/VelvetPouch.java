@@ -45,7 +45,7 @@ public class VelvetPouch extends Bag {
 	}
 
 	public int capacity(){
-		return 48;
+		return 59 + level * SLOTS_PER_LEVEL;
 	}
 	
 	@Override
