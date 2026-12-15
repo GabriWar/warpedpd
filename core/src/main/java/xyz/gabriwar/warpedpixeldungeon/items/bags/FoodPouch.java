@@ -44,7 +44,7 @@ public class FoodPouch extends Bag {
 	}
 
 	public int capacity(){
-		return 48;
+		return 29 + level * SLOTS_PER_LEVEL;
 	}
 
 	@Override

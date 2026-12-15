@@ -51,6 +51,21 @@ public class Bag extends Item implements Iterable<Item> {
 
 	public ArrayList<Item> items = new ArrayList<>();
 
+	/** Capacity levels, bought from the bag man: every level adds SLOTS_PER_LEVEL usable slots. */
+	public static final int MAX_LEVEL = 5;
+	public static final int SLOTS_PER_LEVEL = 5;
+
+	/** A bag's level is its capacity level. It is a field of its own on purpose: Item's own
+	 *  (private) upgrade level stays 0 for bags, since isUpgradable() is false. */
+	public int level = 0;
+
+	/** One more capacity level, up to MAX_LEVEL. Returns false once the bag is at the cap. */
+	public boolean upgradeLevel(){
+		if (level >= MAX_LEVEL) return false;
+		level++;
+		return true;
+	}
+
 	// =====================================================================
 	// INVENTORY SLOT SYSTEM — READ THIS BEFORE CHANGING CAPACITY
 	// =====================================================================
@@ -72,9 +87,15 @@ public class Bag extends Item implements Iterable<Item> {
 	// Sub-bag capacities (FoodPouch=48, VelvetPouch=48, etc.) are separate
 	// and override this value independently: one less than this, as a sub-bag
 	// shows itself in its first slot.
+	//
+	// Capacity LEVELS: every bag holds its base slots + SLOTS_PER_LEVEL per level
+	// (bought from the bag man, BagMan). That makes capacity() dynamic, so:
+	//   1. InventoryPane.MAX_BAG_ITEMS is sized for base + bags + MAX_LEVEL slots
+	//   2. InventoryPane.layout() reads the open bag's level for its shownItems
+	//   3. WndBag's scroll grid already follows capacity()
 	// =====================================================================
 	public int capacity(){
-		return 49;
+		return 49 + level * SLOTS_PER_LEVEL;
 	}
 
 	//if an item is being quick-used from the bag, the bag should take on its targeting properties
@@ -175,11 +196,13 @@ public class Bag extends Item implements Iterable<Item> {
 	}
 	
 	private static final String ITEMS	= "inventory";
+	private static final String BAG_LEVEL	= "bagLevel";
 	
 	@Override
 	public void storeInBundle( Bundle bundle ) {
 		super.storeInBundle( bundle );
 		bundle.put( ITEMS, items );
+		bundle.put( BAG_LEVEL, level );
 	}
 
 	//temp variable so that bags can load contents even with lost inventory debuff
@@ -188,6 +211,9 @@ public class Bag extends Item implements Iterable<Item> {
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
 		super.restoreFromBundle( bundle );
+
+		//older saves have no capacity level: 0, the plain bag they were
+		level = bundle.getInt( BAG_LEVEL );
 
 		loading = true;
 		for (Bundlable item : bundle.getCollection( ITEMS )) {

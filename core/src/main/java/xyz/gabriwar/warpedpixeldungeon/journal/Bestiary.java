@@ -442,6 +442,7 @@ public enum Bestiary {
 				VaultSkeleton.class, VaultDM100.class, VaultShaman.class, VaultDM200.class, VaultSentry.class, VaultLaser.class, VaultBossElemental.class);
 
 		NEUTRAL.addEntities(CagedKobold.class, Ghost.class, RatKing.class, Shopkeeper.class, Wandmaker.class, Blacksmith.class, Imp.class, Sheep.class, Bee.class,
+				xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.BagMan.class,
 				Tower.class, LitTower.class,
 				Tinkerer1.class, Tinkerer2.class, Tinkerer3.class, Tinkerer4.class, Tinkerer5.class,
 				TownGuard.class, Blacksmith2.class, OtilukeNPC.class,

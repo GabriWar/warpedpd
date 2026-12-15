@@ -23,6 +23,7 @@ package xyz.gabriwar.warpedpixeldungeon.levels.rooms.standard;
 
 import xyz.gabriwar.warpedpixeldungeon.WarpedPixelDungeon;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.BagMan;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Imp;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.ImpShopkeeper;
 import xyz.gabriwar.warpedpixeldungeon.items.Heap;
@@ -89,6 +90,7 @@ public class ImpShopRoom extends ShopRoom {
 		}
 
 		placePortal(level, pos);
+		placeBagMan(level, pos);
 	}
 
 	//fix for connections not being bundled normally
@@ -157,6 +159,17 @@ public class ImpShopRoom extends ShopRoom {
 
 		if (Imp.Quest.isCompleted() && Imp.Quest.earnedShop() && !impSpawned){
 			spawnShop(level);
+		} else if (impSpawned){
+			//a shop that spawned before the bagman existed: put him beside the keeper, once
+			Mob keeper = null;
+			boolean hasBagMan = false;
+			for (Mob m : level.mobs){
+				if (m instanceof BagMan) hasBagMan = true;
+				if (m instanceof ImpShopkeeper) keeper = m;
+			}
+			if (!hasBagMan && keeper != null){
+				placeBagMan(level, keeper.pos);
+			}
 		}
 	}
 }

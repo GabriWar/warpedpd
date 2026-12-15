@@ -256,6 +256,7 @@ final class MobRegistry {
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.OtilukeNPC.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.OverworldGuard.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.OverworldShopkeeper.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.BagMan.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.PortalGate.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.PrismaticImage.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.RatKing.class,

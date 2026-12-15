@@ -59,7 +59,7 @@ public class KeyRing extends Bag {
 	}
 
 	public int capacity(){
-		return 48;
+		return 48 + level * SLOTS_PER_LEVEL;
 	}
 
 	@Override
