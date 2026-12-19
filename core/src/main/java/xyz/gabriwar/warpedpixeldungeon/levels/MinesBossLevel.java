@@ -39,6 +39,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanCorner;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanSwitch;
 import xyz.gabriwar.warpedpixeldungeon.audio.SpatialSound;
 import xyz.gabriwar.warpedpixeldungeon.items.Heap;
+import xyz.gabriwar.warpedpixeldungeon.items.Item;
 import xyz.gabriwar.warpedpixeldungeon.items.Palantir;
 import xyz.gabriwar.warpedpixeldungeon.items.keys.IronKey;
 import xyz.gabriwar.warpedpixeldungeon.levels.features.LevelTransition;
@@ -64,16 +65,39 @@ public class MinesBossLevel extends Level {
 	private boolean entered = false;
 	private static final String ENTERED = "entered";
 
+	// The hero has gone through Otiluke's doors and they have shut behind them (floor sealed)
+	private boolean crossed = false;
+	private static final String CROSSED = "crossed";
+
+	// the two iron-locked doors in the wall that splits the entrance from Otiluke's side
+	private static final int DOOR_ROW = 36;
+	private static final int[] DOOR_COLS = { 20, 27 };
+
+	private int[] doorCells() {
+		int[] cells = new int[DOOR_COLS.length];
+		for (int i = 0; i < cells.length; i++){
+			cells[i] = DOOR_COLS[i] + width() * DOOR_ROW;
+		}
+		return cells;
+	}
+
 	@Override
 	public void storeInBundle(Bundle bundle) {
 		super.storeInBundle(bundle);
 		bundle.put(ENTERED, entered);
+		bundle.put(CROSSED, crossed);
 	}
 
 	@Override
 	public void restoreFromBundle(Bundle bundle) {
 		super.restoreFromBundle(bundle);
 		entered = bundle.getBoolean(ENTERED);
+		crossed = bundle.getBoolean(CROSSED);
+		// older saves sealed the floor on entry to the floor. This prevented the iron key from
+		// opening the locked doors. Release the lock, no longer needed and breaks games.
+		if (!bundle.contains(CROSSED)) {
+			locked = false;
+		}
 	}
 
 	@Override
@@ -194,7 +218,6 @@ public class MinesBossLevel extends Level {
 
 		if (isHero && !entered) {
 			entered = true;
-			locked = true;
 			//occupyCell runs on the actor thread: a window has to be built on the render thread
 			Game.runOnRenderThread(new Callback() {
 				@Override
@@ -203,6 +226,53 @@ public class MinesBossLevel extends Level {
 				}
 			});
 		}
+
+		if (isHero && !crossed && !locked) {
+			sealBehindHero(cell);
+		}
+	}
+
+	// Once the hero goes through the iron doors, they shut behind them and the floor seals.
+	private void sealBehindHero(int heroCell) {
+		if (heroCell >= width() * DOOR_ROW) return;
+
+		int[] doors = doorCells();
+		for (int d : doors) {
+			//a door can't shut on someone standing in it: try again on the next step
+			if (Actor.findChar(d) != null) return;
+		}
+
+		crossed = true;
+		seal();
+
+		for (int d : doors) {
+			set(d, Terrain.LOCKED_DOOR);
+			GameScene.updateMap(d);
+
+			Heap h = heaps.get(d);
+			if (h != null) {
+				for (Item i : h.items) {
+					Heap moved = drop(i, d - width());
+					//no sprite when no scene is showing the floor (headless tests)
+					if (moved.sprite != null) moved.sprite.drop(d);
+				}
+				h.destroy();
+			}
+		}
+		Dungeon.observe();
+	}
+
+	@Override
+	public void unseal() {
+		super.unseal();
+
+		for (int d : doorCells()) {
+			if (map[d] == Terrain.LOCKED_DOOR) {
+				set(d, Terrain.DOOR);
+				GameScene.updateMap(d);
+			}
+		}
+		Dungeon.observe();
 	}
 
 	@Override
