@@ -50,10 +50,9 @@ public class CausticSlime extends Slime {
 	
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
-		
+		//the slime's ordinary loot keeps its level cap (super); the goo blob is always owed
 		super.rollToDropLoot();
-		
+
 		int ofs;
 		do {
 			ofs = PathFinder.NEIGHBOURS8[Random.Int(8)];

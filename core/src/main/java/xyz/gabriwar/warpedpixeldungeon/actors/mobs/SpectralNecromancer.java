@@ -58,8 +58,7 @@ public class SpectralNecromancer extends Necromancer {
 
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
-
+		//the necromancer's ordinary loot keeps its level cap (super); the scroll is always owed
 		super.rollToDropLoot();
 
 		int ofs;
