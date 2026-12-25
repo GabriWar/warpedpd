@@ -170,6 +170,14 @@ public class Statue extends Mob {
 		}
 	}
 
+	//the weapon (and an armored statue's armor) is the statue's own, as it always was on its death:
+	//a statue keeps the default maxLvl, and a hero past it got nothing from the animated statue he
+	//had just beaten
+	@Override
+	protected boolean extraLootIgnoresLevel() {
+		return true;
+	}
+
 	@Override
 	public Notes.Landmark landmark() {
 		return levelGenStatue ? Notes.Landmark.STATUE : null;

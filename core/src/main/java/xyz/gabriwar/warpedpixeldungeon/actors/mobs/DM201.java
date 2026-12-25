@@ -100,8 +100,7 @@ public class DM201 extends DM200 {
 
 	@Override
 	public void rollToDropLoot() {
-		if (Dungeon.hero.lvl > maxLvl + 2) return;
-
+		//the DM200's ordinary loot keeps its level cap (super); the metal shard is always owed
 		super.rollToDropLoot();
 
 		int ofs;

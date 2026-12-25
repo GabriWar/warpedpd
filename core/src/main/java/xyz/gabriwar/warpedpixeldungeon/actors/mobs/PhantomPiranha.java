@@ -47,6 +47,12 @@ public class PhantomPiranha extends Piranha {
 		lootChance = 1f;
 	}
 
+	//its meat is what a phantom piranha is for: no hero out-levels it
+	@Override
+	protected boolean lootIgnoresLevel() {
+		return true;
+	}
+
 	@Override
 	public void damage(int dmg, Object src) {
 		Char dmgSource = null;

@@ -450,6 +450,13 @@ public abstract class Elemental extends Mob {
 			}
 		}
 
+		//the wandmaker's quest item: Elemental's maxLvl of 20 would otherwise leave a hero past
+		//level 22 with a dead newborn elemental and no embers to hand in
+		@Override
+		protected boolean extraLootIgnoresLevel() {
+			return true;
+		}
+
 		@Override
 		public boolean reset() {
 			return !summonedALly;
@@ -582,7 +589,14 @@ public abstract class Elemental extends Mob {
 			loot = ScrollOfTransmutation.class;
 			lootChance = 1f;
 		}
-		
+
+		//its scroll is what a chaos elemental is for: Elemental's maxLvl of 20 would otherwise
+		//leave a hero past level 22 with none
+		@Override
+		protected boolean lootIgnoresLevel() {
+			return true;
+		}
+
 		@Override
 		protected void meleeProc( Char enemy, int damage ) {
 			Ballistica aim = new Ballistica(pos, enemy.pos, Ballistica.STOP_TARGET);
