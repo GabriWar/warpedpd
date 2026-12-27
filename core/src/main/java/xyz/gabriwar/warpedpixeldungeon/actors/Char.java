@@ -185,6 +185,7 @@ import xyz.gabriwar.warpedpixeldungeon.sprites.CharSprite;
 import xyz.gabriwar.warpedpixeldungeon.sprites.MobSprite;
 import xyz.gabriwar.warpedpixeldungeon.ui.TargetHealthIndicator;
 import xyz.gabriwar.warpedpixeldungeon.utils.GLog;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.TargetActTriggerBuff;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
 import com.watabou.utils.Bundle;
@@ -292,6 +293,10 @@ public abstract class Char extends Actor {
 		//throw any items that are on top of an immovable char
 		if (properties().contains(Property.IMMOVABLE)){
 			throwItems();
+		}
+
+		for (TargetActTriggerBuff b : buffs(TargetActTriggerBuff.class)){
+			b.onTargetAct();
 		}
 		return false;
 	}
@@ -630,8 +635,9 @@ public abstract class Char extends Actor {
 				dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.mul( enemy, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, Dungeon.hero.buff(AuraOfProtection.AuraBuff.class), dmg, 0.9f - 0.1f*Dungeon.hero.pointsInTalent(Talent.AURA_OF_PROTECTION) );
 			}
 
-			if (enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
-				dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.mul( enemy, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class), dmg, 0.2f );
+			if (enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class) != null
+				&& enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class).resisting){
+				dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.mul( enemy, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, enemy.buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class), dmg, 0.2f );
 			}
 
 			if ( buff(Weakness.class) != null ){

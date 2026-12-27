@@ -21,7 +21,6 @@
 
 package xyz.gabriwar.warpedpixeldungeon.items.stones;
 
-import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Buff;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Talent;
@@ -197,8 +196,9 @@ public class StoneOfIntuition extends InventoryStone {
 						super.onClick();
 					}
 				};
-				Image im = new Image(Assets.Sprites.ITEM_ICONS);
-				im.frame(ItemSpriteSheet.Icons.film.get(Reflection.newInstance(i).icon));
+				int icon = Reflection.newInstance(i).icon;
+				Image im = new Image(ItemSpriteSheet.Icons.getTex(icon));
+				im.frame(ItemSpriteSheet.Icons.getFrame(icon));
 				im.scale.set(2f);
 				btn.icon(im);
 				btn.setRect(left + placed*BTN_SIZE, top, BTN_SIZE, BTN_SIZE);

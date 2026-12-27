@@ -26,6 +26,8 @@ package xyz.gabriwar.warpedpixeldungeon.windows;
 
 import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.Chrome;
+import xyz.gabriwar.warpedpixeldungeon.Dungeon;
+import xyz.gabriwar.warpedpixeldungeon.WarpedPixelDungeon;
 import xyz.gabriwar.warpedpixeldungeon.effects.FloatingText;
 import xyz.gabriwar.warpedpixeldungeon.effects.HitCard;
 import xyz.gabriwar.warpedpixeldungeon.effects.fx.enchant.EnchantFx;
@@ -35,14 +37,19 @@ import xyz.gabriwar.warpedpixeldungeon.effects.fx.enchant.LineLooks;
 import xyz.gabriwar.warpedpixeldungeon.effects.fx.enchant.TypeFx;
 import xyz.gabriwar.warpedpixeldungeon.items.Heap;
 import xyz.gabriwar.warpedpixeldungeon.items.Item;
+import xyz.gabriwar.warpedpixeldungeon.items.potions.Potion;
+import xyz.gabriwar.warpedpixeldungeon.items.rings.Ring;
+import xyz.gabriwar.warpedpixeldungeon.items.scrolls.Scroll;
 import xyz.gabriwar.warpedpixeldungeon.items.rarity.ItemType;
 import xyz.gabriwar.warpedpixeldungeon.items.rarity.Quality;
 import xyz.gabriwar.warpedpixeldungeon.items.rarity.Rarity;
 import xyz.gabriwar.warpedpixeldungeon.items.rarity.RarityLine;
 import xyz.gabriwar.warpedpixeldungeon.items.rarity.WeaponPerk;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
+import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
 import xyz.gabriwar.warpedpixeldungeon.scenes.PixelScene;
 import xyz.gabriwar.warpedpixeldungeon.ui.IconButton;
+import xyz.gabriwar.warpedpixeldungeon.ui.ItemJournalButton;
 import xyz.gabriwar.warpedpixeldungeon.ui.ItemSlot;
 import xyz.gabriwar.warpedpixeldungeon.ui.RenderedTextBlock;
 import xyz.gabriwar.warpedpixeldungeon.ui.ScrollPane;
@@ -70,6 +77,9 @@ import java.util.HashMap;
  * reroll or a type shift could make of it.
  */
 public class WndInfoItem extends WndTabbed {
+
+	//the item shown, for a note button to reopen the window on
+	public Item item;
 
 	private static final float GAP	= 2;
 
@@ -182,6 +192,8 @@ public class WndInfoItem extends WndTabbed {
 	private static final int GEM_STRIP = 18;
 
 	private void fillFields( Item item ) {
+
+		this.item = item;
 
 		int color = TITLE_COLOR;
 		if (item.levelKnown && item.level() > 0) {
@@ -424,11 +436,28 @@ public class WndInfoItem extends WndTabbed {
 			if (quality != null) measurePages( width );
 		}
 
+		//WndUseItem keeps the journal and rename buttons in the top-right corner; any other item
+		//window in a run gets the journal button, for an item carried or a known kind of potion,
+		//scroll or ring
+		int topButtons = 0;
+		if (this instanceof WndUseItem){
+			topButtons = 32;
+		} else if (WarpedPixelDungeon.scene() instanceof GameScene && Dungeon.hero != null
+				&& (Dungeon.hero.belongings.contains(item)
+					|| (item instanceof Potion && !((Potion) item).isAnonymouse())
+					|| (item instanceof Scroll && !((Scroll) item).isAnonymouse())
+					|| (item instanceof Ring && !((Ring) item).isAnonymouse()))){
+			ItemJournalButton journalBtn = new ItemJournalButton(item, this);
+			journalBtn.setPos(width - journalBtn.width(), 0);
+			add(journalBtn);
+			topButtons = 16;
+		}
+
 		float top = 0;
 		if (rarityGems != null){
 			//the gem strip runs along the top edge, the item's tier first lit
-			//WndUseItem keeps the journal and rename buttons in the top-right corner
-			float strip = this instanceof WndUseItem ? width - 32 : width;
+			//the journal button (and WndUseItem's rename button) sit in the top-right corner
+			float strip = width - topButtons;
 			float gemW = strip / (float) rarityGems.length;
 			for (int i = 0; i < rarityGems.length; i++){
 				rarityGems[i].setRect( i * gemW + (gemW - 16) / 2f, 0, 16, 16 );
@@ -436,12 +465,7 @@ public class WndInfoItem extends WndTabbed {
 			top = GEM_STRIP;
 		}
 
-		//leaves some space to add the journal + rename buttons in WndUseItem. This is messy I know.
-		if (this instanceof WndUseItem){
-			title.setRect( 0, top, width-32, 0 );
-		} else {
-			title.setRect( 0, top, width, 0 );
-		}
+		title.setRect( 0, top, width - topButtons, 0 );
 		add( title );
 
 		content.add( info );

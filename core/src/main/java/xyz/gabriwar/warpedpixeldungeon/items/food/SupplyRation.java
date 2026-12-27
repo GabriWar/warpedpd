@@ -55,9 +55,7 @@ public class SupplyRation extends Food {
 	}
 
 	@Override
-	protected void satisfy(Hero hero) {
-		super.satisfy(hero);
-
+	protected void onEatFX(Hero hero) {
 		//6% of max HP, at least 5
 		int heal = Math.max(5, Math.round(hero.HT * 0.06f));
 		hero.HP = Math.min(hero.HP + heal, hero.HT);

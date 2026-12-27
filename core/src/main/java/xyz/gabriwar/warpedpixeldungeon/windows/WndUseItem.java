@@ -27,8 +27,8 @@ import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
 import xyz.gabriwar.warpedpixeldungeon.ui.IconButton;
 import xyz.gabriwar.warpedpixeldungeon.ui.Icons;
-import xyz.gabriwar.warpedpixeldungeon.ui.InventoryPane;
 import xyz.gabriwar.warpedpixeldungeon.ui.ItemJournalButton;
+import xyz.gabriwar.warpedpixeldungeon.ui.InventoryPane;
 import xyz.gabriwar.warpedpixeldungeon.ui.RedButton;
 import xyz.gabriwar.warpedpixeldungeon.ui.Window;
 
@@ -41,14 +41,12 @@ public class WndUseItem extends WndInfoItem {
 	private static final float GAP	= 2;
 
 	public Window owner;
-	public Item item;
 
 	public WndUseItem( final Window owner, final Item item ) {
 		
 		super(item);
 
 		this.owner = owner;
-		this.item = item;
 
 		float y = height;
 		

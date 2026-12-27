@@ -52,11 +52,6 @@ public class ScrollOfDivination extends ExoticScroll {
 	@Override
 	public void doRead() {
 
-		detach(curUser.belongings.backpack);
-		curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
-		
-		SpatialSound.play( Assets.Sounds.READ, curUser );
-		
 		HashSet<Class<? extends Potion>> potions = Potion.getUnknown();
 		HashSet<Class<? extends Scroll>> scrolls = Scroll.getUnknown();
 		HashSet<Class<? extends Ring>> rings = Ring.getUnknown();
@@ -115,11 +110,15 @@ public class ScrollOfDivination extends ExoticScroll {
 		if (left == 4){
 			GLog.n( Messages.get(this, "nothing_left") );
 		} else {
-			GameScene.show(new WndDivination(IDed));
-		}
+			detach(curUser.belongings.backpack);
+			curUser.sprite.parent.add( new Identification( curUser.sprite.center().offset( 0, -16 ) ) );
 
-		readAnimation();
-		identify();
+			SpatialSound.play( Assets.Sounds.READ, curUser );
+
+			GameScene.show(new WndDivination(IDed));
+			readAnimation();
+			identify();
+		}
 	}
 	
 	private class WndDivination extends Window {

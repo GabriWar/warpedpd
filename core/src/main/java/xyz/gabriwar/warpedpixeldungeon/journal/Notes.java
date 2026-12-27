@@ -21,7 +21,6 @@
 
 package xyz.gabriwar.warpedpixeldungeon.journal;
 
-import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.actors.blobs.Foliage;
 import xyz.gabriwar.warpedpixeldungeon.actors.blobs.AltarShrine;
@@ -46,7 +45,6 @@ import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.RatKing;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Shopkeeper;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.TemperingAnvil;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Wandmaker;
-import xyz.gabriwar.warpedpixeldungeon.items.EquipableItem;
 import xyz.gabriwar.warpedpixeldungeon.items.Generator;
 import xyz.gabriwar.warpedpixeldungeon.items.Item;
 import xyz.gabriwar.warpedpixeldungeon.items.LostBackpack;
@@ -581,8 +579,8 @@ public class Notes {
 				case SPECIFIC_ITEM:
 					Item item = (Item) Reflection.newInstance(itemClass);
 					if (item.isIdentified() && item.icon != -1) {
-						Image secondIcon = new Image(Assets.Sprites.ITEM_ICONS);
-						secondIcon.frame(ItemSpriteSheet.Icons.film.get(item.icon));
+						Image secondIcon = new Image(ItemSpriteSheet.Icons.getTex(item.icon));
+						secondIcon.frame(ItemSpriteSheet.Icons.getFrame(item.icon));
 						return secondIcon;
 					}
 					return null;

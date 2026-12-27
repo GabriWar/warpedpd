@@ -28,7 +28,6 @@ import xyz.gabriwar.warpedpixeldungeon.effects.fx.Lit;
 import xyz.gabriwar.warpedpixeldungeon.effects.fx.arcane.Arc;
 import xyz.gabriwar.warpedpixeldungeon.effects.fx.arcane.ArcImage;
 import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
-import xyz.gabriwar.warpedpixeldungeon.sprites.CharSprite;
 import com.watabou.glwrap.Blending;
 import com.watabou.noosa.Camera;
 import com.watabou.noosa.Game;
@@ -55,6 +54,9 @@ public class Flare extends Visual implements Lit {
 	private boolean lightMode = true;
 
 	private final int nRays;
+
+	//a short burst on a sprite follows it as it moves
+	private Visual target;
 	private final float radius;
 
 	//its painted parts, made when first drawn and let go of with it
@@ -160,11 +162,8 @@ public class Flare extends Visual implements Lit {
 	}
 
 	public Flare show( Visual visual, float duration ) {
-		if (visual instanceof CharSprite){
-			point(((CharSprite) visual).destinationCenter());
-		} else {
-			point(visual.center());
-		}
+		point(visual.center());
+		target = visual;
 		visual.parent.addToBack( this );
 		behind = true;
 
@@ -238,6 +237,8 @@ public class Flare extends Visual implements Lit {
 			age += Game.elapsed;
 			if ((lifespan -= Game.elapsed) <= 0) {
 				killAndErase();
+			} else if (target != null){
+				point(target.center());
 			}
 		} else {
 			age += Game.elapsed;

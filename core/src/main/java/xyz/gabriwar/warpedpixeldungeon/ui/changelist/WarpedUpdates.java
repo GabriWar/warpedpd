@@ -128,6 +128,12 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11459, icon( Icons.JOURNAL ), "Notes on the ground, allies in view",
+				"Note potions, scrolls and rings on the ground; the camera follows allies you direct.",
+				"From Shattered 4.0.4: a known kind of potion, scroll or ring lying on the ground now has the journal button in its window, so you can write a note on it without picking it up. Directing an ally that is off the screen pans the camera to it. The Rogue's shadow clone now benefits from projecting. A scroll of divination is no longer used up when there is nothing left to identify. The flash of light on a character now follows it as it moves." ),
+		new Entry( 11459, icon( Icons.WARNING ), "Fixes from Shattered 4.0.4",
+				"Fixes for monk flurry, the journal, crystal guardians, the vault elemental and Arabic text.",
+				"From Shattered 4.0.4: the monk's flurry no longer hits a downed ghoul several times. The journal no longer marks pages you have read as new again. Crystal guardians' haste works as intended. The vault's elemental boss turns from a dead target to a living one. Tipped darts no longer show 0 uses with a doubly cursed ring of sharpshooting. A recipe's icons no longer flash back to full opacity when you lift your finger. Corruption no longer re-applies itself, and the force cube no longer errors with liquid agility. Arabic text shows all its marks and punctuation on Android, and the warning about it being experimental is gone." ),
 		new Entry( 11398, icon( Icons.SKULL ), "Monsters keep up past level 26",
 				"Past level 26 monsters slowly grow with you, and more on depths 27 to 33.",
 				"A hero past the Amulet walked over everything. Now every level you gain past 26 makes enemies about 2% tougher and harder-hitting and 1% more accurate and nimble, growing a little faster the further you go; the postgame floors, depths 27 to 33, add 4% a floor. Nothing changes up to level 26, so there is no sudden jump. Your allies and pets are not affected." ),

@@ -23,6 +23,7 @@ package xyz.gabriwar.warpedpixeldungeon.sprites;
 
 import xyz.gabriwar.warpedpixeldungeon.Assets;
 import com.watabou.noosa.TextureFilm;
+import com.watabou.utils.RectF;
 
 public class ItemSpriteSheet {
 
@@ -30,7 +31,18 @@ public class ItemSpriteSheet {
 
 	private static final int WIDTH = 256 / SIZE;
 
+	public static final int TX_WIDTH = 256;
+
 	public static TextureFilm film = new TextureFilm( Assets.Sprites.ITEMS, SIZE, SIZE );
+
+	//Shattered v4.0.4: item sprites past this threshold come from a second sheet Shattered never
+	//touches (Assets.Custom.ITEMS_CUSTOM). Warped's own sprites all live in its re-laid-out
+	//items.png, far below the threshold; the hooks are kept so upstream's code reads them
+	public static int CUSTOM_THRESHOLD = 10_000;
+	public static int CUST = CUSTOM_THRESHOLD; //shorthand
+
+	private static final int CUST_TX_HEIGHT = 256;
+	public static TextureFilm cust_film = new TextureFilm( TX_WIDTH, CUST_TX_HEIGHT, SIZE, SIZE );
 
 	private static int xy(int x, int y){
 		x -= 1; y -= 1;
@@ -38,9 +50,28 @@ public class ItemSpriteSheet {
 	}
 
 	private static void assignItemRect( int item, int width, int height ){
-		int x = (item % WIDTH) * SIZE;
-		int y = (item / WIDTH) * SIZE;
-		film.add( item, x, y, x+width, y+height);
+		if (item < CUSTOM_THRESHOLD){
+			int x = (item % WIDTH) * SIZE;
+			int y = (item / WIDTH) * SIZE;
+			film.add( item, x, y, x+width, y+height);
+		} else {
+			item -= CUSTOM_THRESHOLD;
+			int x = (item % WIDTH) * SIZE;
+			int y = (item / WIDTH) * SIZE;
+			cust_film.add( item, x, y, x+width, y+height);
+		}
+	}
+
+	public static String getTex(int item){
+		return item < CUSTOM_THRESHOLD ? Assets.Sprites.ITEMS : Assets.Custom.ITEMS_CUSTOM;
+	}
+
+	public static TextureFilm getFilm(int item){
+		return item < CUSTOM_THRESHOLD ? film : cust_film;
+	}
+
+	public static RectF getFrame(int item){
+		return item < CUSTOM_THRESHOLD ? film.get(item) : cust_film.get(item - CUSTOM_THRESHOLD);
 	}
 
 	private static final int PLACEHOLDERS        =                               xy(1, 1);   //18 slots
@@ -1584,6 +1615,8 @@ public class ItemSpriteSheet {
 		public static final int SIZE = 8;
 
 		public static TextureFilm film = new TextureFilm( Assets.Sprites.ITEM_ICONS, SIZE, SIZE );
+		//just like with items the custom texture is assumed the same width
+		public static TextureFilm custFilm = new TextureFilm( Assets.Sprites.ITEM_ICONS, SIZE, SIZE );
 
 		private static int xy(int x, int y){
 			x -= 1; y -= 1;
@@ -1591,9 +1624,24 @@ public class ItemSpriteSheet {
 		}
 
 		private static void assignIconRect( int item, int width, int height ){
-			int x = (item % WIDTH) * SIZE;
-			int y = (item / WIDTH) * SIZE;
-			film.add( item, x, y, x+width, y+height);
+			if (item < CUSTOM_THRESHOLD){
+				int x = (item % WIDTH) * SIZE;
+				int y = (item / WIDTH) * SIZE;
+				film.add( item, x, y, x+width, y+height);
+			} else {
+				item -= CUSTOM_THRESHOLD;
+				int x = (item % WIDTH) * SIZE;
+				int y = (item / WIDTH) * SIZE;
+				custFilm.add( item, x, y, x+width, y+height);
+			}
+		}
+
+		public static String getTex(int item){
+			return item < CUSTOM_THRESHOLD ? Assets.Sprites.ITEM_ICONS : Assets.Custom.ITEM_ICONS_CUSTOM;
+		}
+
+		public static RectF getFrame(int item){
+			return item < CUSTOM_THRESHOLD ? film.get(item) : custFilm.get(item - CUSTOM_THRESHOLD);
 		}
 
 		private static final int RINGS          =                            xy(1, 1);  //16 slots

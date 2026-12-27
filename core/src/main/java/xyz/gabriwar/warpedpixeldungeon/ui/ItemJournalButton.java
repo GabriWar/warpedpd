@@ -31,6 +31,8 @@ import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndTextInput;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndTitledMessage;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndUseItem;
+import xyz.gabriwar.warpedpixeldungeon.Dungeon;
+import xyz.gabriwar.warpedpixeldungeon.windows.WndInfoItem;
 
 public class ItemJournalButton extends IconButton {
 
@@ -41,6 +43,8 @@ public class ItemJournalButton extends IconButton {
 		super(Icons.JOURNAL.get());
 		this.item = item;
 		this.parentWnd = parentWnd;
+		width = 16;
+		height = 16;
 	}
 
 	@Override
@@ -73,7 +77,14 @@ public class ItemJournalButton extends IconButton {
 					note.assignID();
 				}
 
-				addNote(parentWnd, note, Messages.get(CustomNoteButton.class, "new_inv"),
+				String title;
+				if (Dungeon.hero != null && Dungeon.hero.belongings.contains(item)){
+					title = Messages.get(CustomNoteButton.class, "new_inv");
+				} else {
+					title = Messages.get(CustomNoteButton.class, "new_type");
+				}
+
+				addNote(parentWnd, note, title,
 						Messages.get(CustomNoteButton.class, "new_item_title", Messages.titleCase(item.name())));
 			}
 		} else {
@@ -101,6 +112,8 @@ public class ItemJournalButton extends IconButton {
 					hide();
 					if (parentWindow instanceof WndUseItem){
 						GameScene.show(new WndUseItem(((WndUseItem) parentWindow).owner, ((WndUseItem) parentWindow).item));
+					} else if (parentWindow instanceof WndInfoItem){
+						GameScene.show(new WndInfoItem(((WndInfoItem) parentWindow).item));
 					}
 				}
 			}

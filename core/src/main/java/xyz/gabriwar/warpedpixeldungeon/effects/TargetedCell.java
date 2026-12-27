@@ -48,7 +48,7 @@ public class TargetedCell extends Image implements Bundlable {
 	public int pos;
 	public float time;
 
-	private float alpha;
+	private float left;
 	private float beat;
 
 	//the pool (light sheet) and the closing ring (sheet), made when first drawn
@@ -65,9 +65,9 @@ public class TargetedCell extends Image implements Bundlable {
 		this.pos = pos;
 		point( DungeonTilemap.tileToWorld( pos ) );
 
-		hardlight(0xFF0000);
+		hardlight(0xFF4444);
 
-		alpha = 1f;
+		left = 1f;
 		this.time = time;
 		beat = 0;
 
@@ -79,16 +79,23 @@ public class TargetedCell extends Image implements Bundlable {
 		}
 	}
 
+	//exponent to modify time left with to get alpha and size
+	//This number is chosen so we get ~80% size/opacity at 0.6 seconds left
+	private static final float SCALE_FACTOR = 0.4368f;
+
+	//realtime remaining to pause at while waiting for actors to resolve
+	private static final float PAUSE_TIME = 0.6f;
+
 	@Override
 	public void update() {
-		alpha -= Game.elapsed;
+		left -= Game.elapsed;
 		beat += Game.elapsed;
 		if (time >= Actor.now()){
-			alpha = Math.max(alpha, 0.6f);
+			left = Math.max(left, PAUSE_TIME);
 		}
-		if (alpha > 0) {
-			alpha( alpha );
-			scale.set( (float)Math.pow(alpha, 0.33f) );
+		if (left > 0) {
+			alpha( (float)Math.pow(left, SCALE_FACTOR) );
+			scale.set( (float)Math.pow(left, SCALE_FACTOR) );
 		} else {
 			time = 0;
 			synchronized (cells) {
@@ -113,7 +120,7 @@ public class TargetedCell extends Image implements Bundlable {
 	@Override
 	public void draw() {
 		//how much of its full self it shows (it fades once the blow has come)
-		float k = Math.min( 1f, alpha / 0.6f );
+		float k = Math.min( 1f, left / PAUSE_TIME );
 		float cx = x + width / 2f, cy = y + height / 2f;
 		if (pool == null) pool = new Image( Assets.Effects.FX_LIGHT );
 		if (ring == null) ring = new Image( Assets.Effects.FX_SHEET );

@@ -145,6 +145,8 @@ public class Food extends Item {
 			Catalog.countUse(getClass());
 
 			meal( hero );
+			Talent.onFoodEaten(hero, energy, this);
+			onEatFX(hero);
 			GLog.i( Messages.get(this, "eat_msg") );
 
 			eatEffect( hero );
@@ -155,8 +157,6 @@ public class Food extends Item {
 			eatSFX( hero );
 
 			hero.spend( eatingTime() );
-
-			Talent.onFoodEaten(hero, energy, this);
 
 			Statistics.foodEaten++;
 			Badges.validateFoodEaten();
@@ -266,6 +266,10 @@ public class Food extends Item {
 		Buff.affect(hero, Hunger.class).satisfy(foodVal);
 	}
 
+	protected void onEatFX(Hero hero){
+		//do nothing by default
+	}
+	
 	@Override
 	public boolean isUpgradable() {
 		return false;

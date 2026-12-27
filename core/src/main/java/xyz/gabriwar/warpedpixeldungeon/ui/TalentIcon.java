@@ -23,12 +23,15 @@ package xyz.gabriwar.warpedpixeldungeon.ui;
 
 import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Talent;
+import xyz.gabriwar.warpedpixeldungeon.Badges;
 import com.watabou.noosa.Image;
 import com.watabou.noosa.TextureFilm;
 
 public class TalentIcon extends Image {
 
 	private static TextureFilm film;
+	private static TextureFilm custFilm;
+
 	private static final int SIZE = 16;
 
 	public TalentIcon(Talent talent){
@@ -36,11 +39,16 @@ public class TalentIcon extends Image {
 	}
 
 	public TalentIcon(int icon){
-		super( Assets.Interfaces.TALENT_ICONS );
-
-		if (film == null) film = new TextureFilm(texture, SIZE, SIZE);
-
-		frame(film.get(icon));
+		super();
+		if (icon < Badges.CUSTOM_THRESHOLD) {
+			texture(Assets.Interfaces.TALENT_ICONS);
+			if (film == null) film = new TextureFilm(texture, SIZE, SIZE);
+			frame(film.get(icon));
+		} else {
+			texture(Assets.Custom.TALENT_ICONS_CUSTOM);
+			if (custFilm == null) custFilm = new TextureFilm(texture, SIZE, SIZE);
+			frame(custFilm.get(icon- Badges.CUSTOM_THRESHOLD));
+		}
 	}
 
 }

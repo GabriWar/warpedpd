@@ -677,4 +677,18 @@ public class Assets {
 		public static final String VAULT_MIRROR     = "sprites/vault_mirror.png";
 		public static final String VAULT_BOSS_ELEMENTAL= "sprites/vault_boss_elemental.png";
 	}
+
+	public static class Custom {
+		public static final String ITEMS_CUSTOM = "custom/items_custom.png";
+		public static final String ITEM_ICONS_CUSTOM = "custom/item_icons_custom.png";
+		public static final String ICONS_CUSTOM = "custom/icons_custom.png";
+		public static final String BADGES_CUSTOM = "custom/badges_custom.png";
+		public static final String CHANGE_ICONS_CUSTOM = "custom/change_icons_custom.png";
+		public static final String TALENT_ICONS_CUSTOM = "custom/talent_icons_custom.png";
+		public static final String HERO_ICONS_CUSTOM = "custom/hero_icons_custom.png";
+		public static final String BUFFS_SMALL_CUSTOM  = "custom/buffs_custom.png";
+		public static final String BUFFS_LARGE_CUSTOM = "custom/large_buffs_custom.png";
+
+		public static final String CUSTOM_MESSAGES   = "messages/custom/custom";
+	}
 }

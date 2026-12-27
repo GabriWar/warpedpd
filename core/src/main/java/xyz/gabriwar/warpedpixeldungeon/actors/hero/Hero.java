@@ -240,6 +240,7 @@ import xyz.gabriwar.warpedpixeldungeon.windows.WndOptions;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndResurrect;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndTradeItem;
 import com.watabou.noosa.Camera;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.TargetActTriggerBuff;
 import com.watabou.noosa.Game;
 import com.watabou.noosa.audio.Sample;
 import com.watabou.noosa.tweeners.Delayer;
@@ -1444,8 +1445,8 @@ public class Hero extends Char {
 			fieldOfView = Dungeon.level.heroFOV;
 		}
 
-		if (buff(Endure.EndureTracker.class) != null){
-			buff(Endure.EndureTracker.class).endEnduring();
+		for (TargetActTriggerBuff b : buffs(TargetActTriggerBuff.class)){
+			b.onTargetAct();
 		}
 
 		if (!ready) {
@@ -3267,8 +3268,9 @@ public class Hero extends Char {
 				damage = DamageLedger.mul( this, Step.DEFENDER, buff(ScrollOfChallenge.ChallengeArena.class), damage, 0.67f );
 			}
 			//and to monk meditate damage reduction
-			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class) != null){
-				damage = DamageLedger.mul( this, Step.DEFENDER, buff(MonkEnergy.MonkAbility.Meditate.MeditateResistance.class), damage, 0.2f );
+			if (buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class) != null
+				&& buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class).resisting){
+				damage = DamageLedger.mul( this, Step.DEFENDER, buff(MonkEnergy.MonkAbility.Meditate.MeditateTracker.class), damage, 0.2f );
 			}
 		}
 

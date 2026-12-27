@@ -37,6 +37,8 @@ public class MeatPie extends Food {
 		energy = Hunger.STARVING*2f;
 	}
 	
+	//in satisfy, not onEatFX as upstream moved it (v4.0.4): Food.meal reads the WellFed it sets
+	//to lengthen a kitchen meal (homestead/rooms/RoomTypes.kitchenMeal), and onEatFX runs after
 	@Override
 	protected void satisfy(Hero hero) {
 		super.satisfy( hero );
