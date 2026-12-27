@@ -50,7 +50,13 @@ public class MagicImmunity extends FlavourBuff {
 		immunities.add(Burning.class);
 		immunities.add(Poison.class);
 		immunities.add(Warlock.class);
+		immunities.add(Warlock.DarkBolt.class);
 		immunities.add(Eye.class);
+		immunities.add(Eye.DeathGaze.class);
+		immunities.add(xyz.gabriwar.warpedpixeldungeon.actors.mobs.DM100.LightningBolt.class);
+		immunities.add(xyz.gabriwar.warpedpixeldungeon.actors.mobs.Shaman.EarthenBolt.class);
+		immunities.add(YogFist.BrightFist.LightBeam.class);
+		immunities.add(YogFist.DarkFist.DarkBolt.class);
 		immunities.add(YogFist.BurningFist.class);
 		immunities.add(BrokenRobot.class);
 	}

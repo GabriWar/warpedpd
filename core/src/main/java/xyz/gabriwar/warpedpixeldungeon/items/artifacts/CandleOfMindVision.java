@@ -141,6 +141,18 @@ public class CandleOfMindVision extends Artifact {
 		return desc;
 	}
 
+	@Override
+	public void charge(Hero target, float amount) {
+		if (cursed || target.buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.MagicImmune.class) != null || charge >= chargeCap) return;
+		partialCharge += 1*amount;
+		while (partialCharge >= 1f && charge < chargeCap) {
+			charge++;
+			partialCharge--;
+		}
+		if (charge >= chargeCap) partialCharge = 0;
+		updateQuickslot();
+	}
+
 	public class CandleBuff extends ArtifactBuff {
 
 		@Override
@@ -156,7 +168,7 @@ public class CandleOfMindVision extends Artifact {
 				}
 			} else if (charge < chargeCap) {
 				//recovers slowly while carried unlit
-				partialCharge += 0.1f * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(CandleOfMindVision.this);
+				partialCharge += 0.1f * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(CandleOfMindVision.this) * rechargeSpeedMultiplier(target);
 				if (partialCharge >= 1f) {
 					partialCharge--;
 					charge++;

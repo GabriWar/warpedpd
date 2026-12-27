@@ -48,7 +48,7 @@ public class Crimsonpepper extends Plant {
 
 	@Override
 	public void attackProc( Char enemy, int damage ) {
-		Buff.prolong(enemy, Dehydrated.class, Dehydrated.DURATION);
+		Buff.affect(enemy, Dehydrated.class).set(Dehydrated.DURATION);
 	}
 
 	@Override
@@ -60,7 +60,7 @@ public class Crimsonpepper extends Plant {
 		if(ch instanceof Hero && ((Hero) ch).subClass == HeroSubClass.WARDEN){
 			Buff.prolong(ch, HeatAura.class, HeatAura.DURATION);
 		} else {
-			Buff.prolong(ch, Dehydrated.class, Dehydrated.DURATION);
+			Buff.affect(ch, Dehydrated.class).set(Dehydrated.DURATION);
 		}
 	}
 

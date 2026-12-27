@@ -69,7 +69,7 @@ public class HalomethaneBurning extends Buff implements Hero.Doom {
 		if (target.isAlive() && !target.isImmune(getClass())) {
 
 			//more damage than normal fire but doesnt burn items
-			int damage = Random.NormalIntRange( 2, 4 + Dungeon.depth/4 );
+			int damage = Random.NormalIntRange( 2, 4 + Dungeon.weatherDepth( Dungeon.scalingDepth() )/4 );
 			Buff.detach( target, Chill.class);
 
 			if (target instanceof Hero) {

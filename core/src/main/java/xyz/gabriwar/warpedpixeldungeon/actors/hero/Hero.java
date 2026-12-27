@@ -882,7 +882,7 @@ public class Hero extends Char {
 			// the wind takes off; a tailwind's help is left alone
 			float steady = wep instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.Weapon
 					? xyz.gabriwar.warpedpixeldungeon.items.rarity.Quality.value(
-							xyz.gabriwar.warpedpixeldungeon.items.rarity.Quality.source( (xyz.gabriwar.warpedpixeldungeon.items.weapon.Weapon) wep, this ),
+							xyz.gabriwar.warpedpixeldungeon.items.rarity.Quality.aimed( (xyz.gabriwar.warpedpixeldungeon.items.weapon.Weapon) wep, this ),
 							xyz.gabriwar.warpedpixeldungeon.items.rarity.RarityLine.STEADY )
 					: 0f;
 			// Wind reduces ranged accuracy (Windswept buff)
@@ -933,6 +933,8 @@ public class Hero extends Char {
 		if (!RingOfForce.fightingUnarmed(this)) {
 			return Math.max(1, Math.round(atkBase * accuracy * DamageLedger.statFactor( this, DamageLedger.ACCURACY.of( wep ), wep.accuracyFactor( this, target ) )));
 		} else {
+			//an alpha Insight artifact promises the blow after a miss, bare fists too
+			if (xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.sureNext( this )) return DamageLedger.statSet( this, DamageLedger.GEAR, INFINITE_ACCURACY );
 			return Math.max(1, Math.round(atkBase * accuracy));
 		}
 	}
@@ -1285,6 +1287,7 @@ public class Hero extends Char {
 		}
 
 		float delay = 1f;
+		if (buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.Adrenaline.class) != null) delay /= 1.5f;
 
 		if (!RingOfForce.fightingUnarmed(this)) {
 			
@@ -2050,7 +2053,7 @@ public class Hero extends Char {
 				Buff.prolong(this, FireflyGlow.class, FireflyGlow.DURATION);
 				break;
 			case SPRING_PETALS:
-				Buff.prolong(this, SpringBloom.class, SpringBloom.DURATION);
+				Buff.affect(this, SpringBloom.class).set(SpringBloom.DURATION);
 				break;
 			case RAINBOW:
 				Buff.prolong(this, RainbowBlessing.class, RainbowBlessing.DURATION);
@@ -3307,6 +3310,7 @@ public class Hero extends Char {
 		int postHP = HP + shielding();
 		if (src instanceof Hunger) postHP -= shielding();
 		int effectiveDamage = preHP - postHP;
+		if (src instanceof Char && isAlive()) xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.heroHurt( this );
 
 		//has to fire on the blow itself, not on the hero's next turn
 		AutoPotion.trigger(this);

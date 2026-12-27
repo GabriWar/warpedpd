@@ -56,7 +56,7 @@ public class DualKnife extends MeleeWeapon {
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
 		//second blade: an extra strike for 25-50% of the attacker's damage roll
-		int exdmg = attacker.damageRoll();
+		int exdmg = damageRoll( attacker );
 		defender.damage(Random.Int(exdmg/4, exdmg/2), this);
 		return super.proc(attacker, defender, damage);
 	}

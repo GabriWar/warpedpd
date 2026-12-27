@@ -50,7 +50,7 @@ public class PotionOfMagicalSight extends ExoticPotion {
 
 	@Override
 	public void potionProc(Hero hero, Char enemy, float damage) {
-		Buff.affect(hero, Foresight.class);
+		Buff.prolong(hero, Foresight.class, 20f);
 	}
 
 	@Override

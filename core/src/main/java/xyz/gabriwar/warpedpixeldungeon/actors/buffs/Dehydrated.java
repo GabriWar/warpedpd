@@ -29,7 +29,7 @@ import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 
-public class Dehydrated extends FlavourBuff {
+public class Dehydrated extends Buff {
 
 	{
 		type = buffType.NEGATIVE;
@@ -42,12 +42,33 @@ public class Dehydrated extends FlavourBuff {
 		return BuffIndicator.HUNGER;
 	}
 
+	private float left = 0;
+
+	public void set( float duration ) {
+		left = Math.max( left, duration );
+	}
+
 	@Override
 	public boolean act() {
-		if (Dungeon.level.water[target.pos] && !target.flying) {
+		spend( TICK );
+		if (--left <= 0 || (Dungeon.level.water[target.pos] && !target.flying)) {
 			detach();
 		}
-		return super.act();
+		return true;
+	}
+
+	private static final String LEFT = "left";
+
+	@Override
+	public void storeInBundle( com.watabou.utils.Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( LEFT, left );
+	}
+
+	@Override
+	public void restoreFromBundle( com.watabou.utils.Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		left = bundle.getFloat( LEFT );
 	}
 
 	@Override
@@ -67,7 +88,7 @@ public class Dehydrated extends FlavourBuff {
 
 	@Override
 	public String desc() {
-		return Messages.get(this, "desc", dispTurns());
+		return Messages.get(this, "desc", dispTurns(left));
 	}
 
 }

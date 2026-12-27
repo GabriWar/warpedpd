@@ -288,6 +288,11 @@ public class ShootGun extends Weapon {
 		}
 
 		@Override
+		public int buffedLvl() {
+			return ShootGun.this.buffedLvl();
+		}
+
+		@Override
 		public ArrayList<String> actions(Hero hero) {
 			return new ArrayList<>();
 		}

@@ -59,6 +59,8 @@ public class Crystal extends Weapon.Enchantment {
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
 		if (attacker == Dungeon.hero || attacker instanceof DriedRose.GhostHero) {
+			//a bow's or a gun's shot wears the weapon that fired it
+			weapon = weapon.magicSource();
 			if (weapon instanceof MissileWeapon) {
 				setThrownWep(); //we piggyback on thrown weapon durability, don't change our own
 			} else {
@@ -119,7 +121,7 @@ public class Crystal extends Weapon.Enchantment {
 			Buff.affect(Dungeon.hero, CrystalRepair.class);
 		}
 
-		int magicDmg = (int)Math.ceil(damage * 0.33f * genericProcChanceMultiplier(attacker));
+		int magicDmg = (int)Math.ceil(damage * 0.33f * genericProcChanceMultiplier(attacker) * power());
 		defender.damage(magicDmg, this);
 		ElementRows.crystalHit( attacker, defender );
 
@@ -210,6 +212,7 @@ public class Crystal extends Weapon.Enchantment {
 
 	@Override
 	public void restoreFromBundle( Bundle bundle ) {
+		super.restoreFromBundle( bundle );
 		durability = bundle.getFloat(DURABILITY);
 		visualDurability = bundle.getFloat(VISUAL_DUR);
 		thrownWeapon = bundle.getBoolean(THROWN_WEP);
@@ -217,6 +220,7 @@ public class Crystal extends Weapon.Enchantment {
 
 	@Override
 	public void storeInBundle( Bundle bundle ) {
+		super.storeInBundle( bundle );
 		bundle.put(DURABILITY, durability);
 		bundle.put(VISUAL_DUR, visualDurability);
 		bundle.put(THROWN_WEP, thrownWeapon);
@@ -235,11 +239,15 @@ public class Crystal extends Weapon.Enchantment {
 					for (Weapon w : ((Hero) target).belongings.getAllItems(Weapon.class)) {
 						if (w.enchantment instanceof Crystal) {
 							((Crystal) w.enchantment).repair(w, false, 0.2f);
+						} else if (w.enchantment2 instanceof Crystal) {
+							((Crystal) w.enchantment2).repair(w, false, 0.2f);
 						}
 					}
 					DriedRose rose = ((Hero) target).belongings.getItem(DriedRose.class);
 					if (rose != null && rose.ghostWeapon() != null && rose.ghostWeapon().enchantment instanceof Crystal){
 						((Crystal) rose.ghostWeapon().enchantment).repair(rose.ghostWeapon(), true, 0.2f);
+					} else if (rose != null && rose.ghostWeapon() != null && rose.ghostWeapon().enchantment2 instanceof Crystal){
+						((Crystal) rose.ghostWeapon().enchantment2).repair(rose.ghostWeapon(), true, 0.2f);
 					}
 				}
 			}

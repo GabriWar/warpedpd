@@ -59,7 +59,7 @@ public class NeptunusTrident extends RelicMeleeWeapon {
 		super.execute(hero, action);
 		if (action.equals(AC_FLOOD)) {
 			GLog.p(Messages.get(this, "activate"));
-			flood(Math.round(level() / 5f), hero);
+			flood(Math.max( 2, Math.round(level() / 5f) ), hero);
 		}
 	}
 
@@ -109,7 +109,7 @@ public class NeptunusTrident extends RelicMeleeWeapon {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap) {
-				charge += level();
+				charge += Math.max( 1, level() );
 				if (charge >= chargeCap) {
 					charge = chargeCap;
 					GLog.w(Messages.get(NeptunusTrident.class, "charged"));

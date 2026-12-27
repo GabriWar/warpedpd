@@ -59,7 +59,7 @@ public class Ancient extends Weapon.Enchantment {
 		}
 
 		boolean counted = false;
-		if (damage + bonus >= defender.HP && selfUpgrades < SELF_UPGRADE_CAP) {
+		if (damage >= defender.HP && selfUpgrades < SELF_UPGRADE_CAP) {
 			numKills++;
 			counted = true;
 			if (numKills >= KILLS_NEEDED) {
@@ -67,8 +67,9 @@ public class Ancient extends Weapon.Enchantment {
 				//later attunements get progressively harder to earn
 				if (selfUpgrades == 0 || Random.Int( selfUpgrades + 1 ) == 0) {
 					selfUpgrades++;
-					weapon.upgrade();
-					GLog.p( Messages.get( this, "attune", weapon.name() ) );
+					//a shot is gone once it lands: the bow or gun that fired it is what grows
+					weapon.magicSource().upgrade();
+					GLog.p( Messages.get( this, "attune", weapon.magicSource().name() ) );
 					ElementRows.attuned( attacker );
 				}
 			}

@@ -265,6 +265,11 @@ public class MiniGun extends Weapon {
 		}
 
 		@Override
+		public int buffedLvl() {
+			return MiniGun.this.buffedLvl();
+		}
+
+		@Override
 		public ArrayList<String> actions(Hero hero) {
 			return new ArrayList<>();
 		}
@@ -336,8 +341,7 @@ public class MiniGun extends Weapon {
 		}
 	}
 
-	//SPS "minicheck": for every mob adjacent to the target cell, spray an extra
-	//attack at the main target (or at the adjacent mob once the target is dead)
+	//every enemy adjacent to the target cell takes a bullet of its own
 	private void spray( final int cell ) {
 		final HashMap<Callback, Mob> targets = new HashMap<>();
 		Item proto = new ThrowingKnife();
@@ -345,19 +349,11 @@ public class MiniGun extends Weapon {
 			int c = cell + n;
 			final Char target = Actor.findChar(c);
 
-			if (target instanceof Mob) {
-				final Char maintarget = Actor.findChar(cell);
+			if (target instanceof Mob && target.alignment == Char.Alignment.ENEMY) {
 				Callback callback = new Callback() {
 					@Override
 					public void call() {
-						if (maintarget != null) {
-							curUser.attack(maintarget);
-							if (!maintarget.isAlive()){
-								curUser.attack(target);
-							}
-						} else {
-							curUser.attack(target);
-						}
+						if (target.isAlive()) curUser.shoot(target, knockShot());
 						targets.remove(this);
 						if (targets.isEmpty()) {
 							curUser.spendAndNext(1f);
@@ -366,7 +362,7 @@ public class MiniGun extends Weapon {
 				};
 				((MissileSprite) curUser.sprite.parent.recycle(MissileSprite.class)).reset(
 						curUser.sprite,
-						maintarget != null ? (maintarget.isAlive() ? maintarget.pos : target.pos) : target.pos,
+						target.pos,
 						proto, callback);
 				targets.put(callback, (Mob) target);
 			}

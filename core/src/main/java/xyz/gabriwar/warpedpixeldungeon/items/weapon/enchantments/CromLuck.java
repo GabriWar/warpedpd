@@ -41,7 +41,7 @@ public class CromLuck extends Weapon.Enchantment {
 
 		int dmg = damage;
 		for (int i = 1; i <= level + 1 + level()/2; i++) { //scales with enchantment level
-			dmg = Math.max(dmg, attacker.damageRoll());
+			dmg = Math.max(dmg, reroll( weapon, attacker ));
 		}
 
 		float gain = damage > 0 ? (dmg - damage) / (float)damage : 0f;

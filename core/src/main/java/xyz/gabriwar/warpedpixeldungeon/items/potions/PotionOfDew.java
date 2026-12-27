@@ -46,7 +46,7 @@ public class PotionOfDew extends Potion {
     @Override
     public void apply(Hero hero) {
         identify();
-        Buff.prolong(hero, DewInfusion.class, DewInfusion.DURATION);
+        Buff.affect(hero, DewInfusion.class).set(DewInfusion.DURATION);
     }
 
     @Override

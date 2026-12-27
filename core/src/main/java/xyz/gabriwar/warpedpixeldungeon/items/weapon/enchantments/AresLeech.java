@@ -54,7 +54,7 @@ public class AresLeech extends Weapon.Enchantment {
 		RelicMeleeWeapon relic = (RelicMeleeWeapon) weapon;
 		int level = Math.max(0, weapon.buffedLvl());
 
-		int distance = 1 + level * 2 + level()/2; //scales with enchantment level
+		int distance = Math.max( 2, 1 + level * 2 + level()/2 ); //scales with enchantment level
 		int maxValue = Math.round((damage * (level + 2) / (level + 6)) * power()); //scales with enchantment level
 		int effValue = Math.min(Random.IntRange(0, maxValue), attacker.HT - attacker.HP);
 

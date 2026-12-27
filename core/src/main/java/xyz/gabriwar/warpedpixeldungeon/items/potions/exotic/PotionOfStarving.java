@@ -40,7 +40,9 @@ public class PotionOfStarving extends ExoticPotion {
 		identify();
 		int count = 0;
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
+			if (mob.alignment != xyz.gabriwar.warpedpixeldungeon.actors.Char.Alignment.ENEMY) continue;
 			Buff.prolong(mob, Starving.class, Starving.DURATION);
+			Buff.prolong(mob, xyz.gabriwar.warpedpixeldungeon.actors.buffs.Weakness.class, Starving.DURATION);
 			count++;
 		}
 		if (count > 0) GLog.i(Messages.get(this, "mobs_effected", count));

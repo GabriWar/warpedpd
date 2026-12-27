@@ -55,7 +55,7 @@ public class AresSword extends RelicMeleeWeapon {
 		if (action.equals(AC_REGEN)) {
 			GLog.p(Messages.get(this, "activate"));
 			charge = 0;
-			Buff.affect(hero, BerryRegeneration.class).set(level() * 2);
+			Buff.affect(hero, BerryRegeneration.class).set(Math.max( 1, level() ) * 2);
 			updateQuickslot();
 		}
 	}
@@ -69,7 +69,7 @@ public class AresSword extends RelicMeleeWeapon {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap) {
-				charge += level();
+				charge += Math.max( 1, level() );
 				if (charge >= chargeCap) {
 					charge = chargeCap;
 					GLog.w(Messages.get(AresSword.class, "charged"));

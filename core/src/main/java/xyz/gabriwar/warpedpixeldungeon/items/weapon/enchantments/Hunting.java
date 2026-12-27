@@ -62,7 +62,7 @@ public class Hunting extends Weapon.Enchantment {
 		if (bonus * 2 >= Math.round( (level + 3) * power() ) && bonus > 0) EnchantFx.proc( EnchantLooks.of( getClass() ), attacker, defender, EnchantFx.strength( level(), bonus, defender.HT, power() ), level(), Quality.isVestige( weapon, this ) ? EnchantFx.ECHO : 0, ShadowRows.HUNTING );
 
 		//butchering a kill sometimes yields meat
-		if (damage + bonus >= defender.HP) {
+		if (damage >= defender.HP) {
 			float meatChance = (1f / (4f * (level + 5f))) * procChanceMultiplier( attacker );
 			if (Random.Float() < meatChance) {
 				Dungeon.level.drop( new MysteryMeat(), defender.pos ).sprite.drop();

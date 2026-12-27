@@ -536,6 +536,22 @@ public abstract class Char extends Actor {
 					xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.armorIgnored( enemy, h.subClass.title() );
 				}
 
+				//a gun's ammunition counts the target's armour its own way: none of it, or twice over
+				if (h.belongings.attackingWeapon() instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.gun.Gun.Bullet){
+					float counts = ((xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.gun.Gun.Bullet) h.belongings.attackingWeapon()).whatBullet().armorFactor();
+					dr = Math.round( dr * counts );
+					if (counts == 0f) xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.armorIgnored( enemy, h.belongings.attackingWeapon() );
+					else xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.armor( enemy, drRaw, drPierce, dr );
+				}
+
+				//a bow's penetrating shot, from any distance but arm's length
+				if (h.belongings.attackingWeapon() instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.bow.BowWeapon.Arrow
+						&& h.buff(xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.bow.BowWeapon.PenetrationShotBuff.class) != null
+						&& !Dungeon.level.adjacent(h.pos, enemy.pos)){
+					dr = 0;
+					xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.armorIgnored( enemy, h.belongings.attackingWeapon() );
+				}
+
 				if (h.buff(MonkEnergy.MonkAbility.UnarmedAbilityTracker.class) != null){
 					dr = 0;
 					xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.armorIgnored( enemy, h.buff(MonkEnergy.class) );
@@ -600,8 +616,9 @@ public abstract class Char extends Actor {
 
 			dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.mul( enemy, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.WORLD, xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.POWER, dmg, AscensionChallenge.statModifier(this) );
 
-			// Undead mobs deal more damage at night
-			if (properties().contains(Property.UNDEAD)) {
+			// Undead mobs deal more damage at night, and demons with them under a solar eclipse
+			if (properties().contains(Property.UNDEAD) || (properties().contains(Property.DEMONIC)
+					&& xyz.gabriwar.warpedpixeldungeon.actors.ClimateManager.isSolarEclipse())) {
 				dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.mul( enemy, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.WORLD, xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.UNDEAD_NIGHT, dmg, DayNightCycle.undeadDamageMultiplier() );
 			}
 
@@ -708,6 +725,7 @@ public abstract class Char extends Actor {
 			if (buff(WarmthBuff.class) != null) buff(WarmthBuff.class).proc(enemy);
 			if (buff(StormCharge.class) != null) buff(StormCharge.class).proc(enemy);
 			if (buff(FrostImbue.class) != null) buff(FrostImbue.class).proc(enemy);
+			if (buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.EarthImbue.class) != null) buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.EarthImbue.class).proc(enemy);
 			if (buff(SoulFire.class) != null)   buff(SoulFire.class).proc(enemy);
 
 			if (enemy.isAlive() && enemy.alignment != alignment && prep != null && prep.canKO(enemy)){
@@ -1178,7 +1196,7 @@ public abstract class Char extends Actor {
 
 		//IronSkin (Overgrown): the hardened skin caps each incoming hit at 1
 		//damage (distinct from RoseBarrier's full invulnerability above).
-		if (buff(IronSkin.class) != null && !isImmune(IronSkin.class)) {
+		if (dmg > 1 && buff(IronSkin.class) != null && !isImmune(IronSkin.class)) {
 			dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.to( this, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.SET, buff(IronSkin.class), dmg, 1 );
 		}
 
@@ -1286,7 +1304,7 @@ public abstract class Char extends Actor {
 		//TODO improve this when I have proper damage source logic
 		if (AntiMagic.RESISTS.contains(src.getClass())){
 			int unwarded = dmg;
-			dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.to( this, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.ADD, xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.MAGIC_ARMOR, dmg, dmg - AntiMagic.drRoll(this, glyphLevel(AntiMagic.class)) );
+			dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.to( this, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.ADD, xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.MAGIC_ARMOR, dmg, dmg - AntiMagic.drRoll(this, glyphLevel(AntiMagic.class)) - magicGuard() );
 			if (unwarded > 0 && dmg < unwarded) ElementRows.antiMagic(this, src, unwarded, unwarded - dmg);
 			if (buff(ArcaneArmor.class) != null) {
 				dmg = xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.to( this, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.ADD, buff(ArcaneArmor.class), dmg, dmg - Random.NormalIntRange(0, buff(ArcaneArmor.class).level()) );
@@ -1735,7 +1753,7 @@ public abstract class Char extends Actor {
 	//travelling may be false when a character is moving instantaneously, such as via teleportation
 	public void move( int step, boolean travelling ) {
 
-		if (travelling && Dungeon.level.adjacent( step, pos ) && (buff( Vertigo.class ) != null || buff( Drunk.class ) != null)) {
+		if (travelling && Dungeon.level.adjacent( step, pos ) && (buff( Vertigo.class ) != null || buff( Drunk.class ) != null || buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.Secreting.class ) != null)) {
 			int newPos = pos + PathFinder.NEIGHBOURS8[Random.Int( 8 )];
 			if (!(Dungeon.level.passable[newPos] || Dungeon.level.avoid[newPos])
 					|| (properties().contains(Property.LARGE) && !Dungeon.level.openSpace[newPos])
@@ -1781,7 +1799,7 @@ public abstract class Char extends Actor {
 				for (int i : PathFinder.NEIGHBOURS9) {
 					int cell = pos + i;
 					if (cell >= 0 && cell < Dungeon.level.length() && Dungeon.level.map[cell] == Terrain.WATER) {
-						Dungeon.level.map[cell] = Terrain.EMPTY;
+						Level.set(cell, Terrain.EMPTY);
 						GameScene.updateMap(cell);
 					}
 				}
@@ -1802,7 +1820,24 @@ public abstract class Char extends Actor {
 					}
 				}
 			}
+			// PlagueAura: whatever the wearer sees is doomed
+			if (buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.PlagueAura.class) != null && this instanceof Hero) {
+				xyz.gabriwar.warpedpixeldungeon.actors.buffs.PlagueAura.spread( (Hero) this );
+			}
 			// Slippery: chance to fall into adjacent chasm when moving
+			if (buff(Slippery.class) != null && this instanceof xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob && isAlive() && !flying
+					&& !properties().contains(Property.BOSS) && !properties().contains(Property.MINIBOSS)) {
+				for (int i : PathFinder.NEIGHBOURS8) {
+					int cell = pos + i;
+					if (cell >= 0 && cell < Dungeon.level.length() && Dungeon.level.map[cell] == Terrain.CHASM
+							&& Actor.findChar(cell) == null && Random.Float() < 0.3f) {
+						pos = cell;
+						movementVersion++;
+						Dungeon.level.occupyCell(this);
+						break;
+					}
+				}
+			}
 			if (buff(Slippery.class) != null && this instanceof Hero && !flying) {
 				for (int i : PathFinder.NEIGHBOURS8) {
 					int cell = pos + i;
@@ -1866,6 +1901,19 @@ public abstract class Char extends Actor {
 	
 	protected final HashSet<Class> immunities = new HashSet<>();
 	
+	//what an obsidian shield, or a lance and shield held to defend, takes off a magical blow
+	private int magicGuard(){
+		if (!(this instanceof Hero)) return 0;
+		Object held = ((Hero) this).belongings.weapon();
+		if (held instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.ObsidianShield){
+			return xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.ObsidianShield.drRoll( ((xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.ObsidianShield) held).buffedLvl() );
+		}
+		if (held instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.LanceNShield && !((xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.LanceNShield) held).stance){
+			return xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.LanceNShield.drRoll( ((xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.alchemy.LanceNShield) held).buffedLvl() );
+		}
+		return 0;
+	}
+
 	public boolean isImmune(Class effect ){
 		HashSet<Class> immunes = new HashSet<>(immunities);
 		for (Property p : properties()){

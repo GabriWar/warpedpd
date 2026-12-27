@@ -254,6 +254,11 @@ public class MegaCannon extends Weapon {
 		}
 
 		@Override
+		public int buffedLvl() {
+			return MegaCannon.this.buffedLvl();
+		}
+
+		@Override
 		public ArrayList<String> actions(Hero hero) {
 			return new ArrayList<>();
 		}

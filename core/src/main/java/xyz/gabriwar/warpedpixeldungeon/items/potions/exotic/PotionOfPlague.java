@@ -37,6 +37,7 @@ public class PotionOfPlague extends ExoticPotion {
 	public void apply(Hero hero) {
 		identify();
 		Buff.prolong(hero, PlagueAura.class, PlagueAura.DURATION);
+		PlagueAura.spread(hero);
 		GLog.i(Messages.get(this, "effect"));
 	}
 }

@@ -65,7 +65,7 @@ public class BuzzSaw extends Weapon.Enchantment {
 		for (int i = 1; i <= hits + 1; i++) {
 			if (vial.getVolume() > 0 && saw.turnedOn) {
 				vial.consumeVolume(1);
-				int dmg = Math.max(1, Math.round((attacker.damageRoll() - i) * 2 * power())); //scales with enchantment level
+				int dmg = Math.max(1, Math.round((reroll( weapon, attacker ) - i) * 2 * power())); //scales with enchantment level
 				defender.damage(dmg, this);
 				GLog.h(Messages.get(this, "vrr"));
 				EnchantFx.proc( EnchantLooks.of( getClass() ), attacker, defender, Math.min( 1f, (hits + 1) / 5f ), level(), 0, ShadowRows.buzz( i - 1 ) );

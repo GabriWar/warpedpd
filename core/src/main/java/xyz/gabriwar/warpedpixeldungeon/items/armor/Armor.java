@@ -492,7 +492,7 @@ public class Armor extends EquipableItem {
 			}
 
 			if (hasGlyph(Afterimage.class, owner)){
-				evasion *= Math.pow(1.2f, this.buffedLvl());
+				evasion *= Math.pow(1.2f, Math.max(0, this.buffedLvl()) + 1);
 			}
 
 			evasion *= 1f + xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.armorEvasion( this );

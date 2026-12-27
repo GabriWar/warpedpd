@@ -49,7 +49,7 @@ public class SpellOfDispel extends ManaSpell {
 			if (checkFam(curUser)) {
 				level *= 2;
 			}
-			Buff.prolong(ch, MagicImmunity.class, 2f * (level / 10));
+			Buff.prolong(ch, MagicImmunity.class, 2f * Math.max( 1, level ));
 			GLog.p(Messages.get(this, "cast"));
 		}
 	}

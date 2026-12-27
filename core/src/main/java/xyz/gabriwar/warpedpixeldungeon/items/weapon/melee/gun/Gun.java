@@ -516,12 +516,6 @@ public class Gun extends MeleeWeapon {
 
 	@Override
 	public int proc(Char attacker, Char defender, int damage) {
-		if (this.attachMod == AttachMod.FLASH_ATTACH) {
-			if (Random.Int(10) > 5+Dungeon.level.distance(attacker.pos, defender.pos)-1) {
-				Buff.prolong(defender, Blindness.class, 2f);
-			}
-		}
-
 		return super.proc(attacker, defender, damage);
 	}
 
@@ -684,6 +678,12 @@ public class Gun extends MeleeWeapon {
 
 		@Override
 		public int proc(Char attacker, Char defender, int damage) {
+			if (attachMod == AttachMod.FLASH_ATTACH) {
+				if (Random.Int(10) > 5+Dungeon.level.distance(attacker.pos, defender.pos)-1) {
+					Buff.prolong(defender, Blindness.class, 2f);
+				}
+			}
+
 			boolean isDebuffed = false;
 			for (Buff buff : defender.buffs()) {
 				if (buff.type == Buff.buffType.NEGATIVE) {

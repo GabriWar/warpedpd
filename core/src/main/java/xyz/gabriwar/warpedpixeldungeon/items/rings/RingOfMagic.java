@@ -38,7 +38,7 @@ public class RingOfMagic extends Ring {
 
 	public String statsInfo() {
 		if (isIdentified()){
-			return Messages.get(this, "stats", soloBuffedBonus() + 1);
+			return Messages.get(this, "stats", soloBuffedBonus());
 		} else {
 			return Messages.get(this, "typical_stats", 1);
 		}
@@ -46,7 +46,7 @@ public class RingOfMagic extends Ring {
 
 	public String upgradeStat1(int level){
 		if (cursed && cursedKnown) level = Math.min(-1, level-3);
-		return "" + (level + 2);
+		return "" + (level + 1);
 	}
 
 	@Override

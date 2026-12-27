@@ -77,7 +77,7 @@ public class LokisFlail extends RelicMeleeWeapon {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap) {
-				charge += level();
+				charge += Math.max( 1, level() );
 				if (charge >= chargeCap) {
 					charge = chargeCap;
 					GLog.w(Messages.get(LokisFlail.class, "charged"));

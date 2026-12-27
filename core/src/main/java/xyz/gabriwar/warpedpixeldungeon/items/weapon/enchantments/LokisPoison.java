@@ -43,7 +43,7 @@ public class LokisPoison extends Weapon.Enchantment {
 	@Override
 	public int proc(Weapon weapon, Char attacker, Char defender, int damage) {
 		int level = Math.max(0, weapon.buffedLvl());
-		int distance = 1 + level * 2 + level()/2; //scales with enchantment level
+		int distance = Math.max( 2, 1 + level * 2 + level()/2 ); //scales with enchantment level
 
 		// lvl 0 - 33%
 		// lvl 1 - 50%
@@ -54,6 +54,7 @@ public class LokisPoison extends Weapon.Enchantment {
 		for (Mob mob : Dungeon.level.mobs) {
 			if (Dungeon.level.distance(attacker.pos, mob.pos) < distance
 					&& mob != defender
+					&& mob.alignment == Char.Alignment.ENEMY
 					&& Random.Float() < procChance) {
 				Buff.affect(mob,
 						xyz.gabriwar.warpedpixeldungeon.actors.buffs.LokisPoison.class)
@@ -68,7 +69,7 @@ public class LokisPoison extends Weapon.Enchantment {
 					.set(Math.round((level + 1) * power())); //scales with enchantment level
 			poisoned.add(0, defender);
 		}
-		//its look on everyone it poisoned, the defender first (allies too: it poisons them)
+		//its look on everyone it poisoned, the defender first
 		if (!poisoned.isEmpty()){
 			ElementRows.lokis( EnchantLooks.of( getClass() ), attacker, poisoned, Math.min( 1f, poisoned.size() / 4f ), level(), distance );
 		}

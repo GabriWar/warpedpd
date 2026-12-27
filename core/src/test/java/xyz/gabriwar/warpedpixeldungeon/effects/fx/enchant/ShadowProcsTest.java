@@ -1056,7 +1056,7 @@ public class ShadowProcsTest {
 			{ "items/armor/curses/Displacement.java", 1 },
 			{ "items/armor/curses/Metabolism.java", 1 },
 			{ "items/armor/curses/Multiplicity.java", 3 },
-			{ "actors/Char.java", 14 },   //15 till the English-only "dooked" miss word (a 1-in-10 roll) became the miss card
+			{ "actors/Char.java", 15 },   //15 till the English-only "dooked" miss word (a 1-in-10 roll) became the miss card; then a slippery creature's slide into a chasm
 			{ "effects/fx/enchant/rows/ShadowRows.java", 0 },
 			{ "effects/fx/enchant/rows/ShadowExhibits.java", 0 },
 			{ "effects/fx/enchant/EnchantLooks.java", 0 },

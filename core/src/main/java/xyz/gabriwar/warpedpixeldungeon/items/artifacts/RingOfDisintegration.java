@@ -205,11 +205,23 @@ public class RingOfDisintegration extends Artifact {
 		return desc;
 	}
 
+	@Override
+	public void charge(Hero target, float amount) {
+		if (cursed || target.buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.MagicImmune.class) != null || charge >= chargeCap) return;
+		partialCharge += 2*amount;
+		while (partialCharge >= 1f && charge < chargeCap) {
+			charge++;
+			partialCharge--;
+		}
+		if (charge >= chargeCap) partialCharge = 0;
+		updateQuickslot();
+	}
+
 	public class DisintegrationRecharge extends ArtifactBuff {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap) {
-				partialCharge += (1 + (level() * level())) * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(RingOfDisintegration.this);
+				partialCharge += (1 + (level() * level())) * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(RingOfDisintegration.this) * rechargeSpeedMultiplier(target);
 				if (partialCharge >= 10) {
 					charge++;
 					partialCharge -= 10;

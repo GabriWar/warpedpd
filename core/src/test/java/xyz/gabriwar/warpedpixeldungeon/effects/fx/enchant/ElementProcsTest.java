@@ -1295,7 +1295,7 @@ public class ElementProcsTest {
 	/** Every file the rows touched: its calls of the game's Random, and its legacy pictures that draw
 	 *  it (a burst, a pour, a start, a splash, a lightning), at 37d849aba. */
 	static final Object[][] CENSUS = {
-			{ "actors/Char.java", 14, 4 },   //15 till the English-only "dooked" miss word (a 1-in-10 roll) became the miss card
+			{ "actors/Char.java", 15, 4 },   //15 till the English-only "dooked" miss word (a 1-in-10 roll) became the miss card; then a slippery creature's slide into a chasm
 			{ "actors/buffs/Burning.java", 6, 2 },
 			{ "effects/Pushing.java", 0, 1 },
 			{ "items/armor/curses/AntiEntropy.java", 1, 1 },

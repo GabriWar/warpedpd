@@ -387,10 +387,10 @@ public class VestigeTest {
 		assertTrue( kinLine, kinLine.contains( "vestigial " + new Luck().name() ) );
 		assertTrue( kinLine, kinLine.contains( "its twin, the " + new Slashing().name() ) );
 		assertFalse( kinLine, kinLine.contains( "the real one" ) );
-		//Venomous and Poison share a name: the plain line stands
+		//Venomous and Poison are kin too
 		Longsword venomous = vestigeOnly( new Venomous(), 3f );
 		venomous.enchant( new Poison() );
-		assertTrue( RarityLine.VESTIGE.describe( venomous, venomous.quality.roll( RarityLine.VESTIGE ) ).contains( "the real one" ) );
+		assertTrue( RarityLine.VESTIGE.describe( venomous, venomous.quality.roll( RarityLine.VESTIGE ) ).contains( "its twin, the " + new Poison().name() ) );
 
 		Longsword venom = vestigeOnly( new Venomous(), 3f );
 		venom.enchant( new Poison() );

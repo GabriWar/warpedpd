@@ -113,7 +113,7 @@ public class Corruption extends AllyBuff implements Buff.DOTbuff {
 	public void restoreFromBundle( com.watabou.utils.Bundle bundle ) {
 		super.restoreFromBundle( bundle );
 		lastHP = bundle.contains( LAST_HP ) ? bundle.getInt( LAST_HP ) : -1;
-		partialDamage = bundle.getInt( PARTIAL_DAMAGE );
+		partialDamage = bundle.getFloat( PARTIAL_DAMAGE );
 	}
 
 	@Override

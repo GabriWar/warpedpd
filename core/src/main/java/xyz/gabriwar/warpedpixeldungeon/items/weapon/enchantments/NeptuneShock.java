@@ -63,7 +63,7 @@ public class NeptuneShock extends Weapon.Enchantment {
 		relic.charge -= CHARGE_COST;
 
 		int level = Math.max(0, weapon.buffedLvl());
-		int distance = 1 + level * 2 + level()/2; //scales with enchantment level
+		int distance = Math.max( 2, 1 + level * 2 + level()/2 ); //scales with enchantment level
 
 		ArrayList<Lightning.Arc> arcs = new ArrayList<>();
 		ArrayList<Char> struck = new ArrayList<>();

@@ -344,6 +344,12 @@ public class SpiritBow extends Weapon {
 			}
 		}
 
+		//an arrow fires the bow's magic and counts its rarity
+		@Override
+		public Weapon magicSource() {
+			return SpiritBow.this;
+		}
+
 		@Override
 		public int damageRoll(Char owner) {
 			return SpiritBow.this.damageRoll(owner);
@@ -375,8 +381,7 @@ public class SpiritBow extends Weapon {
 			if (sniperSpecial && SpiritBow.this.augment == Augment.DAMAGE){
 				return Float.POSITIVE_INFINITY;
 			} else {
-				//the arrow has no quality of its own: its bow's ACCURACY line lifts it
-				return super.accuracyFactor(owner, target) * (1f + xyz.gabriwar.warpedpixeldungeon.items.rarity.Quality.value( SpiritBow.this, xyz.gabriwar.warpedpixeldungeon.items.rarity.RarityLine.ACCURACY ));
+				return super.accuracyFactor(owner, target);
 			}
 		}
 		

@@ -28,7 +28,7 @@ import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.ui.BuffIndicator;
 import com.watabou.noosa.Image;
 
-public class DewInfusion extends FlavourBuff {
+public class DewInfusion extends Buff {
 
 	{
 		type = buffType.POSITIVE;
@@ -36,12 +36,34 @@ public class DewInfusion extends FlavourBuff {
 
 	public static final float DURATION = 10f;
 
+	private float left = 0;
+
+	public void set( float duration ) {
+		left = Math.max( left, duration );
+	}
+
 	@Override
 	public boolean act() {
 		if (target.isAlive() && target.HP < target.HT) {
 			target.HP = Math.min( target.HP + 1, target.HT );
 		}
-		return super.act();
+		spend( TICK );
+		if (--left <= 0) detach();
+		return true;
+	}
+
+	private static final String LEFT = "left";
+
+	@Override
+	public void storeInBundle( com.watabou.utils.Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( LEFT, left );
+	}
+
+	@Override
+	public void restoreFromBundle( com.watabou.utils.Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		left = bundle.getFloat( LEFT );
 	}
 
 	@Override
@@ -56,7 +78,7 @@ public class DewInfusion extends FlavourBuff {
 
 	@Override
 	public float iconFadePercent() {
-		return Math.max( 0, (DURATION - visualcooldown()) / DURATION );
+		return Math.max( 0, (DURATION - left) / DURATION );
 	}
 
 	@Override
@@ -66,6 +88,6 @@ public class DewInfusion extends FlavourBuff {
 
 	@Override
 	public String desc() {
-		return Messages.get( this, "desc", dispTurns() );
+		return Messages.get( this, "desc", dispTurns(left) );
 	}
 }

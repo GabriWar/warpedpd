@@ -66,7 +66,7 @@ public class ForceGlove extends MeleeWeapon implements AlchemyWeapon {
 	public int proc(Char attacker, Char defender, int damage) {
 		int dmg = super.proc( attacker, defender, damage );
 		if (Dungeon.level.adjacent( attacker.pos, defender.pos )) {
-			dmg = Math.round(damage*0.5f);
+			dmg = Math.round(dmg*0.5f);
 			//trace a ballistica to our target (which will also extend past them
 			Ballistica trajectory = new Ballistica(attacker.pos, defender.pos, Ballistica.STOP_TARGET);
 			//trim it to just be the part that goes past them

@@ -396,7 +396,21 @@ public enum GearPerk {
 			} else if (p == ESCAPE){
 				//panic: the stamp bonus() reads for the next few turns
 				q.twistReady = Actor.now() + r;
-			} else if (p == SUSTAIN && hero.HP * 3 < hero.HT && twistReady( q, 30f - 5f * r )){
+			}
+		}
+	}
+
+	/** once a character's blow has taken its health: what answers the health it left */
+	public static void heroHurt( Hero hero ){
+		if (hero == null || hero.belongings == null) return;
+		//an alpha Nimble armor's dodges only build until a blow lands
+		Quality aq = Quality.of( hero.belongings.armor() );
+		if (aq != null) aq.dodgeStacks = 0;
+		for (Item i : new Item[]{ hero.belongings.artifact(), hero.belongings.misc() }){
+			Quality q = Quality.of( i );
+			if (q == null || !q.type.alpha() || of( i ) != SUSTAIN) continue;
+			int r = q.type.rank;
+			if (hero.HP * 3 < hero.HT && twistReady( q, 30f - 5f * r )){
 				//last meal: the body spends what it has stored
 				q.twistReady = Actor.now() + 30f - 5f * r;
 				Buff.affect( hero, Hunger.class ).affectHunger( -Hunger.HUNGRY * 0.15f );
@@ -536,27 +550,26 @@ public enum GearPerk {
 		return q != null && q.type.alpha() && of( wand ) == WELLSPRING ? q.type.rank : 0;
 	}
 
-	/** a zap went out: an alpha Wellspring spills into its overcharge, an alpha Legion
-	 *  shields the allies that can see it */
-	public static void wandZapped( Wand wand, boolean wasFull ){
+	/** an alpha Attunement ring: the levels the hero's wand gains while its bar is full, so the
+	 *  zap that opens a full wand is the one cast higher */
+	public static int fullWandLevels( Wand wand ){
+		if (Dungeon.hero == null || Dungeon.hero.belongings == null
+				|| wand.curCharges < wand.maxCharges + overcharge( wand )) return 0;
+		for (Item i : new Item[]{ Dungeon.hero.belongings.ring(), Dungeon.hero.belongings.misc() }){
+			Quality rq = Quality.of( i );
+			if (rq != null && rq.type.alpha() && of( i ) == ATTUNE) return Math.min( 3, rq.type.rank );
+		}
+		return 0;
+	}
+
+	/** a zap went out: an alpha Legion shields the allies that can see it */
+	public static void wandZapped( Wand wand ){
 		Quality q = Quality.of( wand );
 		if (q == null || Dungeon.hero == null) return;
-		//an alpha Attunement ring empowers the zap that follows a full bar, whatever wand it is
-		if (wasFull && Dungeon.hero.belongings != null){
-			for (Item i : new Item[]{ Dungeon.hero.belongings.ring(), Dungeon.hero.belongings.misc() }){
-				Quality rq = Quality.of( i );
-				if (rq != null && rq.type.alpha() && of( i ) == ATTUNE){
-					q.nextZapLevels = Math.max( q.nextZapLevels, Math.min( 3, rq.type.rank ) );
-					break;
-				}
-			}
-		}
 		if (!q.type.alpha()) return;
 		GearPerk p = of( wand );
 		int r = q.type.rank;
-		if (p == WELLSPRING && wasFull){
-			wand.curCharges = Math.min( wand.maxCharges + r, wand.curCharges + 1 );
-		} else if (p == LEGION && Dungeon.level != null && twistReady( q, 10f - 2f * r )){
+		if (p == LEGION && Dungeon.level != null && twistReady( q, 10f - 2f * r )){
 			q.twistReady = Actor.now() + 10f - 2f * r;
 			for (Mob m : Dungeon.level.mobs.toArray( new Mob[0] )){
 				if (m.alignment == Char.Alignment.ALLY && m.isAlive() && Dungeon.level.heroFOV[m.pos]){

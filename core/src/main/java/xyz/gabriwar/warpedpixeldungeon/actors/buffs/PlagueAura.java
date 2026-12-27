@@ -36,6 +36,13 @@ public class PlagueAura extends FlavourBuff {
 
 	public static final float DURATION = 10f;
 
+	/** dooms every enemy the wearer sees: when the potion is drunk, then with every step (Char.move) */
+	public static void spread( xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero hero ){
+		for (xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob mob : hero.getVisibleEnemies()){
+			Buff.affect( mob, Doom.class );
+		}
+	}
+
 	@Override
 	public int icon() {
 		return BuffIndicator.PROT_AURA;

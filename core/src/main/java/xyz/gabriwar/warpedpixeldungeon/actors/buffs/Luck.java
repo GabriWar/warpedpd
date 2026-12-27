@@ -36,6 +36,9 @@ public class Luck extends FlavourBuff {
 
 	public static final float DURATION = 10f;
 
+	//what the hero's kills drop is this much likelier (Mob.lootChance)
+	public static final float DROPS = 1.5f;
+
 	@Override
 	public int icon() {
 		return BuffIndicator.BLESS;

@@ -75,14 +75,18 @@ public class PotionOfCleansing extends ExoticPotion {
 	}
 
 	public static void cleanse(Char ch, float duration){
+		Hunger hunger = ch.buff(Hunger.class);
+		if (hunger != null) hunger.satisfy(Hunger.STARVING);
+		cleanseHarms(ch, duration);
+	}
+
+	//the same, but it is no meal: the Purity glyph's
+	public static void cleanseHarms(Char ch, float duration){
 		for (Buff b : ch.buffs()){
 			if (b.type == Buff.buffType.NEGATIVE
 					&& !(b instanceof AllyBuff)
 					&& !(b instanceof LostInventory)){
 				b.detach();
-			}
-			if (b instanceof Hunger){
-				((Hunger) b).satisfy(Hunger.STARVING);
 			}
 		}
 		Buff.prolong(ch, Cleanse.class, duration);

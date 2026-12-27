@@ -149,7 +149,8 @@ public class Dart extends MissileWeapon {
 		if (bow != null && owner.buff(Crossbow.ChargedShot.class) != null){
 			return Char.INFINITE_ACCURACY;
 		} else {
-			return super.accuracyFactor(owner, target);
+			//the crossbow's ACCURACY line lifts its darts
+			return super.accuracyFactor(owner, target) * (1f + (bow == null ? 0f : xyz.gabriwar.warpedpixeldungeon.items.rarity.Quality.value( bow, xyz.gabriwar.warpedpixeldungeon.items.rarity.RarityLine.ACCURACY )));
 		}
 	}
 

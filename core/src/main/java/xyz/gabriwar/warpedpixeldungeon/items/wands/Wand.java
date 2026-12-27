@@ -419,6 +419,8 @@ public abstract class Wand extends Item {
 
 		if (charger != null && charger.target != null) {
 
+			if (charger.target == Dungeon.hero) lvl += xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.fullWandLevels( this );
+
 			//inside staff, still need to apply degradation
 			if (charger.target == Dungeon.hero
 					&& !Dungeon.hero.belongings.contains(this)
@@ -536,7 +538,7 @@ public abstract class Wand extends Item {
 		}
 		
 		//Resonance: a typed wand may keep the charge
-		xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.wandZapped( this, curCharges >= maxCharges );
+		xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.wandZapped( this );
 		if (!xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.resonance( this )) curCharges -= cursed ? 1 : chargesPerCast();
 
 		//skill tree: Mage's Wizard - a spent charge may snap back into the hero's own wand
@@ -885,16 +887,18 @@ public abstract class Wand extends Item {
 		
 		@Override
 		public boolean act() {
-			if (curCharges < maxCharges && target.buff(MagicImmune.class) == null)
+			//an alpha Wellspring keeps filling above the wand's own maximum
+			int cap = maxCharges + xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.overcharge( Wand.this );
+			if (curCharges < cap && target.buff(MagicImmune.class) == null)
 				recharge();
 			
-			while (partialCharge >= 1 && curCharges < maxCharges) {
+			while (partialCharge >= 1 && curCharges < cap) {
 				partialCharge--;
 				curCharges++;
 				updateQuickslot();
 			}
 			
-			if (curCharges == maxCharges){
+			if (curCharges >= cap){
 				partialCharge = 0;
 			}
 			

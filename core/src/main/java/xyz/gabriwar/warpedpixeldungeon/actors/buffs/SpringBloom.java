@@ -30,7 +30,7 @@ import xyz.gabriwar.warpedpixeldungeon.ui.BuffIndicator;
  * Nature's vitality grants passive healing: 1 HP every 10 turns.
  * Refreshed each turn while petals are drifting.
  */
-public class SpringBloom extends FlavourBuff {
+public class SpringBloom extends Buff {
 
 	public static final float DURATION = 5f;
 
@@ -38,6 +38,11 @@ public class SpringBloom extends FlavourBuff {
 	private static final int HEAL_INTERVAL = 10;
 
 	private int turnCounter = 0;
+	private float left = 0;
+
+	public void set( float duration ){
+		left = Math.max( left, duration );
+	}
 
 	{
 		type = buffType.POSITIVE;
@@ -57,7 +62,9 @@ public class SpringBloom extends FlavourBuff {
 			}
 			turnCounter = 0;
 		}
-		return super.act();
+		spend( TICK );
+		if (--left <= 0) detach();
+		return true;
 	}
 
 	@Override
@@ -67,11 +74,28 @@ public class SpringBloom extends FlavourBuff {
 
 	@Override
 	public float iconFadePercent() {
-		return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+		return Math.max(0, (DURATION - left) / DURATION);
 	}
 
 	@Override
 	public String desc() {
-		return Messages.get(this, "desc", dispTurns());
+		return Messages.get(this, "desc", dispTurns(left));
+	}
+
+	private static final String LEFT  = "left";
+	private static final String TURNS = "turns";
+
+	@Override
+	public void storeInBundle( com.watabou.utils.Bundle bundle ) {
+		super.storeInBundle( bundle );
+		bundle.put( LEFT, left );
+		bundle.put( TURNS, turnCounter );
+	}
+
+	@Override
+	public void restoreFromBundle( com.watabou.utils.Bundle bundle ) {
+		super.restoreFromBundle( bundle );
+		left = bundle.getFloat( LEFT );
+		turnCounter = bundle.getInt( TURNS );
 	}
 }

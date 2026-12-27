@@ -57,7 +57,7 @@ public class Purity extends Armor.Glyph {
 
 			//cleanses all debuffs, plus a short period of debuff immunity
 			int debuffs = debuffs( defender );
-			PotionOfCleansing.cleanse( defender, Math.round( powerMulti * power() )); //scales with glyph level
+			PotionOfCleansing.cleanseHarms( defender, Math.round( powerMulti * power() )); //scales with glyph level
 			defender.sprite.emitter().start( Speck.factory( Speck.LIGHT ), 0.2f, 3 );
 			int removed = Math.max( 0, debuffs - debuffs( defender ) );
 			EnchantFx.ward( EnchantLooks.of( getClass() ), defender, attacker, Math.min( 1f, removed / 3f ), level(), Quality.isVestige( armor, this ) ? EnchantFx.ECHO : 0, ElementRows.purity( removed ) );

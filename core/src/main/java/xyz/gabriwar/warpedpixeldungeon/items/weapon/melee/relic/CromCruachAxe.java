@@ -55,7 +55,7 @@ public class CromCruachAxe extends RelicMeleeWeapon {
 		if (action.equals(AC_DISPEL)) {
 			GLog.p(Messages.get(this, "activate"));
 			charge = 0;
-			Buff.prolong(hero, MagicImmune.class, 2f * (level() / 10));
+			Buff.prolong(hero, MagicImmune.class, 2f * Math.max( 1f, level() / 10f ));
 			updateQuickslot();
 		}
 	}
@@ -69,7 +69,7 @@ public class CromCruachAxe extends RelicMeleeWeapon {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap) {
-				charge += level();
+				charge += Math.max( 1, level() );
 				if (charge >= chargeCap) {
 					charge = chargeCap;
 					GLog.w(Messages.get(CromCruachAxe.class, "charged"));

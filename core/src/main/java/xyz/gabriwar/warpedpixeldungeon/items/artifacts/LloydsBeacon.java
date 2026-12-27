@@ -363,7 +363,7 @@ public class LloydsBeacon extends Artifact {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap && !cursed && Regeneration.regenOn()) {
-				partialCharge += 1 / (100f - (chargeCap - charge)*10f) * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(LloydsBeacon.this);
+				partialCharge += 1 / (100f - (chargeCap - charge)*10f) * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(LloydsBeacon.this) * rechargeSpeedMultiplier(target);
 
 				while (partialCharge >= 1) {
 					partialCharge --;

@@ -47,7 +47,6 @@ import java.util.ArrayList;
 
 public class FiendBurning extends Burning {
 
-	private float left;
 
 	//for tracking burning of hero items
 	private int burnIncrement = 0;
@@ -67,7 +66,7 @@ public class FiendBurning extends Burning {
 
 		if (target.isAlive() && !target.isImmune(getClass())) {
 
-			int damage = Random.NormalIntRange( 1, 3 + Dungeon.depth/4 );
+			int damage = Random.NormalIntRange( 1, 3 + Dungeon.weatherDepth( Dungeon.scalingDepth() )/4 );
 			Buff.detach( target, Chill.class);
 
 			if (target instanceof Hero) {

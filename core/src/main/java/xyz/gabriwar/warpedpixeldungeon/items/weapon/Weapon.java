@@ -763,6 +763,14 @@ abstract public class Weapon extends KindOfWeapon {
 			return genericProcChanceMultiplier( attacker ) + 0.2f * enchLevel;
 		}
 
+		/** another roll of the damage this blow dealt: the weapon's alone, as Hero.damageRoll also
+		 *  spends what empowers the next attack */
+		protected static int reroll( Weapon weapon, Char attacker ){
+			if (!(attacker instanceof Hero)) return attacker.damageRoll();
+			KindOfWeapon held = ((Hero) attacker).belongings.attackingWeapon();
+			return (held != null ? held : weapon).damageRoll( attacker );
+		}
+
 		public static float genericProcChanceMultiplier( Char attacker ){
 			float multi = RingOfArcana.enchantPowerMultiplier(attacker);
 			Berserk rage = attacker.buff(Berserk.class);
@@ -796,6 +804,11 @@ abstract public class Weapon extends KindOfWeapon {
 			if (attacker.buff(Talent.StrikingWaveTracker.class) != null
 					&& ((Hero)attacker).pointsInTalent(Talent.STRIKING_WAVE) == 4){
 				multi += 0.2f;
+			}
+
+			//a gun modded to amplify, or to suppress, the magic of its shots
+			if (attacker instanceof Hero && ((Hero)attacker).belongings.attackingWeapon() instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.gun.Gun.Bullet){
+				multi *= ((xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.gun.Gun.Bullet) ((Hero)attacker).belongings.attackingWeapon()).whatEnchant().enchantFactor();
 			}
 
 			return multi;

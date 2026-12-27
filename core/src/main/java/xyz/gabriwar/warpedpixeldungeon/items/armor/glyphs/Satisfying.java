@@ -54,7 +54,7 @@ public class Satisfying extends Glyph {
 		float powerMulti = Math.max(1f, procChance);
 		if (Random.Float() < procChance && defender == Dungeon.hero) {
 
-			Buff.affect(Dungeon.hero, Hunger.class).affectHunger(Math.max(1, Math.round(damage*0.1*level)*powerMulti));
+			Buff.affect(Dungeon.hero, Hunger.class).affectHunger(Math.max(1, Math.round(damage*0.1*(level+1)*power())*powerMulti));
 			Dungeon.hero.sprite.emitter().burst(Speck.factory(Speck.HUNGER), 1);
 			//a weak answer: a meal's worth of warmth, never a blow's
 			EnchantFx.ward( EnchantLooks.of( getClass() ), defender, attacker, ElementRows.SATISFYING, level(), Quality.isVestige( armor, this ) ? EnchantFx.ECHO : 0, ElementRows.satisfying() );

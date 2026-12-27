@@ -49,7 +49,7 @@ public class PotionOfHotness extends ExoticPotion {
 
 		int count = 0;
 		for (Mob mob : hero.getVisibleEnemies().toArray(new Mob[0])) {
-			Buff.prolong(mob, Dehydrated.class, duration);
+			Buff.affect(mob, Dehydrated.class).set(duration);
 
 			// Spike tile temperature around mob — can trigger Heatstroke
 			for (int offset : PathFinder.NEIGHBOURS9) {

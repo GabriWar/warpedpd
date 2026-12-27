@@ -350,6 +350,8 @@ public class BowWeapon extends MeleeWeapon {
 
         @Override
         public float accuracyFactor(Char owner, Char target) {
+            if (owner.buff(PenetrationShotBuff.class) != null) return Float.POSITIVE_INFINITY;
+
             float ACC = bow().accuracyFactor(owner, target);
 
 

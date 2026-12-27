@@ -437,7 +437,7 @@ public class Quality implements Bundlable {
 			ArrayList<RarityLine> pool = fallbackPool( item );
 			if (!pool.isEmpty()){
 				lines.add( Random.element( pool ) );
-				rolls.add( 0f );
+				rolls.add( rarity.rollLine() );
 			}
 		}
 		applyDerived( item );
@@ -458,7 +458,7 @@ public class Quality implements Bundlable {
 			ArrayList<RarityLine> pool = fallbackPool( item );
 			if (!pool.isEmpty()){
 				lines.add( Random.element( pool ) );
-				rolls.add( 0f );
+				rolls.add( rarity.rollLine() );
 			}
 		}
 		applyDerived( item );
@@ -720,6 +720,17 @@ public class Quality implements Bundlable {
 				&& (WeaponPerk.of( held ) == WeaponPerk.SHOT || WeaponPerk.of( held ) == WeaponPerk.GUN) ? (Weapon) held : w;
 	}
 
+	/** what aims a shot: the held crossbow for a dart, even one with a quality of its own, and
+	 *  {@link #source} for anything else. Only for reads (aim, pierce, wind): a dart's proc
+	 *  already runs its crossbow's on-hit effects, so those must not count it again */
+	public static Weapon aimed( Weapon w, Char owner ){
+		if (w instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.missiles.darts.Dart && owner instanceof Hero){
+			Item held = ((Hero) owner).belongings.weapon();
+			if (held instanceof xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.Crossbow && of( held ) != null) return (Weapon) held;
+		}
+		return source( w, owner );
+	}
+
 	/** the weapon's perk, its edge lines (see {@link #edge}) and its CRIT and LIFESTEAL lines on a
 	 *  landed blow; see {@link WeaponPerk} */
 	public static int weaponHit( Weapon weapon, Char attacker, Char defender, int damage ){
@@ -865,9 +876,11 @@ public class Quality implements Bundlable {
 		if (!(owner instanceof Hero)) return false;
 		//an alpha Insight artifact promises the swing after a miss, whatever is held
 		if (GearPerk.sureNext( (Hero) owner )) return true;
-		Weapon w = source( weapon, owner );
-		Quality q = of( w );
-		return q != null && WeaponPerk.of( w ).sureHit( q, owner, target );
+		for (Weapon w : new Weapon[]{ source( weapon, owner ), aimed( weapon, owner ) }){
+			Quality q = of( w );
+			if (q != null && WeaponPerk.of( w ).sureHit( q, owner, target )) return true;
+		}
+		return false;
 	}
 
 	public static float perkSpeed( Weapon weapon ){
@@ -912,6 +925,11 @@ public class Quality implements Bundlable {
 		return f <= 0f ? damage : xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.mul( hero, xyz.gabriwar.warpedpixeldungeon.actors.ledger.Step.DEFENDER, xyz.gabriwar.warpedpixeldungeon.actors.ledger.DamageLedger.GEAR_PROTECTION, damage, 1f - f );
 	}
 
+	private static float pierceOf( Weapon w, Hero hero, Char defender ){
+		Quality q = of( w );
+		return (q == null ? 0f : WeaponPerk.of( w ).pierce( q, w, hero, defender )) + second( w );
+	}
+
 	/** the share of the defender's armor roll this attacker's rarity effects ignore */
 	public static float drPierce( Char attacker, Char defender ){
 		if (!(attacker instanceof Hero) || defender == null) return 0f;
@@ -919,12 +937,9 @@ public class Quality implements Bundlable {
 		if (hero.belongings == null) return 0f;
 		float f = GearPerk.heroBonus( hero, GearPerk.Stat.PIERCE );
 		Item w = hero.belongings.attackingWeapon();
-		//a shot pierces by its launcher
-		if (w instanceof Weapon) w = source( (Weapon) w, hero );
-		Quality q = of( w );
-		if (q != null && w instanceof Weapon) f += WeaponPerk.of( w ).pierce( q, (Weapon) w, hero, defender );
-		//an exotic weapon cuts through armor by its tier alone
-		f += second( w );
+		//a shot pierces by its launcher, a crossbow's dart by the better of the two; an exotic
+		//weapon cuts through armor by its tier alone
+		if (w instanceof Weapon) f += Math.max( pierceOf( source( (Weapon) w, hero ), hero, defender ), pierceOf( aimed( (Weapon) w, hero ), hero, defender ) );
 		return Math.min( PIERCE_CAP, Math.max( 0f, f ) );
 	}
 
@@ -1126,6 +1141,8 @@ public class Quality implements Bundlable {
 		boolean heroBlow = cause == hero;
 		if (heroBlow){
 			Item weapon = hero.belongings.thrownWeapon != null ? hero.belongings.thrownWeapon : hero.belongings.weapon();
+			//a launcher's shot kills for its launcher
+			if (weapon instanceof Weapon) weapon = ((Weapon) weapon).magicSource();
 			Quality q = of( weapon );
 			if (q != null && weapon instanceof Weapon) WeaponPerk.of( weapon ).onKill( q, hero );
 			//HUNTER: a slain beast may leave meat (a shot's line is its launcher's)
@@ -1136,6 +1153,8 @@ public class Quality implements Bundlable {
 				//the extra yield's gold glint, the heap's own drop showing the meat
 				xyz.gabriwar.warpedpixeldungeon.effects.fx.enchant.PieceFx.extraGlint( mob.pos );
 			}
+			//a fully masterworked launcher counts what its shots kill
+			if (weapon instanceof Weapon && (q == null || !q.fullyMasterworked())) q = of( aimed( (Weapon) weapon, hero ) );
 			if (q != null && q.fullyMasterworked()){
 				q.kills++;
 				if (hero.HP < hero.HT && killReady( q )) hero.heal( Math.max( 1, Math.round( hero.HT * 0.05f ) ) );

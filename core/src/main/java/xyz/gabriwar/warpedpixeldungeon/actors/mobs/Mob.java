@@ -557,14 +557,6 @@ public abstract class Mob extends Char {
 			sprite.hideInvestigate();
 		}
 
-		// Glowing chars draw every mob's attention
-		for (Char ch : Actor.chars()) {
-			if (ch != this && ch.buff(Glowing.class) != null) {
-				enemy = ch;
-				return state.act(true, justAlerted);
-			}
-		}
-
 		if (paralysed > 0) {
 			enemySeen = false;
 			processSwarmIntel(false);
@@ -582,6 +574,16 @@ public abstract class Mob extends Char {
 		if (target >= Dungeon.level.length()) target = -1;
 
 		enemy = chooseEnemy();
+
+		// a glowing foe in sight draws the mob's attention
+		for (Char ch : Actor.chars()) {
+			if (ch.buff(Glowing.class) != null && ch.isAlive() && fieldOfView[ch.pos]
+					&& ((alignment == Alignment.ENEMY && ch.alignment == Alignment.ALLY)
+						|| (alignment == Alignment.ALLY && ch.alignment == Alignment.ENEMY))) {
+				enemy = ch;
+				break;
+			}
+		}
 		
 		boolean enemyInFOV = enemy != null && enemy.isAlive() && fieldOfView[enemy.pos] && enemy.invisible <= 0;
 
@@ -590,6 +592,12 @@ public abstract class Mob extends Char {
 			enemySeen = enemyInFOV;
 			spend( TICK );
 			return true;
+		}
+
+		//a starving creature wastes away
+		if (buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.Starving.class) != null){
+			damage( 1, buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.Starving.class) );
+			if (!isAlive()) return true;
 		}
 
 		AiState curState = state;
@@ -1523,6 +1531,7 @@ public abstract class Mob extends Char {
 		// Ambient weather luck buffs
 		AuroraBless aurora = Dungeon.hero.buff(AuroraBless.class);
 		if (aurora != null) dropBonus *= aurora.dropChanceMultiplier();
+		if (Dungeon.hero.buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.Luck.class) != null) dropBonus *= xyz.gabriwar.warpedpixeldungeon.actors.buffs.Luck.DROPS;
 		RainbowBlessing rainbow = Dungeon.hero.buff(RainbowBlessing.class);
 		if (rainbow != null) dropBonus *= rainbow.dropChanceMultiplier();
 		BloodMoonBuff bloodMoon = Dungeon.hero.buff(BloodMoonBuff.class);

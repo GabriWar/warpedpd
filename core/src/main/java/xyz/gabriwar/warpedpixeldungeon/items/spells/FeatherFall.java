@@ -61,6 +61,30 @@ public class FeatherFall extends Spell {
 	public static class FeatherBuff extends FlavourBuff {
 		// Does nothing — triggered externally by Chasm.heroLand()
 		public static final float DURATION = 30f;
+
+		{
+			type = buffType.POSITIVE;
+		}
+
+		@Override
+		public int icon() {
+			return xyz.gabriwar.warpedpixeldungeon.ui.BuffIndicator.LEVITATION;
+		}
+
+		@Override
+		public void tintIcon(com.watabou.noosa.Image icon) {
+			icon.hardlight(1f, 2f, 1.25f);
+		}
+
+		@Override
+		public float iconFadePercent() {
+			return Math.max(0, (DURATION - visualcooldown()) / DURATION);
+		}
+
+		@Override
+		public String desc() {
+			return Messages.get(this, "desc", dispTurns());
+		}
 	}
 
 	@Override

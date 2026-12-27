@@ -105,8 +105,9 @@ public class RingOfFrost extends Artifact {
 		for (Mob mob : Dungeon.level.mobs.toArray(new Mob[0])) {
 			int dist = Dungeon.level.distance(cell, mob.pos);
 			if (dist <= distance()) {
-				mob.damage(Random.Int(level(), level() * level() + 1), this);
-				Buff.affect(mob, Frost.class, Frost.DURATION * Random.Float(1f * level(), 1.5f * level()));
+				int lvl = Math.max( 1, level() );
+				mob.damage(Random.Int(lvl, lvl * lvl + 1), this);
+				Buff.affect(mob, Frost.class, Frost.DURATION * Random.Float(1f * lvl, 1.5f * lvl));
 				CellEmitter.get(mob.pos).start(SnowParticle.FACTORY, 0.2f, 6);
 			}
 		}
@@ -130,11 +131,23 @@ public class RingOfFrost extends Artifact {
 		return desc;
 	}
 
+	@Override
+	public void charge(Hero target, float amount) {
+		if (cursed || target.buff(xyz.gabriwar.warpedpixeldungeon.actors.buffs.MagicImmune.class) != null || charge >= chargeCap) return;
+		partialCharge += 2*amount;
+		while (partialCharge >= 1f && charge < chargeCap) {
+			charge++;
+			partialCharge--;
+		}
+		if (charge >= chargeCap) partialCharge = 0;
+		updateQuickslot();
+	}
+
 	public class FrostRecharge extends ArtifactBuff {
 		@Override
 		public boolean act() {
 			if (charge < chargeCap) {
-				partialCharge += (1 + (level() * level())) * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(RingOfFrost.this);
+				partialCharge += (1 + (level() * level())) * xyz.gabriwar.warpedpixeldungeon.items.rarity.GearPerk.artifactCharge(RingOfFrost.this) * rechargeSpeedMultiplier(target);
 				if (partialCharge >= 10) {
 					charge++;
 					partialCharge -= 10;
