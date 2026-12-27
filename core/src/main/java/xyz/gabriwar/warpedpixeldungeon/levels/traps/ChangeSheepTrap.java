@@ -30,6 +30,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.Char;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokoban;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanCorner;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanStop;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanSwitch;
 import xyz.gabriwar.warpedpixeldungeon.effects.CellEmitter;
 import xyz.gabriwar.warpedpixeldungeon.effects.particles.ElmoParticle;
@@ -49,7 +50,7 @@ public class ChangeSheepTrap extends Trap {
 
 	//the sheep a change sets down on this cell is not changed again by the same press: the
 	//level's occupyCell would fire the trap under it once more, and now that every sheep is one
-	//that can still change, that went on until the stack overflowed
+	//that could still change, that went on until the stack overflowed
 	private static boolean changing = false;
 
 	@Override
@@ -61,15 +62,17 @@ public class ChangeSheepTrap extends Trap {
 			return;
 		}
 
-		// Cycle: SheepSokoban -> SheepSokobanCorner -> SheepSokobanSwitch -> SheepSokoban,
-		// every one of them a sheep that can still be moved. The corner sheep used to become a
-		// SheepSokobanStop, which nothing moves or changes again, and the puzzle was lost
+		// Sprouted's changes, which its puzzles are laid out for: SheepSokoban -> SheepSokobanCorner,
+		// SheepSokobanCorner -> SheepSokobanStop (a sheep that stays put for good, a block to
+		// build the solution on), SheepSokobanSwitch -> SheepSokoban. A corner sheep once became
+		// a switch sheep here instead, and the puzzles built on the stop sheep could not be
+		// solved (a player's report)
 		Mob replacement = null;
 
 		if (ch instanceof SheepSokoban) {
 			replacement = new SheepSokobanCorner();
 		} else if (ch instanceof SheepSokobanCorner) {
-			replacement = new SheepSokobanSwitch();
+			replacement = new SheepSokobanStop();
 		} else if (ch instanceof SheepSokobanSwitch) {
 			replacement = new SheepSokoban();
 		}

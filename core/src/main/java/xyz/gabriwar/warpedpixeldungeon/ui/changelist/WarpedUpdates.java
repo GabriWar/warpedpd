@@ -128,6 +128,12 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11398, icon( Icons.SKULL ), "Monsters keep up past level 26",
+				"Past level 26 monsters slowly grow with you, and more on depths 27 to 33.",
+				"A hero past the Amulet walked over everything. Now every level you gain past 26 makes enemies about 2% tougher and harder-hitting and 1% more accurate and nimble, growing a little faster the further you go; the postgame floors, depths 27 to 33, add 4% a floor. Nothing changes up to level 26, so there is no sudden jump. Your allies and pets are not affected." ),
+		new Entry( 11398, icon( Icons.WARNING ), "Sokoban sheep and climate",
+				"Change traps turn a corner sheep into a sheep that stays put, as the puzzles need; Sokoban is never too hot.",
+				"A change-sheep trap turned a corner sheep into a switch sheep, and the puzzles built on the sheep that stays put for good could not be solved. It makes that sheep again. Otiluke's folded rooms, the Sokoban floors and his vault, are now always at a pleasant temperature: no heatstroke, no weather." ),
 		new Entry( 11396, icon( Icons.WARNING ), "Otiluke's floor no longer traps you",
 				"Otiluke's floor seals only once you are through his doors.",
 				"Otiluke's floor sealed the moment you stepped off the ladder, and a sealed floor turns no key: the iron key could not open his doors, and the way back up was shut too. The floor now stays open until you are through the doors; they shut behind you, and the golem's death opens them. A save stuck there is released when it loads." ),

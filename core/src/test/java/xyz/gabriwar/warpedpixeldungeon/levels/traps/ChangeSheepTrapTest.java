@@ -30,6 +30,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.Char;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokoban;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanCorner;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanStop;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.SheepSokobanSwitch;
 import xyz.gabriwar.warpedpixeldungeon.levels.Level;
 import xyz.gabriwar.warpedpixeldungeon.levels.Terrain;
@@ -48,6 +49,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -110,16 +112,32 @@ public class ChangeSheepTrapTest {
 	}
 
 	@Test
-	public void eachSheepOfTheCycleChangesOnce(){
-		SheepSokobanCorner corner = new SheepSokobanCorner();
-		corner.pos = TRAP;
-		corner.sprite = stub();
-		Dungeon.level.mobs.add( corner );
-		Actor.add( corner );
+	public void eachSheepChangesAsInSprouted(){
+		//a corner sheep becomes the stop sheep the puzzles are built on, a switch sheep a plain one
+		assertEquals( SheepSokobanStop.class, changed( new SheepSokobanCorner() ).getClass() );
+		assertEquals( SheepSokoban.class, changed( new SheepSokobanSwitch() ).getClass() );
+	}
 
-		Dungeon.level.occupyCell( corner );
+	@Test
+	public void aStopSheepStaysOnTheTrap(){
+		Char stop = changed( new SheepSokobanCorner() );
+		Dungeon.level.map[TRAP] = Terrain.CHANGE_SHEEP_TRAP; //the floor spent it: arm it again
+		Dungeon.level.occupyCell( stop );
+		assertSame( "nothing changes a stop sheep again", stop, Actor.findChar( TRAP ) );
+	}
 
-		assertTrue( Actor.findChar( TRAP ) instanceof SheepSokobanSwitch );
+	private Char changed( xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob sheep ){
+		Char old = Actor.findChar( TRAP );
+		if (old != null){ Dungeon.level.mobs.remove( old ); Actor.remove( old ); }
+		Dungeon.level.map[TRAP] = Terrain.CHANGE_SHEEP_TRAP;
+		sheep.pos = TRAP;
+		sheep.sprite = stub();
+		Dungeon.level.mobs.add( sheep );
+		Actor.add( sheep );
+		Dungeon.level.occupyCell( sheep );
+		Char now = Actor.findChar( TRAP );
+		if (now != null && now.sprite == null) now.sprite = stub();
+		return now;
 	}
 
 	private static MobSprite stub(){

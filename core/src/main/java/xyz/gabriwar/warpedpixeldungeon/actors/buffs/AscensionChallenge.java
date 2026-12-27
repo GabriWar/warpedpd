@@ -117,9 +117,11 @@ public class AscensionChallenge extends Buff {
 	}
 
 	/** The HP / damage / armour factor on a char: the Ascension's while the hero carries it, times
-	 *  a barrow's scaling (Delves.power) while the hero is in one. */
+	 *  a barrow's scaling (Delves.power) while the hero is in one, times the postgame's
+	 *  (mobs/PostgameScaling: the hero's level past 26 and the floors past 26). */
 	public static float statModifier(Char ch){
-		float delve = xyz.gabriwar.warpedpixeldungeon.levels.Delves.power(ch);
+		float delve = xyz.gabriwar.warpedpixeldungeon.levels.Delves.power(ch)
+				* xyz.gabriwar.warpedpixeldungeon.actors.mobs.PostgameScaling.power(ch);
 		if (!climbing()){
 			return delve;
 		}
@@ -128,7 +130,8 @@ public class AscensionChallenge extends Buff {
 
 	/** The accuracy / evasion factor: the Ascension's, times a barrow's slower skill scaling. */
 	public static float skillModifier(Char ch){
-		float delve = xyz.gabriwar.warpedpixeldungeon.levels.Delves.skill(ch);
+		float delve = xyz.gabriwar.warpedpixeldungeon.levels.Delves.skill(ch)
+				* xyz.gabriwar.warpedpixeldungeon.actors.mobs.PostgameScaling.skill(ch);
 		if (!climbing()){
 			return delve;
 		}

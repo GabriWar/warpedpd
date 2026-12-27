@@ -52,13 +52,25 @@ public class Comfy extends Buff {
 		immunities.add( Heatstroke.class );
 	}
 
-	//the surface's interiors: the town's six buildings and the village houses
+	//the surface's interiors: the town's six buildings and the village houses, and Otiluke's folded rooms
 	public static boolean indoors() {
 		return indoors( Dungeon.level );
 	}
 
 	public static boolean indoors( Level level ) {
-		return level instanceof TownInteriorLevel || level instanceof VillageHouseLevel;
+		return level instanceof TownInteriorLevel || level instanceof VillageHouseLevel
+				|| sokoban( level );
+	}
+
+	//Otiluke's folded rooms (the Sokoban floors and his vault) are spaces of his own making,
+	//no weather reaches them: they were read as a floor far below the Halls and ran hot
+	//enough for heatstroke (a player's report)
+	private static boolean sokoban( Level level ){
+		return level instanceof xyz.gabriwar.warpedpixeldungeon.levels.SokobanIntroLevel
+				|| level instanceof xyz.gabriwar.warpedpixeldungeon.levels.SokobanCastle
+				|| level instanceof xyz.gabriwar.warpedpixeldungeon.levels.SokobanTeleportLevel
+				|| level instanceof xyz.gabriwar.warpedpixeldungeon.levels.SokobanPuzzlesLevel
+				|| level instanceof xyz.gabriwar.warpedpixeldungeon.levels.SokobanVaultLevel;
 	}
 
 	//once a hero turn: on while indoors or in a heated room, gone the moment they step out
