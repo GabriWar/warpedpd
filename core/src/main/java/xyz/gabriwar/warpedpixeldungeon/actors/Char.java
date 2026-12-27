@@ -1551,6 +1551,8 @@ public abstract class Char extends Actor {
 			//slowed and chilled do not stack
 		} else if (buff( Chill.class ) != null) {
 			timeScale *= buff( Chill.class ).speedFactor();
+		} else if (buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.FrostBurn.class ) != null) {
+			timeScale *= buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.FrostBurn.class ).speedFactor();
 		}
 		// Hypothermia slows movement
 		if (buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.Hypothermia.class ) != null) {

@@ -198,6 +198,9 @@ public class BuffIndicator extends Component {
 	public static final int ACCURACY_MARK   = 120;
 	//Crusader's Zeal's flames: a gold cross pattee (it wore Burning's flame tinted gold before)
 	public static final int ZEAL            = 121;
+	//Rat King Adventure's own icons, in the custom sheets: frostburn's cold flame, the rat king's last stand
+	public static final int FROSTBURN       = CUST + 0;
+	public static final int LASTSTAND       = CUST + 1;
 	//the sea (sea/Afloat, sea/Swimming): a hull afloat, a swimmer's head in the waves
 	//(tools/assets/sea_art.py draws both)
 	public static final int SWIMMING        = 125;

@@ -114,6 +114,14 @@ public class Beam extends Image implements Lit {
 		}
 	}
 
+	//the rat king's beam: the sun ray's shaft in the king's gold (Rat King Adventure's RatRay)
+	public static class RatRay extends Beam{
+		public RatRay(PointF s, PointF e){
+			super(s, e, Effects.Type.LIGHT_RAY, 0.85f, RayFx.SUN);
+			tint(1f, 0xFF / 255f, 0xC6 / 255f, 1);
+		}
+	}
+
 	//its colour for what it builds round it: its tint's (a crystal wisp's ray takes its blood),
 	//else its kind's
 	private int color(){

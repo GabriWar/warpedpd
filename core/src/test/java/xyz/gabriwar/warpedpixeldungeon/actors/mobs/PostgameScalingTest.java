@@ -49,16 +49,16 @@ public class PostgameScalingTest {
 			assertTrue( "level " + lvl + " grows by a little: " + (now - prev), now - prev < 0.1f );
 			prev = now;
 		}
-		assertEquals( 1.0204f, PostgameScaling.powerAt( 27, 0 ), 1e-4f );
-		assertEquals( 1.24f, PostgameScaling.powerAt( 36, 0 ), 1e-4f );
-		assertEquals( 1.56f, PostgameScaling.powerAt( 46, 0 ), 1e-4f );
-		assertEquals( 1.10f, PostgameScaling.skillAt( 36, 0 ), 1e-4f );
+		assertEquals( 1.00816f, PostgameScaling.powerAt( 27, 0 ), 1e-4f );
+		assertEquals( 1.096f, PostgameScaling.powerAt( 36, 0 ), 1e-4f );
+		assertEquals( 1.224f, PostgameScaling.powerAt( 46, 0 ), 1e-4f );
+		assertEquals( 1.04f, PostgameScaling.skillAt( 36, 0 ), 1e-4f );
 	}
 
 	@Test
 	public void thePostgameFloorsAddALittleEach(){
-		assertEquals( 1.04f, PostgameScaling.powerAt( 20, 1 ), 1e-4f );
-		assertEquals( 1.28f, PostgameScaling.powerAt( 20, 7 ), 1e-4f );
-		assertEquals( 1.14f, PostgameScaling.skillAt( 20, 7 ), 1e-4f );
+		assertEquals( 1.016f, PostgameScaling.powerAt( 20, 1 ), 1e-4f );
+		assertEquals( 1.112f, PostgameScaling.powerAt( 20, 7 ), 1e-4f );
+		assertEquals( 1.056f, PostgameScaling.skillAt( 20, 7 ), 1e-4f );
 	}
 }

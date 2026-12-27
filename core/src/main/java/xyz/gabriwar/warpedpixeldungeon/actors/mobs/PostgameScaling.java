@@ -32,16 +32,17 @@ import xyz.gabriwar.warpedpixeldungeon.actors.Char;
  * Amulet everything was a walkover). Two slow factors, both exactly 1 up to depth and hero
  * level 26, so crossing either line is no jump:
  *
- *  - the hero's level past 26: health, damage and armour grow 2% a level, a little faster
- *    the further he goes (1.24 at level 36, 1.56 at 46, 2 at 76); accuracy and evasion 1%
- *    a level. Levels never stop coming (Hero.earnExp), so neither does this.
- *  - the postgame floors, depths 27 to 33: 4% a floor for health, damage and armour, 2% for
- *    accuracy and evasion (1.28 and 1.14 on depth 33). The other depths past 26 are slots
+ *  - the hero's level past 26: health, damage and armour grow 0.8% a level, a little faster
+ *    the further he goes (1.096 at level 36, 1.224 at 46, 1.8 at 76); accuracy and evasion
+ *    0.4% a level. Levels never stop coming (Hero.earnExp), so neither does this.
+ *  - the postgame floors, depths 27 to 33: 1.6% a floor for health, damage and armour, 0.8%
+ *    for accuracy and evasion (1.112 and 1.056 on depth 33). The other depths past 26 are slots
  *    for places of their own (boss dens, Otiluke's rooms, the mines), not deeper floors.
  *
  * Only enemies: allies, pets and the hero's summons are left as they are. Read through
  * AscensionChallenge.statModifier / skillModifier, which every monster's health (on its first
- * add), damage, armour, accuracy and evasion already pass through.
+ * add), damage, armour, accuracy and evasion already pass through. 60% gentler than it first
+ * shipped (11398), at Gabriel's call after playing it.
  */
 public class PostgameScaling {
 
@@ -71,11 +72,11 @@ public class PostgameScaling {
 	/** Pure, for the tests: at a hero level and that many postgame floors down. */
 	public static float powerAt( int heroLvl, int floors ){
 		int x = Math.max( 0, heroLvl - FROM );
-		return (1f + 0.02f * x + 0.0004f * x * x) * (1f + 0.04f * Math.max( 0, floors ));
+		return (1f + 0.008f * x + 0.00016f * x * x) * (1f + 0.016f * Math.max( 0, floors ));
 	}
 
 	public static float skillAt( int heroLvl, int floors ){
 		int x = Math.max( 0, heroLvl - FROM );
-		return (1f + 0.01f * x) * (1f + 0.02f * Math.max( 0, floors ));
+		return (1f + 0.004f * x) * (1f + 0.008f * Math.max( 0, floors ));
 	}
 }

@@ -102,6 +102,7 @@ public enum LoadingSplash {
 			case 36: case 41: return TENGU_DEN;
 			case 51: case 52: case 53: case 54: case 66: return SOKOBAN;
 			case 67: return DRAGON_CAVE;
+			case 39: return SEWERS; // The rat king's court stands in sewer masonry.
 			case 98: return SEWERS; // Developer room gallery uses sewer masonry.
 			case 99: return ZOT;
 			default: return HALLS;

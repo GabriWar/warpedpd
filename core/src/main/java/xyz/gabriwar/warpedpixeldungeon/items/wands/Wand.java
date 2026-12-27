@@ -425,6 +425,11 @@ public abstract class Wand extends Item {
 					&& Dungeon.hero.buff( Degrade.class ) != null){
 				lvl = Degrade.reduceLevel(lvl);
 			}
+			if (charger.target == Dungeon.hero
+					&& !Dungeon.hero.belongings.contains(this)
+					&& Dungeon.hero.buff( xyz.gabriwar.warpedpixeldungeon.actors.buffs.PowerfulDegrade.class ) != null){
+				lvl = Math.min( 0, lvl );
+			}
 
 			if (charger.target.buff(ScrollEmpower.class) != null){
 				//+2 levels, plus 1 per 5 wand levels

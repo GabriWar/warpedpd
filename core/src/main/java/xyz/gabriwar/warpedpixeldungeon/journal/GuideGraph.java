@@ -25,6 +25,7 @@
 package xyz.gabriwar.warpedpixeldungeon.journal;
 
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.CrabKing;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.DM300;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.DemonLord;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.DwarfKing;
@@ -761,16 +762,18 @@ public class GuideGraph {
 		root.child( postgame );
 
 		Node dens = new Node( "ch_dens", DENS ).icon( Icons.STAIRS_TRAPS );
-		dens.child( page( "dens_overview", DENS, Icons.INFO ).floor( 35, 36, 37, 38, 40, 41 ) );
+		dens.child( page( "dens_overview", DENS, Icons.INFO ).floor( 35, 36, 37, 38, 39, 40, 41 ) );
 		dens.child( page( "den_infest", DENS, Icons.DEPTH_LARGE ).floor( 35 ) );
 		dens.child( page( "den_tengu", DENS, Icons.DEPTH_LARGE ).floor( 36 ) );
 		dens.child( page( "den_skeleton", DENS, Icons.DEPTH_LARGE ).floor( 37 ) );
 		dens.child( page( "den_crab", DENS, Icons.DEPTH_WATER ).floor( 38 ) );
+		dens.child( page( "den_ratking", DENS, Icons.DEPTH_WATER ).floor( 39 ) );
 		dens.child( page( "den_thief", DENS, Icons.DEPTH_LARGE ).floor( 40 ) );
 		dens.child( page( "den_thiefcatch", DENS, Icons.DEPTH_TRAPS ).floor( 41 ) );
 		dens.child( boss( "boss_shadowyog", DENS, ShadowYog.class ) );
 		dens.child( boss( "boss_skeletonking", DENS, SkeletonKing.class ) );
 		dens.child( boss( "boss_crabking", DENS, CrabKing.class ) );
+		dens.child( boss( "boss_ratking", DENS, RatKingBoss.class ) );
 		dens.child( boss( "boss_thiefking", DENS, ThiefKing.class ) );
 		root.child( dens );
 

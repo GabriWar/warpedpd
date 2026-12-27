@@ -33,6 +33,7 @@ import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Invisibility;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Hero;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.Talent;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Albino;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Rat;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Statue;
 import xyz.gabriwar.warpedpixeldungeon.audio.SpatialSound;
@@ -188,6 +189,27 @@ public class Ratmogrify extends ArmorAbility {
 		return new Talent[]{ Talent.RATSISTANCE, Talent.RATLOMACY, Talent.RATFORCEMENTS, Talent.HEROIC_ENERGY};
 	}
 
+	//the rat king's own summons (RKA's Ratmogrify.SummonedRat): his rats are worth more than
+	//the dungeon's, growing with the depth the way every summon there does
+	public static class SummonedRat extends Rat {
+		{
+			double mod = Math.max(1, Dungeon.scalingDepth() / 5d);
+			HP = HT = (int) Math.round(HT * mod);
+			defenseSkill = (int) Math.round(defenseSkill * mod * 3);
+			EXP = (int) Math.round(EXP * mod);
+			maxLvl = 4 + Dungeon.scalingDepth();
+		}
+	}
+
+	public static class SummonedAlbino extends Albino {
+		{
+			double mod = Math.max(1, Dungeon.scalingDepth() / 5d) * 2;
+			HP = HT = (int) Math.round(HT * mod);
+			defenseSkill = (int) Math.round(defenseSkill * mod * 6);
+			EXP = (int) Math.round(EXP * mod);
+			maxLvl = 4 + Dungeon.scalingDepth();
+		}
+	}
 	public static class TransmogRat extends Mob {
 
 		{

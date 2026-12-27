@@ -603,6 +603,14 @@ public class InterlevelScene extends PixelScene {
 				} );
 				thread = null;
 				error = null;
+			} else if (thread != null && !loaded && !thread.isAlive()){
+				//the level is ready but neither side moved on: the thread looked for STATIC
+				//before FADE_IN ended, and FADE_IN saw the thread still alive as it was
+				//finishing, so it set STATIC after the thread's last look. The loading
+				//picture then stood forever (a new run's surface, from a debug scene)
+				synchronized (thread) {
+					if (!loaded) afterLoading();
+				}
 			} else if (thread != null && (int)waitingTime == 10){
 				waitingTime = 11f;
 				String s = "";
@@ -633,7 +641,12 @@ public class InterlevelScene extends PixelScene {
 		}
 	}
 
+	//afterLoading has run for the level being loaded: it is called from the loading thread,
+	//from FADE_IN, or from STATIC when those two missed each other, and only once
+	private volatile boolean loaded = false;
+
 	private void afterLoading(){
+		loaded = true;
 		if (btnContinue != null){
 			btnContinue.visible = true;
 			float alpha = btnContinue.alpha();

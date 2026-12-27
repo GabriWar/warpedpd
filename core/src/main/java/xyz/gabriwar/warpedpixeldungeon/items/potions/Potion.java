@@ -581,6 +581,7 @@ public class Potion extends Item {
 		Char ch = Actor.findChar(cell);
 		if (ch != null && ch.alignment == Char.Alignment.ALLY) {
 			Buff.detach(ch, Burning.class);
+			Buff.detach(ch, xyz.gabriwar.warpedpixeldungeon.actors.buffs.FrostBurn.class);
 			Buff.detach(ch, Ooze.class);
 		}
 

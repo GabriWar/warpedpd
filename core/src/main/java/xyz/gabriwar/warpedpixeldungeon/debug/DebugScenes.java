@@ -333,6 +333,8 @@ public final class DebugScenes {
 			new WarpedRoomsScene( "warped-rooms", "Warped rooms: all, live, with supplies", false, false ),
 			new WarpedRoomsScene( "warped-rooms-night", "Warped rooms at nightfall (market open)", true, false ),
 			new WarpedRoomsScene( "warped-rooms-only", "Warped rooms only: one of each, no standard rooms", false, true ),
+			new RatKingAmulet(),
+			new RatKingCourt(),
 			new AmbienceScene( "ambience-sewers", "Sewers at dusk: frogs, roaches, snails, striders, gnats", 2, 0, DayNightCycle.Phase.DUSK ),
 			new AmbienceScene( "ambience-sewers-day", "Sewers by day: birdsong through the grates, striders", 2, 0, DayNightCycle.Phase.DAY ),
 			new AmbienceScene( "ambience-prison", "Prison at dusk: moths at the torches, mice, spiders on silk", 7, 0, DayNightCycle.Phase.DUSK ),
@@ -2783,6 +2785,53 @@ public final class DebugScenes {
 				if (mob != null) Buff.prolong( mob, Frost.class, 300f );
 			}
 			for (int i : PathFinder.NEIGHBOURS9) level.mapped[hero.pos + i] = true;
+		}
+	}
+
+	//the rat king beside the hero, the amulet in the bag: talking to him asks for the fight
+	//(RatKing.interact), and the way home from his court leads back to this floor
+	static final class RatKingAmulet implements Scene {
+		@Override public String id(){ return "ratking-amulet"; }
+		@Override public String title(){ return "Rat King: the amulet in your bag, the king beside you"; }
+		@Override public void apply( Hero hero ){
+			if (hero.belongings.getItem( xyz.gabriwar.warpedpixeldungeon.items.Amulet.class ) == null){
+				new xyz.gabriwar.warpedpixeldungeon.items.Amulet().collect( hero.belongings.backpack );
+			}
+			for (int i : PathFinder.NEIGHBOURS8){
+				int cell = hero.pos + i;
+				if (Dungeon.level.passable[cell] && Actor.findChar( cell ) == null){
+					xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.RatKing king
+							= new xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.RatKing();
+					king.pos = cell;
+					king.state = king.WANDERING;
+					GameScene.add( king );
+					break;
+				}
+			}
+			GLog.i( "Scene: talk to the rat king." );
+		}
+	}
+
+	//straight into a fresh court on depth 39, the way home set to this run's first floor: two steps
+	//in and the king rises (RatKingBossLevel.occupyCell)
+	static final class RatKingCourt implements Scene {
+		private boolean travelling = false;
+		@Override public String id(){ return "ratking-court"; }
+		@Override public String title(){ return "Rat King: his court on depth 39, before the fight"; }
+		@Override public void apply( Hero hero ){
+			int depth = xyz.gabriwar.warpedpixeldungeon.levels.RatKingBossLevel.DEPTH;
+			if (!travelling){
+				travelling = true;
+				xyz.gabriwar.warpedpixeldungeon.levels.RatKingBossLevel.returnDepth = Dungeon.depth;
+				xyz.gabriwar.warpedpixeldungeon.levels.RatKingBossLevel.returnBranch = Dungeon.branch;
+				xyz.gabriwar.warpedpixeldungeon.levels.RatKingBossLevel.returnPos = hero.pos;
+				//never the saved court: a fresh one every time
+				Dungeon.generatedLevels.remove( Integer.valueOf( depth ) );
+				descendThen( this, depth, 0 );
+				return;
+			}
+			travelling = false;
+			GLog.i( "Scene: walk two steps into the court." );
 		}
 	}
 }

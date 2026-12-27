@@ -35,6 +35,8 @@ import xyz.gabriwar.warpedpixeldungeon.actors.mobs.ShellCrab;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Skeleton;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.SkeletonHand1;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.SpectralRat;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss;
+import xyz.gabriwar.warpedpixeldungeon.effects.MagicMissile;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.ThiefKing;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Zot;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.ZotPhase;
@@ -61,6 +63,7 @@ public final class ExtraDemos {
 		skeletonHandCurse( book );
 		crabShellCharge( book );
 		crabShellFirst( book );
+		ratKingMarks( book );
 		thiefKingLane( book );
 		banditCountdown( book );
 		zotBlinks( book );
@@ -212,6 +215,32 @@ public final class ExtraDemos {
 				.caption( "whole" )
 				.turn()
 				.attack( "you", 4, 2 ).beat().hurt( "crab", 12 ).die( "crab" )
+				.turns( 2 );
+	}
+
+	//In his Battlemage form the Rat King marks the cell you stand on (RatKingBoss.Hunting: magicCastPos,
+	//telegraph) and the next turn sends a bolt there (magicPrepare); fireblast, frost, lightning, blast
+	//wave and red fire also reach the four cells beside it (PathFinder.NEIGHBOURS4). A diagonal step
+	//leaves both.
+	private static void ratKingMarks( DemoBook book ){
+		book.demo( "boss_ratking" ).under( "Battlemage:" )
+				.stage( Demo.Region.SEWERS,
+						"#######",
+						".......",
+						".......",
+						"......." )
+				.mob( "king", RatKingBoss.class, 1, 2 )
+				.hero( "you", 4, 2 )
+				.face( "king", 4, 2 )
+				.mark( Demo.Mark.DANGER, 4, 2 )
+				.caption( "mark" )
+				.turn()
+				.move( "you", 5, 3 )
+				.caption( "step" )
+				.turn()
+				.zap( "king", 4, 2 ).bolt( "king", MagicMissile.FIRE, 4, 2 ).beat()
+				.mark( Demo.Mark.DANGER, 3, 2, 5, 2, 4, 1, 4, 3 )
+				.caption( "spread" )
 				.turns( 2 );
 	}
 

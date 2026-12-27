@@ -65,6 +65,8 @@ import xyz.gabriwar.warpedpixeldungeon.actors.mobs.BlueWraith;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.CausticSlime;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Collector;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.CrabKing;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.ThreadRipper;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.DM300;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.DwarfKing;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Eye;
@@ -408,6 +410,15 @@ public final class ExtraCites {
 				.buff( Poison.class, "poison" )
 				.effect( GuideEffect.TOXIC_GAS, "toxic gas" )
 				.custom( () -> enchanted( new Grim() ), "Grim" );
+
+		book.page( "den_ratking" )
+				.item( Amulet.class, "Amulet of Yendor" )
+				.mob( RatKing.class, "rat king" ).primary();
+
+		book.page( "boss_ratking" )
+				.mob( RatKingBoss.class, "Rat King" )
+				.mob( ThreadRipper.class, "threadrippers", "threadripper" )
+				.buff( RatKingBoss.LastStand.class, "Last Stand" );
 
 		book.page( "boss_thiefking" )
 				.mob( ThiefKing.class, "Thief King" )

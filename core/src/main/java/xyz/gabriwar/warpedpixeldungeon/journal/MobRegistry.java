@@ -4,6 +4,8 @@ package xyz.gabriwar.warpedpixeldungeon.journal;
 // Kept complete by MobRegistryCompleteTest, which rewrites this file when a mob is missing.
 final class MobRegistry {
     static final Class<?>[] ALL = {
+        xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.Ratmogrify.SummonedAlbino.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.Ratmogrify.SummonedRat.class,
         xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.Ratmogrify.TransmogRat.class,
         xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.cleric.PowerOfMany.LightAlly.class,
         xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.duelist.Feint.AfterImage.class,
@@ -148,6 +150,9 @@ final class MobRegistry {
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Raider.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Rat.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatBoss.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss.EmperorAlbinoRat.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.RatKingBoss.EmperorRat.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.RedWraith.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.RiftElemental.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.RipperDemon.class,
@@ -200,6 +205,7 @@ final class MobRegistry {
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Tengu.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Thief.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.ThiefKing.class,
+        xyz.gabriwar.warpedpixeldungeon.actors.mobs.ThreadRipper.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Tinkerer.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.TormentedSpirit.class,
         xyz.gabriwar.warpedpixeldungeon.actors.mobs.Tower.class,

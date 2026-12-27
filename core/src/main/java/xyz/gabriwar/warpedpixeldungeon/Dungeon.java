@@ -68,6 +68,7 @@ import xyz.gabriwar.warpedpixeldungeon.levels.ChasmLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.CityBossLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.CityLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.CrabBossLevel;
+import xyz.gabriwar.warpedpixeldungeon.levels.RatKingBossLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.DeadEndLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.DevRoomsLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.DragonCaveLevel;
@@ -580,6 +581,9 @@ public class Dungeon {
 				case 38:
 					level = new CrabBossLevel();
 					break;
+				case 39:
+					level = new RatKingBossLevel();
+					break;
 				case 40:
 					level = new ThiefBossLevel();
 					break;
@@ -901,7 +905,7 @@ public class Dungeon {
 	}
 	
 	public static boolean bossLevel( int depth ) {
-		return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25 || depth == 36 || depth == 41;
+		return depth == 5 || depth == 10 || depth == 15 || depth == 20 || depth == 25 || depth == 36 || depth == 39 || depth == 41;
 	}
 
 	//the town (55) and the mines act below it (56-64, boss on 65). Unlike the rest of the

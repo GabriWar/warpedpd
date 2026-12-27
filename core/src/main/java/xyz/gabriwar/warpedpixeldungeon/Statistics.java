@@ -81,6 +81,8 @@ public class Statistics {
 	public static boolean amuletObtained = false;
 	public static boolean gameWon = false;
 	public static boolean ascended = false;
+	//the rat king fought in his court (RatKingBoss) and beaten: he asks for the amulet no more
+	public static boolean ratKingSlain = false;
 
 	/** The amulet is on its way up: taken, not yet carried out of the dungeon. The climb's
 	 *  spawns, music and compass are this, not amuletObtained: the run goes on after the amulet
@@ -151,6 +153,7 @@ public class Statistics {
 		amuletObtained = false;
 		gameWon = false;
 		ascended = false;
+		ratKingSlain = false;
 
 		// Sprouted
 		archersKilled = 0;
@@ -213,6 +216,7 @@ public class Statistics {
 	private static final String AMULET          = "amuletObtained";
 	private static final String WON		        = "won";
 	private static final String ASCENDED		= "ascended";
+	private static final String RAT_KING_SLAIN	= "ratKingSlain";
 
 	// Sprouted bundle keys
 	private static final String ARCHERS_KILLED       = "archersKilled";
@@ -277,6 +281,7 @@ public class Statistics {
 		bundle.put( AMULET,		amuletObtained );
 		bundle.put( WON,        gameWon );
 		bundle.put( ASCENDED,   ascended );
+		bundle.put( RAT_KING_SLAIN, ratKingSlain );
 
 		// Sprouted
 		bundle.put( ARCHERS_KILLED, archersKilled );
@@ -350,6 +355,7 @@ public class Statistics {
 		amuletObtained	= bundle.getBoolean( AMULET );
 		gameWon         = bundle.getBoolean( WON );
 		ascended        = bundle.getBoolean( ASCENDED );
+		ratKingSlain    = bundle.getBoolean( RAT_KING_SLAIN );
 
 		// Sprouted
 		archersKilled       = bundle.getInt( ARCHERS_KILLED );

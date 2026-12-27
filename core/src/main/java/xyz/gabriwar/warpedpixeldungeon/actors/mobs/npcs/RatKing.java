@@ -22,15 +22,24 @@
 package xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs;
 
 import xyz.gabriwar.warpedpixeldungeon.Badges;
+import xyz.gabriwar.warpedpixeldungeon.Assets;
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.Statistics;
 import xyz.gabriwar.warpedpixeldungeon.actors.Char;
+import xyz.gabriwar.warpedpixeldungeon.actors.buffs.AscensionChallenge;
 import xyz.gabriwar.warpedpixeldungeon.actors.buffs.Buff;
 import xyz.gabriwar.warpedpixeldungeon.actors.hero.abilities.Ratmogrify;
 import xyz.gabriwar.warpedpixeldungeon.items.KingsCrown;
+import xyz.gabriwar.warpedpixeldungeon.items.Amulet;
 import xyz.gabriwar.warpedpixeldungeon.journal.Notes;
+import xyz.gabriwar.warpedpixeldungeon.levels.Level;
+import xyz.gabriwar.warpedpixeldungeon.levels.RatKingBossLevel;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
+import xyz.gabriwar.warpedpixeldungeon.scenes.InterlevelScene;
+import xyz.gabriwar.warpedpixeldungeon.audio.SpatialSound;
+import xyz.gabriwar.warpedpixeldungeon.effects.CellEmitter;
+import xyz.gabriwar.warpedpixeldungeon.effects.Speck;
 import xyz.gabriwar.warpedpixeldungeon.sprites.RatKingSprite;
 import xyz.gabriwar.warpedpixeldungeon.utils.Holiday;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndInfoArmorAbility;
@@ -122,6 +131,46 @@ public class RatKing extends NPC {
 			return super.interact(c);
 		}
 
+		//either the amulet in the bag or the climb home on the hero: both mean the descent is
+		//over, and the king is done being polite. He asks first (RKA's amulet speech), and the
+		//fight starts only when the hero takes him up on it. Once beaten he is done with it, and
+		//a king met inside his own court (a distortion trap's) has nowhere further to take him
+		if (!Statistics.ratKingSlain && Dungeon.depth != RatKingBossLevel.DEPTH
+				&& (Dungeon.hero.buff( AscensionChallenge.class ) != null
+					|| Dungeon.hero.belongings.getItem( Amulet.class ) != null)){
+			Game.runOnRenderThread(new Callback() {
+				@Override
+				public void call() {
+					GameScene.show(new WndOptions(
+							sprite(),
+							Messages.titleCase(name()),
+							Messages.get(RatKing.class, "amulet"),
+							Messages.get(RatKing.class, "amulet_fight"),
+							Messages.get(RatKing.class, "amulet_later")
+					){
+						@Override
+						protected void onSelect(int index) {
+							if (index == 0){
+								yell(Messages.get(RatKing.class, "boss_start"));
+								startBossFight();
+							} else if (index == 1 && Dungeon.hero.belongings.getItem(KingsCrown.class) != null) {
+								//the amulet doesn't stand between him and a crown brought to him
+								talk();
+							} else {
+								yell(Messages.get(RatKing.class, "amulet_coward"));
+							}
+						}
+					});
+				}
+			});
+			return true;
+		}
+
+		talk();
+		return true;
+	}
+
+	private void talk(){
 		KingsCrown crown = Dungeon.hero.belongings.getItem(KingsCrown.class);
 		if (state == SLEEPING) {
 			notice();
@@ -165,7 +214,6 @@ public class RatKing extends NPC {
 		} else {
 			yell( Messages.get(this, "what_is_it") );
 		}
-		return true;
 	}
 	
 	@Override
@@ -179,5 +227,32 @@ public class RatKing extends NPC {
 		} else {
 			return super.description();
 		}
+	}
+
+	//the fight that starts on the way back: the king goes to his arena on depth 39, and the
+	//hero follows him there. RETURN mode takes the hero back without needing a transition on
+	//the floor he was met on, so only the depth/branch/position have to be remembered
+	private void startBossFight(){
+		if (Dungeon.level == null || Dungeon.hero == null) return;
+		//the way home must never be the court itself
+		if (Dungeon.depth == RatKingBossLevel.DEPTH) return;
+
+		RatKingBossLevel.returnDepth = Dungeon.depth;
+		RatKingBossLevel.returnBranch = Dungeon.branch;
+		RatKingBossLevel.returnPos = Dungeon.hero.pos;
+
+		//he goes ahead of the hero: the room is left without him
+		CellEmitter.get(pos).burst(Speck.factory(Speck.WOOL), 8);
+		SpatialSound.play(Assets.Sounds.PUFF, this);
+		if (landmark() != null) Notes.remove( landmark() );
+		destroy();
+		if (sprite != null) sprite.killAndErase();
+
+		Level.beforeTransition();
+		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+		InterlevelScene.returnDepth = RatKingBossLevel.DEPTH;
+		InterlevelScene.returnBranch = 0;
+		InterlevelScene.returnPos = -1;
+		Game.switchScene( InterlevelScene.class );
 	}
 }
