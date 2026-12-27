@@ -119,6 +119,12 @@ public class RotHeart extends Mob {
 		trackedDrop(new Rotberry.Seed(), 0);
 	}
 
+	//the wandmaker's quest item: a hero who out-levelled the heart still has to be able to finish it
+	@Override
+	protected boolean extraLootIgnoresLevel() {
+		return true;
+	}
+
 	@Override
 	public boolean reset() {
 		return true;

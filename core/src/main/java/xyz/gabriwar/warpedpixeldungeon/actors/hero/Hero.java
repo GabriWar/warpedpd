@@ -1421,21 +1421,6 @@ public class Hero extends Char {
 			}
 		}
 
-		// Advance the world clock once per game turn — NOT once per hero. These are
-		// world ticks, not personal ones: with a party of four, running them for every
-		// hero would push the day/night cycle, the seasons, the snow line, the weather
-		// fronts and the shop restock timers along four times as fast as single-player.
-		// The host's own hero is the single heartbeat; remote heroes only act.
-		if (!isRemote) {
-			// Advance the day/night cycle each hero turn
-			DayNightCycle.onHeroTurn();
-
-			// Thermal diffusion: decay and spread persistent tile heat
-			long tHeat = xyz.gabriwar.warpedpixeldungeon.debug.LagMonitor.begin();
-			TileTemperature.stepDiffusion(Dungeon.level);
-			xyz.gabriwar.warpedpixeldungeon.debug.LagMonitor.end( "TileTemperature.stepDiffusion", tHeat );
-		}
-
 		// --- Weather gameplay effects ---
 		checkWeatherEffects();
 

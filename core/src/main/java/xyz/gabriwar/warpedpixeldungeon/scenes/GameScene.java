@@ -1751,6 +1751,11 @@ public class GameScene extends PixelScene {
 				clear();
 				for (Tilemap l : layers) if (l != null) add( l );
 			}
+			haze( t, d );
+		}
+
+		//the haze over a depth's tilemap, its strength moved by the player's Lower Floors setting
+		private void haze( Tilemap t, int d ){
 			t.resetColor();
 			if (d < HAZE_STRENGTH.length){
 				//a dungeon floor's chasm looks down in the dark, as a cave's pit does
@@ -1759,9 +1764,22 @@ public class GameScene extends PixelScene {
 						|| ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).viewsCaves();
 				boolean open = world && caves && ((xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel) Dungeon.level).openSky();
 				t.tint( open ? OPEN_HAZE : caves ? CAVE_HAZE : HAZE,
-						(open ? OPEN_HAZE_STRENGTH : caves ? CAVE_HAZE_STRENGTH : HAZE_STRENGTH)[d] );
+						WPDSettings.belowFade( (open ? OPEN_HAZE_STRENGTH : caves ? CAVE_HAZE_STRENGTH : HAZE_STRENGTH)[d],
+								WPDSettings.belowView() ) );
 			}
 		}
+
+		//the setting changed: every part gets its haze again (the last tilemap is the rims' shade, which has none)
+		void rehaze(){
+			for (int i = 0; i < layers.length - 1; i++){
+				if (layers[i] != null) haze( layers[i], i / PARTS );
+			}
+		}
+	}
+
+	/** The Lower Floors setting changed: the view down is hazed anew, on the floor being played. */
+	public static void updateBelowView(){
+		if (scene != null && scene.belowGround != null) scene.belowGround.rehaze();
 	}
 
 	public static void add( CustomTilemap t, boolean wall ){

@@ -147,6 +147,12 @@ public class GnollTrickster extends Gnoll {
 		Ghost.Quest.process( questOwner );
 	}
 
+	//the quest gnoll's darts are always owed (Gnoll's maxLvl of 8 left a hero past level 10 with none)
+	@Override
+	protected boolean lootIgnoresLevel() {
+		return true;
+	}
+
 	protected class Wandering extends Mob.Wandering{
 		@Override
 		protected int randomDestination() {

@@ -231,6 +231,7 @@ public class WndSettings extends WndTabbed {
 		OptionSlider optVisGrid;
 		OptionSlider optFollowIntensity;
 		OptionSlider optScreenShake;
+		OptionSlider optBelowView;
 
 		@Override
 		protected void createChildren() {
@@ -320,6 +321,16 @@ public class WndSettings extends WndTabbed {
 			optScreenShake.setSelectedValue(WPDSettings.screenShake());
 			add(optScreenShake);
 
+			optBelowView = new OptionSlider(Messages.get(this, "below_view"),
+					Messages.get(this, "clear"), Messages.get(this, "faint"), -2, 2) {
+				@Override
+				protected void onChange() {
+					WPDSettings.belowView(getSelectedValue());
+				}
+			};
+			optBelowView.setSelectedValue(WPDSettings.belowView());
+			add(optBelowView);
+
 		}
 
 		@Override
@@ -351,15 +362,17 @@ public class WndSettings extends WndTabbed {
 
 				optFollowIntensity.setRect(0, optVisGrid.bottom() + GAP, width/2-GAP/2, SLIDER_HEIGHT);
 				optScreenShake.setRect(optFollowIntensity.right() + GAP, optFollowIntensity.top(), width/2-GAP/2, SLIDER_HEIGHT);
+				optBelowView.setRect(0, optScreenShake.bottom() + GAP, width/2-GAP/2, SLIDER_HEIGHT);
 			} else {
 				optBrightness.setRect(0, bottom + GAP, width, SLIDER_HEIGHT);
 				optVisGrid.setRect(0, optBrightness.bottom() + GAP, width, SLIDER_HEIGHT);
 
 				optFollowIntensity.setRect(0, optVisGrid.bottom() + GAP, width, SLIDER_HEIGHT);
 				optScreenShake.setRect(0, optFollowIntensity.bottom() + GAP, width, SLIDER_HEIGHT);
+				optBelowView.setRect(0, optScreenShake.bottom() + GAP, width, SLIDER_HEIGHT);
 			}
 
-			height = optScreenShake.bottom();
+			height = optBelowView.bottom();
 		}
 
 	}

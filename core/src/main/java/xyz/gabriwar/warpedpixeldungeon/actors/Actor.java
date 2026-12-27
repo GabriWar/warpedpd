@@ -222,7 +222,10 @@ public abstract class Actor implements Bundlable {
 		for (Blob blob : Dungeon.level.blobs.values()) {
 			add( blob );
 		}
-		
+
+		//the world's clock, one to a floor, never saved (actors/WorldTick)
+		WorldTick.install();
+
 		current = null;
 	}
 

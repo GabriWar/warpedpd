@@ -104,6 +104,34 @@ public class WPDSettings extends GameSettings {
 		return getInt( KEY_GRID, 0, -1, 2 );
 	}
 
+	//how plainly the floors below show through a chasm (GameScene.BelowGround): -2 clear ... 2 faint.
+	//0 is the look the game always had; a fainter view leaves the chasm's edges easier to see
+	public static final String KEY_BELOW_VIEW = "below_view";
+
+	public static void belowView( int value ){
+		put( KEY_BELOW_VIEW, value );
+		GameScene.updateBelowView();
+	}
+
+	public static int belowView() {
+		return getInt( KEY_BELOW_VIEW, 0, -2, 2 );
+	}
+
+	/**
+	 * A haze's strength (0 none ... 1 a flat wash of its colour) at a slider level: unchanged at 0,
+	 * pulled down towards none on the clear side, and up towards the full wash on the faint side,
+	 * where the ground below goes from a dim picture to a flat shade and the rim is plain to see.
+	 */
+	public static float belowFade( float strength, int level ){
+		switch (Math.max( -2, Math.min( 2, level ))){
+			case -2:  return strength * 0.4f;
+			case -1:  return strength * 0.7f;
+			case 1:   return strength + (1f - strength) * 0.4f;
+			case 2:   return strength + (1f - strength) * 0.75f;
+			default:  return strength;
+		}
+	}
+
 	public static void cameraFollow( int value ){
 		put( KEY_CAMERA_FOLLOW, value );
 	}

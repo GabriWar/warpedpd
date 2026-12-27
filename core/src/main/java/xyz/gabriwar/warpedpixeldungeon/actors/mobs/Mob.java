@@ -1494,6 +1494,11 @@ public abstract class Mob extends Char {
 	}
 
 	public float lootChance(){
+		//a drop that is sure stays sure: the season, the weekday, the weather's blessings and a ring
+		//of wealth worn down below nothing only move the chances of the drops that are not (summer
+		//alone, at 80%, turned every guaranteed drop in the game into a four in five)
+		if (this.lootChance >= 1f) return this.lootChance;
+
 		float lootChance = this.lootChance;
 
 		float dropBonus = RingOfWealth.dropChanceMultiplier( Dungeon.hero );

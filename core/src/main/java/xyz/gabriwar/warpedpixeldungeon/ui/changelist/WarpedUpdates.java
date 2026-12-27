@@ -128,6 +128,18 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11396, icon( Icons.WARNING ), "Otiluke's floor no longer traps you",
+				"Otiluke's floor seals only once you are through his doors.",
+				"Otiluke's floor sealed the moment you stepped off the ladder, and a sealed floor turns no key: the iron key could not open his doors, and the way back up was shut too. The floor now stays open until you are through the doors; they shut behind you, and the golem's death opens them. A save stuck there is released when it loads." ),
+		new Entry( 11396, icon( Icons.SKULL ), "Quest drops are always owed",
+				"Quest monsters and rare variants drop their loot whatever your level.",
+				"Past a monster's level range it dropped nothing, so a strong hero could be left without the newborn fire elemental's embers, the rot heart's seed or the trickster gnoll's darts, and the quest could not be finished. Those drops are now always made, as are the rare variants' (armored brute, gnoll exile, hermit crab, caustic slime, DM-201, spectral necromancer, phantom piranha, chaos elemental) and an animated statue's weapon. A drop that is certain also stays certain: the season, the weekday, the weather and a cursed ring of wealth no longer lower it." ),
+		new Entry( 11396, icon( Icons.SLEEP ), "Haste no longer speeds up the days",
+				"The day, the weather and the seasons follow game time, not your steps.",
+				"The world's clock moved once for each of your actions, so with haste (a ring, swiftness, a horse, a road) the days went by faster than you walked, and slowed you watched them crawl. It now moves once per turn of game time, however fast you are. A time freeze holds it too." ),
+		new Entry( 11396, icon( Icons.DISPLAY ), "Lower Floors setting",
+				"A new display setting dims or clears the floors seen through a chasm.",
+				"Display settings have a Lower Floors slider, from Clear to Faint. A fainter view below makes a chasm's edge easier to see; the middle is the look it always had." ),
 		new Entry( 11390, icon( Icons.WARNING ), "Sokoban portals work",
 				"Sokoban portals take you across again, so the puzzles can be finished.",
 				"A Sokoban portal sends you to a part of the floor you cannot walk to. It refused every time, saying it could not reach there, and left the puzzle impossible to finish. Portals now take you across." ),

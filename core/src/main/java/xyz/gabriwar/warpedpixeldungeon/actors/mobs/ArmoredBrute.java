@@ -66,6 +66,12 @@ public class ArmoredBrute extends Brute {
 		hasRaged = true;
 	}
 	
+	//its armor is what a rare brute is for: no hero out-levels it
+	@Override
+	protected boolean lootIgnoresLevel() {
+		return true;
+	}
+
 	@Override
 	public Item createLoot() {
 		if (Random.Int( 4 ) == 0) {
