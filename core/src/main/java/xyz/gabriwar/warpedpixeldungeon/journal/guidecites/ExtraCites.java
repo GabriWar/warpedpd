@@ -654,6 +654,16 @@ public final class ExtraCites {
 				.item( PotionOfUltraviolett.class, "Potion of Ultraviolet" )
 				.plant( Suncarnivore.class, "suncarnivore" );
 
+		book.page( "topic_darkgold" )
+				.item( DarkGold.class, "dark gold" ).primary()
+				.item( xyz.gabriwar.warpedpixeldungeon.items.quest.Pickaxe.class, "pickaxe" )
+				.item( xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.MasonsHammer.class, "mason's hammer" )
+				.icon( Icons.DEPTH_SECRETS, "blacksmith's mine" )
+				.terrain( Assets.Environment.TILES_CAVES, DungeonTileSheet.FLAT_WALL_DECO, "ore vein" )
+				.plain( "Caves" )
+				.mob( xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Blacksmith2.class, "town smith" )
+				.item( AdamantWeapon.class, "adamantite" );
+
 		book.page( "topic_quests" )
 				.mob( Ghost.class, "sad ghost" )
 				.mob( GnollArcher.class, "gnoll archer" )

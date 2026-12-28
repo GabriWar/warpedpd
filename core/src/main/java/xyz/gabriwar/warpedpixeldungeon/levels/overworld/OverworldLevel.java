@@ -1142,6 +1142,20 @@ public class OverworldLevel extends Level {
 		return new LevelTransition( this, landingCell( cell ), LevelTransition.Type.BRANCH_ENTRANCE );
 	}
 
+	/** The caves or the peaks: with no way to another slice among the cells of this distance map, the
+	 *  cell of one elsewhere in the window; -1 when there is one, on the surface, and in a window
+	 *  without any (ScrollOfTeleportation: a hero shut in the rock). */
+	public int wayOutOf( int[] distance ){
+		if (altitude == 0) return -1;
+		int out = -1;
+		for (LevelTransition t : transitions){
+			if (!passable[t.cell()]) continue;
+			if (distance[t.cell()] != Integer.MAX_VALUE) return -1;
+			out = t.cell();
+		}
+		return out;
+	}
+
 	//where an arrival actually stands. a fall or a dug shaft may land inside
 	//rock (broken through: the cell is carved) or on something solid (the
 	//nearest open cell instead); the bottom of a shaft becomes the way back up

@@ -236,6 +236,13 @@ public class MinesBossLevel extends Level {
 	private void sealBehindHero(int heroCell) {
 		if (heroCell >= width() * DOOR_ROW) return;
 
+		//only his death unseals the floor: with him already dead it would stay shut for good
+		boolean golem = false;
+		for (Mob m : mobs) {
+			if (m instanceof Otiluke && m.isAlive()) golem = true;
+		}
+		if (!golem) return;
+
 		int[] doors = doorCells();
 		for (int d : doors) {
 			//a door can't shut on someone standing in it: try again on the next step

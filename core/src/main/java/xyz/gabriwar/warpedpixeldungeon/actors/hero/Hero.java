@@ -2524,6 +2524,17 @@ public class Hero extends Char {
 		}
 	}
 
+	/** An ore vein this hero can work for dark gold outside the blacksmith's mine: in the walls of the
+	 *  caves once his job for the smith is done (what he carried before it would be cashed in), and
+	 *  of the mines below the town. */
+	public boolean darkGoldVein( int cell ){
+		return Dungeon.level.map[cell] == Terrain.WALL_DECO && Dungeon.level.insideMap( cell )
+				&& (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.MineLevel
+					|| (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.CavesLevel
+						&& !(Dungeon.level instanceof MiningLevel)
+						&& xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.Blacksmith.Quest.completedBy( this )));
+	}
+
 	private boolean actMine(HeroAction.Mine action){
 		if (Dungeon.level.adjacent(pos, action.dst)){
 			//a sealed tomb's dressed stone turns the pick (levels/overworld/CaveSites)
@@ -2577,8 +2588,9 @@ public class Hero extends Char {
 						}
 
 						//1 hunger spent total
+						final boolean vein = darkGoldVein( action.dst );
 						if (Dungeon.level.map[action.dst] == Terrain.WALL_DECO
-								&& Dungeon.level instanceof MiningLevel){
+								&& (Dungeon.level instanceof MiningLevel || vein)){
 							DarkGold gold = new DarkGold();
 							// Credit the acting hero (Hero.this), not Dungeon.hero — a remote
 							// miner must collect into THEIR own backpack/favor.
@@ -2600,7 +2612,8 @@ public class Hero extends Char {
 							SpatialSound.play( Assets.Sounds.EVOKE, action.dst );
 							//the vein's wall breaks too, under the gold's chime
 							WallBreak.play( action.dst, 0.6f, 1f );
-							Level.set( action.dst, Terrain.EMPTY_DECO );
+							//a vein in a floor's own wall leaves the wall standing
+							Level.set( action.dst, vein ? Terrain.WALL : Terrain.EMPTY_DECO );
 
 							//mining gold doesn't break crystals
 							crystalAdjacent = false;
@@ -3710,7 +3723,7 @@ public class Hero extends Char {
 			curAction = new HeroAction.Work( cell, xyz.gabriwar.warpedpixeldungeon.homestead.gathering.Gathering.tapJob( this, cell ) );
 
 		//TODO perhaps only trigger this if hero is already adjacent? reducing mistaps
-		} else if ((Dungeon.level instanceof MiningLevel
+		} else if ((Dungeon.level instanceof MiningLevel || darkGoldVein( cell )
 					|| (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
 						&& Dungeon.level.insideMap(cell))) &&
 					belongings.getItem(Pickaxe.class) != null &&
@@ -3722,7 +3735,8 @@ public class Hero extends Char {
 			curAction = new HeroAction.Mine( cell );
 
 		//the world's rock with a mason's hammer and no pick: broken as the pick breaks it, slower
-		} else if (Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
+		} else if ((Dungeon.level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
+					|| darkGoldVein( cell ))
 				&& Dungeon.level.insideMap( cell )
 				&& belongings.getItem( Pickaxe.class ) == null
 				&& belongings.getItem( xyz.gabriwar.warpedpixeldungeon.items.weapon.melee.MasonsHammer.class ) != null

@@ -81,7 +81,6 @@ import xyz.gabriwar.warpedpixeldungeon.items.scrolls.exotic.ScrollOfChallenge;
 import xyz.gabriwar.warpedpixeldungeon.items.scrolls.exotic.ScrollOfMetamorphosis;
 import xyz.gabriwar.warpedpixeldungeon.items.scrolls.exotic.ScrollOfSirensSong;
 import xyz.gabriwar.warpedpixeldungeon.items.trinkets.WondrousResin;
-import xyz.gabriwar.warpedpixeldungeon.levels.Level;
 import xyz.gabriwar.warpedpixeldungeon.levels.Terrain;
 import xyz.gabriwar.warpedpixeldungeon.levels.traps.BurningTrap;
 import xyz.gabriwar.warpedpixeldungeon.levels.traps.ChillingTrap;
@@ -98,7 +97,6 @@ import xyz.gabriwar.warpedpixeldungeon.messages.Languages;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
 import xyz.gabriwar.warpedpixeldungeon.plants.Plant;
 import xyz.gabriwar.warpedpixeldungeon.scenes.GameScene;
-import xyz.gabriwar.warpedpixeldungeon.scenes.InterlevelScene;
 import xyz.gabriwar.warpedpixeldungeon.sprites.CharSprite;
 import xyz.gabriwar.warpedpixeldungeon.tiles.DungeonTilemap;
 import xyz.gabriwar.warpedpixeldungeon.ui.Icons;
@@ -754,7 +752,7 @@ public class CursedWand {
 
 		@Override
 		public boolean effect(Item origin, Char user, Ballistica bolt, boolean positiveOnly) {
-			if (!positiveOnly && Dungeon.depth > 1 && Dungeon.interfloorTeleportAllowed() && user == Dungeon.hero) {
+			if (!positiveOnly && Dungeon.depth > 1 && Dungeon.liftedDepth( 1 ) != -1 && Dungeon.interfloorTeleportAllowed() && user == Dungeon.hero) {
 
 				//starting from 10 floors up (or floor 1), each floor has 1 more weight
 				float[] depths = new float[Dungeon.depth-1];
@@ -764,12 +762,7 @@ public class CursedWand {
 				}
 				int depth = 1+Random.chances(depths);
 
-				Level.beforeTransition();
-				InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-				InterlevelScene.returnDepth = depth;
-				InterlevelScene.returnBranch = 0;
-				InterlevelScene.returnPos = -1;
-				Game.switchScene(InterlevelScene.class);
+				Dungeon.liftTo( Dungeon.liftedDepth( depth ), -1 );
 
 			//scroll of teleportation if positive only, or inter-floor teleport disallowed
 			} else {

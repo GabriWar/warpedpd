@@ -23,12 +23,9 @@ package xyz.gabriwar.warpedpixeldungeon.items.scrolls.exotic;
 
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.items.scrolls.ScrollOfTeleportation;
-import xyz.gabriwar.warpedpixeldungeon.levels.Level;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
-import xyz.gabriwar.warpedpixeldungeon.scenes.InterlevelScene;
 import xyz.gabriwar.warpedpixeldungeon.sprites.ItemSpriteSheet;
 import xyz.gabriwar.warpedpixeldungeon.utils.GLog;
-import com.watabou.noosa.Game;
 
 public class ScrollOfPassage extends ExoticScroll {
 	
@@ -43,18 +40,15 @@ public class ScrollOfPassage extends ExoticScroll {
 		identify();
 		readAnimation();
 		
-		if (!Dungeon.interfloorTeleportAllowed()) {
+		//the first floor of the region: of the mines too, past the dungeon's end
+		int target = Dungeon.liftedDepth( Dungeon.depth > 26 ? 0 : Dungeon.depth - 1 - (Dungeon.depth-2)%5 );
+		if (target == -1 || !Dungeon.interfloorTeleportAllowed()) {
 			
 			GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 			return;
 			
 		}
 
-		Level.beforeTransition();
-		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-		InterlevelScene.returnDepth = Math.max(1, (Dungeon.depth - 1 - (Dungeon.depth-2)%5));
-		InterlevelScene.returnBranch = 0;
-		InterlevelScene.returnPos = -1;
-		Game.switchScene( InterlevelScene.class );
+		Dungeon.liftTo( target, -1 );
 	}
 }

@@ -123,6 +123,7 @@ import xyz.gabriwar.warpedpixeldungeon.utils.DungeonSeed;
 import xyz.gabriwar.warpedpixeldungeon.utils.GLog;
 import xyz.gabriwar.warpedpixeldungeon.windows.WndResurrect;
 import xyz.gabriwar.warpedpixeldungeon.actors.mobs.npcs.town.TownLedger;
+import xyz.gabriwar.warpedpixeldungeon.scenes.InterlevelScene;
 import com.watabou.noosa.Game;
 import com.watabou.utils.BArray;
 import com.watabou.utils.Bundlable;
@@ -992,6 +993,36 @@ public class Dungeon {
 	public static int weatherDepth( int dungeon ){
 		return level instanceof xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel
 				? Statistics.deepestFloor : dungeon;
+	}
+
+	/** Where a magic that lifts the hero to a higher floor (Scroll of Passage, the warden's Fadeleaf,
+	 *  a cursed wand) sets him, `wanted` being the floor it counts up to; -1 when it has none to
+	 *  give. Only the dungeon's floors and the mines are counted in floors: the world's slices are
+	 *  numbered round the surface (levels/overworld/WorldLayers), so counting up from one led into
+	 *  the rock of another, with no way out. From any of them it is the surface, at the town
+	 *  (liftTo); past the dungeon's end the depths are places of their own, nothing above them. */
+	public static int liftedDepth( int wanted ){
+		if (xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers.altitudeOf( depth ) != Integer.MIN_VALUE){
+			return xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers.SURFACE_DEPTH;
+		}
+		if (depth <= 26) return Math.max( 1, wanted );
+		if (depth >= 56 && depth <= 65) return Math.max( 56, wanted );
+		return -1;
+	}
+
+	/** Takes the hero to a floor liftedDepth gave, at `pos` there (the town's plaza on the surface). */
+	public static void liftTo( int target, int pos ){
+		if (target == xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldLayers.SURFACE_DEPTH){
+			xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel.arriveInTown(
+					xyz.gabriwar.warpedpixeldungeon.levels.overworld.WorldStructures.TOWN_PLAZA );
+			pos = -1;
+		}
+		Level.beforeTransition();
+		InterlevelScene.mode = InterlevelScene.Mode.RETURN;
+		InterlevelScene.returnDepth = target;
+		InterlevelScene.returnBranch = 0;
+		InterlevelScene.returnPos = pos;
+		Game.switchScene( InterlevelScene.class );
 	}
 
 	public static boolean interfloorTeleportAllowed(){

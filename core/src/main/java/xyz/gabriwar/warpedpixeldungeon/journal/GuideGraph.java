@@ -799,6 +799,7 @@ public class GuideGraph {
 		topics.child( page( "topic_quests", TOPIC, Icons.SCROLL_COLOR ).floor( 2 ) );
 		topics.child( page( "topic_plants", TOPIC, Icons.GRASS ).floor( 2 ) );
 		topics.child( page( "topic_skills", TOPIC, Icons.BUFFS ).floor( 3 ) );
+		topics.child( page( "topic_darkgold", TOPIC, Icons.GOLD ).floor( 12 ) );
 		topics.child( page( "topic_rarity", TOPIC, Icons.CATALOG ).floor( 4 ) );
 		topics.child( page( "topic_loot", TOPIC, Icons.GOLD ).floor( 6 ) );
 		topics.child( page( "topic_rooms", TOPIC, Icons.STAIRS_SECRETS ).floor( 7 ) );

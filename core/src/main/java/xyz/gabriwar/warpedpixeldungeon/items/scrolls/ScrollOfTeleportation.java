@@ -33,6 +33,7 @@ import xyz.gabriwar.warpedpixeldungeon.effects.CellEmitter;
 import xyz.gabriwar.warpedpixeldungeon.effects.Speck;
 import xyz.gabriwar.warpedpixeldungeon.effects.fx.arcane.ItemFx;
 import xyz.gabriwar.warpedpixeldungeon.levels.RegularLevel;
+import xyz.gabriwar.warpedpixeldungeon.levels.overworld.OverworldLevel;
 import xyz.gabriwar.warpedpixeldungeon.levels.Terrain;
 import xyz.gabriwar.warpedpixeldungeon.levels.rooms.Room;
 import xyz.gabriwar.warpedpixeldungeon.levels.rooms.secret.SecretRoom;
@@ -258,6 +259,12 @@ public class ScrollOfTeleportation extends Scroll {
 		}
 
 		PathFinder.buildDistanceMap(ch.pos, passable);
+
+		//shut in a hole in the rock of the caves or the peaks: out to where a way up or down is
+		if (ch == Dungeon.hero && Dungeon.level instanceof OverworldLevel){
+			int out = ((OverworldLevel) Dungeon.level).wayOutOf( PathFinder.distance );
+			if (out != -1) PathFinder.buildDistanceMap(out, passable);
+		}
 
 		for (int i = 0; i < Dungeon.level.length(); i++){
 			if (PathFinder.distance[i] < Integer.MAX_VALUE

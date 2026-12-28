@@ -128,6 +128,15 @@ public final class WarpedUpdates {
 
 	/** Newest first. */
 	public static final Entry[] ALL = {
+		new Entry( 11466, item( ItemSpriteSheet.ORE ), "Dark gold you can keep",
+				"Ore veins in the Caves and the mines under the town give dark gold.",
+				"The town smith asks 50 dark gold to reinforce an item, but the blacksmith's mine held fewer than 50 and he took them all when you left, so nobody could ever pay. The ore veins in the walls of the Caves (once you have finished the blacksmith's job) and of the mines under the town now give one piece each to a pickaxe or a mason's hammer. The Descent Guide has a new page about it: Dark Gold." ),
+		new Entry( 11466, item( ItemSpriteSheet.SCROLL_HOLDER ), "No more teleports into solid rock",
+				"Scrolls of passage read out in the world lead to the town.",
+				"Out in the world, a scroll of passage, the warden's Fadeleaf and one cursed wand effect could drop you into the rock of a cave far below, with no way out. They now take you to the town. If you are shut in such a hole, a scroll of teleportation gets you out to where there is a way up or down." ),
+		new Entry( 11466, icon( Icons.WARNING ), "Floor 65 stays open once its golem is dead",
+				"The doors on depth 65 no longer shut you in when the golem is already dead.",
+				"The iron doors on depth 65 shut behind you and open again when the stone golem dies. If it was already dead, nothing could open them and the run was stuck there. They now stay open. If the old locked doors kept you in the ladder hall, your save works again: the key in the chest opens them." ),
 		new Entry( 11465, item( ItemSpriteSheet.WAND_MAGIC_MISSILE ), "Perks that did not do their job",
 				"Wellspring, Sustain, Marksman, Attunement, Nimble and Insight now do what they say.",
 				"Every perk of rare gear was checked against its text. A Wellspring wand cast for free forever at full charge; it now really stores charges above its maximum instead. Sustain heals on the blow that brings you low, not on the next one. Marksman's sure, piercing shots work on crossbows and spirit bows, as do the lines that steady or sharpen a shot. A full bar gives Attunement its higher zap at once. A blow that lands ends Nimble's dodges, and Insight covers bare fists. A masterworked bow, crossbow or gun counts its kills and heals you, and masterworking an item with no lines now gives it a line that is worth something." ),

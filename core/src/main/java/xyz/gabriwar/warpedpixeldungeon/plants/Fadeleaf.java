@@ -36,12 +36,9 @@ import xyz.gabriwar.warpedpixeldungeon.effects.Speck;
 import xyz.gabriwar.warpedpixeldungeon.effects.particles.poisonparticles.FadeleafPoisonParticle;
 import xyz.gabriwar.warpedpixeldungeon.items.artifacts.TimekeepersHourglass;
 import xyz.gabriwar.warpedpixeldungeon.items.scrolls.ScrollOfTeleportation;
-import xyz.gabriwar.warpedpixeldungeon.levels.Level;
 import xyz.gabriwar.warpedpixeldungeon.messages.Messages;
-import xyz.gabriwar.warpedpixeldungeon.scenes.InterlevelScene;
 import xyz.gabriwar.warpedpixeldungeon.sprites.ItemSpriteSheet;
 import xyz.gabriwar.warpedpixeldungeon.utils.GLog;
-import com.watabou.noosa.Game;
 import com.watabou.noosa.particles.Emitter;
 import com.watabou.noosa.particles.PixelParticle;
 
@@ -68,7 +65,8 @@ public class Fadeleaf extends Plant {
 
 			if (((Hero) ch).subClass == HeroSubClass.WARDEN){
 
-				if (!Dungeon.interfloorTeleportAllowed()) {
+				int target = Dungeon.liftedDepth( Dungeon.depth - 1 );
+				if (target == -1 || !Dungeon.interfloorTeleportAllowed()) {
 					GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 					return;
 
@@ -79,12 +77,7 @@ public class Fadeleaf extends Plant {
 				buff = Dungeon.hero.buff(Swiftthistle.TimeBubble.class);
 				if (buff != null) buff.detach();
 
-				Level.beforeTransition();
-				InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-				InterlevelScene.returnDepth = Math.max(1, (Dungeon.depth - 1));
-				InterlevelScene.returnBranch = 0;
-				InterlevelScene.returnPos = -2;
-				Game.switchScene( InterlevelScene.class );
+				Dungeon.liftTo( target, -2 );
 
 			} else {
 				ScrollOfTeleportation.teleportChar((Hero) ch, Fadeleaf.class);
@@ -134,7 +127,8 @@ public class Fadeleaf extends Plant {
 
 			if (((Hero) enemy).subClass == HeroSubClass.WARDEN){
 
-				if (!Dungeon.interfloorTeleportAllowed()) {
+				int target = Dungeon.liftedDepth( Dungeon.depth - 1 );
+				if (target == -1 || !Dungeon.interfloorTeleportAllowed()) {
 					GLog.w( Messages.get(ScrollOfTeleportation.class, "no_tele") );
 					return;
 
@@ -145,12 +139,7 @@ public class Fadeleaf extends Plant {
 				buff = Dungeon.hero.buff(Swiftthistle.TimeBubble.class);
 				if (buff != null) buff.detach();
 
-				Level.beforeTransition();
-				InterlevelScene.mode = InterlevelScene.Mode.RETURN;
-				InterlevelScene.returnDepth = Math.max(1, (Dungeon.depth - 1));
-				InterlevelScene.returnBranch = 0;
-				InterlevelScene.returnPos = -2;
-				Game.switchScene( InterlevelScene.class );
+				Dungeon.liftTo( target, -2 );
 
 			} else {
 				ScrollOfTeleportation.teleportChar((Hero) enemy, Fadeleaf.class);

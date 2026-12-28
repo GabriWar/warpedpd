@@ -1,5 +1,7 @@
 package xyz.gabriwar.warpedpixeldungeon.levels;
 
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Mob;
+import xyz.gabriwar.warpedpixeldungeon.actors.mobs.Otiluke;
 import xyz.gabriwar.warpedpixeldungeon.Dungeon;
 import xyz.gabriwar.warpedpixeldungeon.GamesInProgress;
 import xyz.gabriwar.warpedpixeldungeon.WarpedPixelDungeon;
@@ -204,6 +206,21 @@ public class MinesBossDoorsTest {
 
         assertFalse( "the stuck floor is released", loaded.locked );
         assertEquals( Terrain.LOCKED_DOOR, loaded.map[cell( loaded, LEFT, ROW )] );
+    }
+
+    @Test
+    public void aDeadGolemsFloorNeverSeals(){
+        //he died before this version kept track of the doors, or before the hero went through them
+        MinesBossLevel l = floor();
+        openDoors( l );
+        for (Mob m : l.mobs.toArray( new Mob[0] )) if (m instanceof Otiluke) l.mobs.remove( m );
+
+        MinesBossLevel loaded = reload( l, true );
+        Dungeon.level = loaded;
+        heroStepsTo( loaded, cell( loaded, LEFT, ROW - 1 ) );
+
+        assertFalse( "nothing is left to open it again", loaded.locked );
+        assertEquals( Terrain.OPEN_DOOR, loaded.map[cell( loaded, LEFT, ROW )] );
     }
 
     //saved and loaded as a game of this version; the old version's saves have no "crossed" entry
